@@ -1,0 +1,30 @@
+# Minimal PR CI Gate (Introduces GitHub Actions — deep dive in Phase 07!)
+# Uses actions/checkout@v7 (Node 24 runtime + fork PR hardening)
+name: PR Quality Gate
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint-and-test:
+    name: PR Quality Gate / lint-and-test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Run Phase 03 workflow unit tests
+        run: python3 -m unittest discover -s projects/phase-03-github-team-workflow/tests -v

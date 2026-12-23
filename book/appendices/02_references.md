@@ -29,3 +29,13 @@
 - **WireGuard Documentation:** https://www.wireguard.com/
 - **RFC 8446 (TLS 1.3), RFC 9114 (HTTP/3), RFC 9113 (HTTP/2):** https://www.rfc-editor.org/
 - **Wireshark & `tcpdump` Documentation:** https://www.wireshark.org/docs/ | https://www.tcpdump.org/manpages/tcpdump.1.html
+
+## Phase 03 — Git, GitHub & Professional Workflows
+
+- **Git Official Documentation (`git-scm.com`, Git 2.98.0 / 3.0 `BreakingChanges`):** https://git-scm.com/docs
+- **GitHub Repository Rulesets Documentation:** https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets
+- **GitHub Secret Scanning & Push Protection:** https://docs.github.com/en/code-security/secret-scanning
+- **`actions/checkout` (v7 security hardening & Node 24):** https://github.com/actions/checkout
+- **Conventional Commits 1.0.0:** https://www.conventionalcommits.org/en/v1.0.0/
+- **Semantic Versioning 2.0.0:** https://semver.org/
+- **DORA Research Program:** https://dora.dev/

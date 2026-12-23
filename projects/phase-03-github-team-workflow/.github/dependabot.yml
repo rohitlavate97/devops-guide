@@ -1,0 +1,22 @@
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    groups:
+      actions-minor-patch:
+        update-types: ["minor", "patch"]
+    labels: ["dependencies", "ci"]
+
+  - package-ecosystem: "maven"
+    directory: "/projects/phase-02-nginx-reverse-proxy/spring-boot/order-service"
+    schedule:
+      interval: "weekly"
+    labels: ["dependencies", "java"]
+
+  - package-ecosystem: "maven"
+    directory: "/projects/phase-02-nginx-reverse-proxy/spring-boot/catalog-service"
+    schedule:
+      interval: "weekly"
+    labels: ["dependencies", "java"]

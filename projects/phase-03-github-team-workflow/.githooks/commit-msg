@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# commit-msg hook — enforce Conventional Commits 1.0 format
+set -Eeuo pipefail
+
+MSG_FILE="${1:?Missing commit message file path}"
+FIRST_LINE="$(grep -vE '^[[:space:]]*(#|$)' "${MSG_FILE}" | head -n 1 || true)"
+
+# Allow Git-generated merge/revert messages
+if [[ "${FIRST_LINE}" =~ ^(Merge|Revert\ \") ]]; then
+  exit 0
+fi
+
+# Pattern: type(optional-scope)!?: non-empty summary (<= 72 chars recommended)
+CONV_RE='^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-z0-9._/-]+\))?!?: .{3,}'
+
+if [[ ! "${FIRST_LINE}" =~ ${CONV_RE} ]]; then
+  cat >&2 <<EOF
+[commit-msg] ERROR: Commit subject does not follow Conventional Commits 1.0:
+  Got: "${FIRST_LINE}"
+
+  Valid examples:
+    feat(orders): add idempotency key validation
+    fix(nginx): sanitize RFC 7239 Forwarded header
+    feat(api)!: rename status field to state
+    docs: document GitHub Repository Rulesets
+EOF
+  exit 1
+fi
+
+if (( ${#FIRST_LINE} > 100 )); then
+  printf '[commit-msg] ERROR: Subject line too long (%d chars > 100 max).\n' "${#FIRST_LINE}" >&2
+  exit 1
+fi
+exit 0

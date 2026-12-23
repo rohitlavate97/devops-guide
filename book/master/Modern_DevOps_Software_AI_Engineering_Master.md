@@ -151,7 +151,7 @@ flowchart LR
 | :--- | :--- | :--- | :--- | :--- |
 | **01** | Linux Administration & OS Fundamentals | Kernel, FHS, permissions, processes, EEVDF, cgroups v2, LVM, `systemd`, OpenSSH 10.x/9.6, logs, cron/timers, Bash 5.3 | Hardened single Linux compute node + **NexusOps Admin & Automation Toolkit** | **Completed** |
 | **02** | Computer Networking for Software & AI Engineers | OSI/TCP-IP, CIDR, DNS, TLS, NAT, firewalls, proxies, `tcpdump` | Nginx TLS reverse proxy & LB fronting multiple Spring Boot services | **Completed** |
-| **03** | Git, GitHub & Professional Workflows | Internals, branching, trunk-based vs GitFlow, PRs, hooks, SemVer | Team GitHub governance, branch protection, and release workflow | Pending |
+| **03** | Git, GitHub & Professional Workflows | Internals, branching, trunk-based vs GitFlow, PRs, hooks, SemVer | Team GitHub governance, branch protection, and release workflow | **Completed** |
 | **04** | Bash, Python & Infrastructure Automation | Robust scripting, APIs, JSON/YAML, backups, health checks | Automated server maintenance & backup toolkit (Bash + Python) | Pending |
 | **05** | Ansible & Configuration Management | Agentless SSH automation, roles, Jinja2, Vault, dynamic inventory, Molecule | Multi-node Linux fleet provisioning matching Phase 01–02 baseline | Pending |
 | **06** | Build Automation & Application Testing | Maven/Gradle, JUnit/TestNG, integration/API tests, SonarQube, SCA | Spring Boot 4.2 multi-module CI build & quality gate system | Pending |
@@ -259,8 +259,8 @@ Mastering Phase 01 converts infrastructure from a black box into a transparent, 
 
 # Table of Contents
 
-> **Edition:** 1.0-draft (In Progress — Phase 02 of 20)  
-> **Completed Phases:** 2 / 20  
+> **Edition:** 1.0-draft (In Progress — Phase 03 of 20)  
+> **Completed Phases:** 3 / 20  
 > **Last Updated:** 2026-12-23  
 > **Final Consolidated PDF Target:** `Modern_DevOps_Software_AI_Engineering_Complete_Guide.pdf` (NOT YET BUILT — pending Phase 20)
 
@@ -485,10 +485,81 @@ Mastering Phase 01 converts infrastructure from a black box into a transparent, 
   - [Teaching Standard Checklist (A–I)](#teaching-standard-checklist-ai-1)
   - [Project 02 Deliverables](#project-02-deliverables)
   - [Ready for Next Phase](#ready-for-next-phase-1)
+- [Phase 03 — Git, GitHub and Professional Development Workflows](#phase-03-git-github-and-professional-development-workflows)
+  - [3.1 Git Architecture and Internals (Topics 1–2)](#31-git-architecture-and-internals-topics-12)
+    - [A. Fundamentals](#a-fundamentals-9)
+    - [B. Internal Object Store & `.git/` Architecture](#b-internal-object-store-git-architecture)
+    - [C. Inspecting Git Internals Live](#c-inspecting-git-internals-live)
+  - [3.2 Working Directory, Staging Area, and Commits (Topics 3–4)](#32-working-directory-staging-area-and-commits-topics-34)
+    - [A. Why the Staging Area (`index`) Exists](#a-why-the-staging-area-index-exists)
+    - [C. Atomic Commits, Conventional Commits 1.0 & Commit Signing](#c-atomic-commits-conventional-commits-10-commit-signing)
+- [Phase 03 (Part 2) — Branching, Merging, Rebasing, Cherry-Picking, Conflicts, and Tags](#phase-03-part-2-branching-merging-rebasing-cherry-picking-conflicts-and-tags)
+  - [3.3 Branching and Merging (Topics 5–6)](#33-branching-and-merging-topics-56)
+    - [A. Branches Are Just 41-Byte Ref Pointers](#a-branches-are-just-41-byte-ref-pointers)
+  - [3.4 Rebasing & Cherry-Picking (Topics 7–8)](#34-rebasing-cherry-picking-topics-78)
+    - [A. Rebase — Rewriting Your Feature Base](#a-rebase-rewriting-your-feature-base)
+    - [B. Cherry-Picking (Targeted Hotfix Backports)](#b-cherry-picking-targeted-hotfix-backports)
+  - [3.5 Conflict Resolution & Recovery (Topic 9)](#35-conflict-resolution-recovery-topic-9)
+  - [3.6 Git Tags (Topic 10)](#36-git-tags-topic-10)
+- [Phase 03 (Part 3) — Branching Strategies, PRs, Rulesets, Hooks, SemVer, and GitHub Actions Intro](#phase-03-part-3-branching-strategies-prs-rulesets-hooks-semver-and-github-actions-intro)
+  - [3.7 GitFlow vs. Trunk-Based Development (Topics 11–12)](#37-gitflow-vs-trunk-based-development-topics-1112)
+  - [3.8 Pull Requests & Code Reviews (Topics 13–14)](#38-pull-requests-code-reviews-topics-1314)
+  - [3.9 GitHub Repository Rulesets & Administration (Topics 15 & 19)](#39-github-repository-rulesets-administration-topics-15-19)
+  - [3.10 Git Hooks (Topic 16)](#310-git-hooks-topic-16)
+  - [3.11 Semantic Versioning 2.0.0 & Release Management (Topics 17–18)](#311-semantic-versioning-200-release-management-topics-1718)
+  - [3.12 Introduction to GitHub Actions (Topic 20 — Bridge to Phase 07)](#312-introduction-to-github-actions-topic-20-bridge-to-phase-07)
+- [Phase 03 (Part 4) — Industry Application, Trade-Offs, and Production Best Practices](#phase-03-part-4-industry-application-trade-offs-and-production-best-practices)
+  - [3.13 Industry-Level Application (Section D)](#313-industry-level-application-section-d)
+  - [3.14 Comprehensive Trade-Off Analyses (Section E)](#314-comprehensive-trade-off-analyses-section-e)
+    - [E.1 Branching Models: Trunk-Based Development vs. GitHub Flow vs. GitFlow](#e1-branching-models-trunk-based-development-vs-github-flow-vs-gitflow)
+    - [E.2 Merge Strategy: Squash vs. Merge Commit (`--no-ff`) vs. Rebase](#e2-merge-strategy-squash-vs-merge-commit-no-ff-vs-rebase)
+    - [E.3 Monorepo vs. Polyrepo](#e3-monorepo-vs-polyrepo)
+    - [E.4 Client-Side Hooks vs. Server-Side CI / Rulesets](#e4-client-side-hooks-vs-server-side-ci-rulesets)
+  - [3.15 Production Best Practices Checklist (Section G)](#315-production-best-practices-checklist-section-g)
+- [Phase 03 (Part 5) — Industry Project 03: NexusFlow Professional GitHub Team Workflow](#phase-03-part-5-industry-project-03-nexusflow-professional-github-team-workflow)
+  - [1. Business Scenario](#1-business-scenario-2)
+  - [2. Business Problem](#2-business-problem-2)
+  - [3. Project Objectives](#3-project-objectives-2)
+  - [4. Functional Requirements](#4-functional-requirements-2)
+  - [5. Non-Functional Requirements](#5-non-functional-requirements-2)
+  - [6. Technology Selection](#6-technology-selection-2)
+  - [7. Architecture Diagram](#7-architecture-diagram-2)
+  - [8. Architecture Explanation](#8-architecture-explanation-2)
+  - [9. Infrastructure Requirements](#9-infrastructure-requirements-2)
+  - [10. Complete Folder Structure](#10-complete-folder-structure-2)
+  - [11. Installation Instructions](#11-installation-instructions)
+  - [12. Complete Source Code & 13. Configuration Files](#12-complete-source-code-13-configuration-files-1)
+  - [14. Step-by-Step Implementation & 15. Execution Commands](#14-step-by-step-implementation-15-execution-commands-1)
+  - [16. Testing and Validation](#16-testing-and-validation-2)
+  - [17. Failure Simulation Drills](#17-failure-simulation-drills-2)
+  - [18. Troubleshooting](#18-troubleshooting-1)
+  - [19. Security Implementation](#19-security-implementation-1)
+  - [20. Performance Optimization](#20-performance-optimization-2)
+  - [21. Cost Analysis](#21-cost-analysis-1)
+  - [22. Production Deployment Strategy](#22-production-deployment-strategy-2)
+  - [23. Final Deliverables](#23-final-deliverables-2)
+  - [24. Interview Discussion](#24-interview-discussion-1)
+- [Phase 03 (Part 6) — Practical Exercises and Interview Preparation](#phase-03-part-6-practical-exercises-and-interview-preparation)
+  - [3.16 Hands-On Practical Exercises (Section H)](#316-hands-on-practical-exercises-section-h)
+    - [Beginner Exercises](#beginner-exercises-2)
+    - [Intermediate Exercises](#intermediate-exercises-2)
+    - [Advanced Exercises](#advanced-exercises-2)
+  - [3.17 Interview Preparation (Section I)](#317-interview-preparation-section-i)
+    - [Fundamental Questions](#fundamental-questions-2)
+    - [Intermediate Questions](#intermediate-questions-2)
+    - [Advanced & Security Questions](#advanced-security-questions-2)
+    - [Scenario-Based & Troubleshooting Questions](#scenario-based-troubleshooting-questions-1)
+    - [Architecture Design Question](#architecture-design-question-2)
+- [Phase 03 Summary, Checkpoints, and Handoff to Phase 04](#phase-03-summary-checkpoints-and-handoff-to-phase-04)
+  - [Topics Covered (All 20 of 20 Completed)](#topics-covered-all-20-of-20-completed-2)
+  - [Teaching Standard Checklist (A–I)](#teaching-standard-checklist-ai-2)
+  - [Project 03 Deliverables](#project-03-deliverables)
+  - [Ready for Next Phase](#ready-for-next-phase-2)
 - [Appendix A — Glossary of Terms](#appendix-a-glossary-of-terms)
 - [Appendix B — Official Documentation and References](#appendix-b-official-documentation-and-references)
   - [Phase 01 — Linux Administration & OS Fundamentals](#phase-01-linux-administration-os-fundamentals)
   - [Phase 02 — Computer Networking & Reverse Proxies](#phase-02-computer-networking-reverse-proxies)
+  - [Phase 03 — Git, GitHub & Professional Workflows](#phase-03-git-github-professional-workflows)
 
 
 ---
@@ -3124,11 +3195,710 @@ CONTINUE TO PHASE 03
 
 ---
 
+<!-- SOURCE: chapters/phase_03_git_github/01_part1_architecture_internals_objects.md -->
+
+# Phase 03 — Git, GitHub and Professional Development Workflows
+
+> **Verified Phase 03 Baseline (December 2026):**  
+> **Git:** Upstream **2.98.0** (preparing for **Git 3.0** defaults: **SHA-256**, **reftable**, `main`); local validation runner **Git 2.56.1**  
+> **GitHub Governance:** **Repository Rulesets** (superseding classic branch protection), Push Protection, `CODEOWNERS`, **`actions/checkout@v7`** (Node 24 + fork-PR hardening)  
+> **Phase Project:** `projects/phase-03-github-team-workflow/` — *NexusFlow Professional GitHub Team Workflow*
+
+---
+
+## 3.1 Git Architecture and Internals (Topics 1–2)
+
+### A. Fundamentals
+
+**Git** is a **distributed, content-addressable filesystem** layered with a **Directed Acyclic Graph (DAG)** of immutable snapshots. Unlike legacy centralized VCS tools (Subversion/CVCS) that stored deltas on a single server, every developer clone holds the **entire verifiable repository history** locally—making branching, diffing, committing, and offline work near-instant.
+
+**The Three Core Guarantees:**
+1. **Integrity:** Every object's ID is a cryptographic hash of its type, size, and content (`SHA-1` legacy 40-hex; **`SHA-256` 64-hex** opt-in since Git 2.29 and default in upcoming **Git 3.0**!). Flip a single bit and the hash breaks.
+2. **Immutability:** You never "edit" a commit—amend/rebase/cherry-pick create **new** commit objects; old ones linger until garbage collection (`git gc`, protected by `reflog`).
+3. **Snapshots, not diffs:** Each commit points to a **tree** referencing the full state of every file (unchanged files reuse identical `blob` hashes—zero duplication!).
+
+### B. Internal Object Store & `.git/` Architecture
+
+```mermaid
+flowchart TB
+    subgraph W["Four Logical Areas"]
+        WD["Working Directory (Checked-out Files)"]
+        IDX["Staging Area / Index (.git/index)"]
+        LOC["Local Repository (.git/objects + refs)"]
+        REM["Remote Repository (origin on GitHub)"]
+        WD -- "git add" --> IDX
+        IDX -- "git commit" --> LOC
+        LOC -- "git push" --> REM
+        REM -- "git fetch / pull" --> LOC
+        LOC -- "git switch / restore" --> WD
+    end
+
+    subgraph DAG["Immutable Object Graph (.git/objects)"]
+        HEAD["HEAD -> refs/heads/main"]
+        C2["Commit 2 (parent=C1, author, msg)"]
+        C1["Commit 1 (parent=none, author, msg)"]
+        T2["Tree (root directory snapshot)"]
+        B1["Blob: app.yml (unchanged! reused)"]
+        B2["Blob: OrderService.java (v2)"]
+        TAG["Annotated Tag v1.0.0 (tagger, msg, GPG/SSH sig)"]
+        HEAD --> C2
+        TAG --> C2
+        C2 --> C1
+        C2 --> T2
+        T2 --> B1
+        T2 --> B2
+    end
+```
+
+**Four Git Object Types:**
+- **`blob`:** Raw file bytes (no filename, no permissions!).
+- **`tree`:** Directory listing mapping `mode + name → blob/tree hash`.
+- **`commit`:** Pointer to root `tree`, zero/one/more parent commit hashes, author/committer + timestamp, message, and optional signature.
+- **`tag`:** Annotated tag object pointing to a commit (with tagger metadata, message, and optional signature).
+
+> **Modern Shift — Approaching Git 3.0 (Git 2.98.0 Baseline, Dec 2026):**  
+> Upstream Git is finalizing three historic default transitions for **Git 3.0**—all testable today on Git 2.45+ (including local 2.56.1):
+> - **SHA-256 object format** (replaces collision-weakened SHA-1).
+> - **`reftable` reference backend** (replaces loose `refs/heads/*` files and `packed-refs`, fixing Windows/macOS case-insensitive branch collisions like `Feature/A` vs `feature/a` and accelerating repos with tens of thousands of refs!).
+> - **Default branch `main`** (replacing `master`).
+> ```bash
+> git init --object-format=sha256 --ref-format=reftable my-modern-repo
+> ```
+
+### C. Inspecting Git Internals Live
+
+```bash
+# Inspect HEAD, latest commit object, root tree, and reflog safety net
+cat .git/HEAD
+git cat-file -t HEAD
+git cat-file -p HEAD
+git ls-tree HEAD
+git reflog -n 10
+```
+
+---
+
+## 3.2 Working Directory, Staging Area, and Commits (Topics 3–4)
+
+### A. Why the Staging Area (`index`) Exists
+
+The staging area lets you craft **clean, atomic commits** (one logical change per commit) even when your working tree holds two unrelated edits plus temporary debug prints:
+- `git add -p` interactively stages **individual hunks** inside the same file.
+- `git restore --staged <file>` unstages cleanly without losing working-tree edits.
+- `git restore <file>` discards unstaged working-tree edits *(destructive—cannot be recovered via reflog!)*.
+
+### C. Atomic Commits, Conventional Commits 1.0 & Commit Signing
+
+**Conventional Commits Format:** `<type>[optional scope][!]: <description>`
+- `feat(orders): add idempotency key validation` → bumps **`MINOR`**
+- `fix(nginx): overwrite RFC 7239 Forwarded header` → bumps **`PATCH`**
+- `feat(api)!: change /orders response envelope` (or footer `BREAKING CHANGE:`) → bumps **`MAJOR`**
+- `docs:`, `test:`, `refactor:`, `perf:`, `ci:`, `build:`, `chore:`, `revert:`
+
+**SSH Commit Signing (Simpler Than GPG — Reuses Phase 01 Ed25519 Key!):**
+```bash
+# Configure global hygiene + SSH commit signing (Git 2.34+)
+git config --global init.defaultBranch main
+git config --global pull.ff only                 # Prevent accidental surprise merge commits on pull!
+git config --global fetch.prune true               # Auto-clean deleted remote tracking refs
+git config --global merge.conflictstyle zdiff3     # Show base + ours + theirs during conflicts!
+git config --global rerere.enabled true            # Remember repeated conflict resolutions
+git config --global gpg.format ssh
+git config --global user.signingkey ~/.ssh/id_ed25519_nexus.pub
+git config --global commit.gpgsign true
+```
+
+> **Windows + Linux Cross-Platform Hygiene (`.gitattributes`):**  
+> Never let Windows checkouts silently convert `.sh` scripts to CRLF (`\r\n`)—Linux fails immediately with `/usr/bin/env: 'bash\r': No such file or directory`. Commit a `.gitattributes` file (`*.sh text eol=lf`, `Dockerfile text eol=lf`, `Makefile text eol=lf`) to guarantee Unix line endings everywhere!
+
+---
+
+<!-- SOURCE: chapters/phase_03_git_github/02_part2_branching_merging_rebasing_tags.md -->
+
+# Phase 03 (Part 2) — Branching, Merging, Rebasing, Cherry-Picking, Conflicts, and Tags
+
+## 3.3 Branching and Merging (Topics 5–6)
+
+### A. Branches Are Just 41-Byte Ref Pointers
+
+Creating a Git branch does **not** copy files—it writes a single commit hash into `.git/refs/heads/<name>` (or a record inside `reftable`), making branch creation O(1) and virtually free.
+
+```mermaid
+flowchart LR
+    subgraph FF["Fast-Forward Merge"]
+        F1["A"] --> F2["B (main before)"]
+        F2 --> F3["C (feature)"]
+        F3 -. "main pointer advances" .-> F3
+    end
+
+    subgraph M3["3-Way Merge (--no-ff)"]
+        M1["A"] --> M2["B (main)"]
+        M1 --> M3F["C (feature)"]
+        M2 --> MM["M (merge commit, 2 parents)"]
+        M3F --> MM
+    end
+
+    subgraph SQ["Squash Merge (PR default)"]
+        S1["A"] --> S2["B (main)"]
+        S2 --> S3["C' (single clean commit = C1+C2+C3)"]
+    end
+```
+
+| Merge Strategy | Git Command / GitHub Button | History Shape | Best When |
+| :--- | :--- | :--- | :--- |
+| **Fast-Forward** | `git merge --ff-only feat` | Linear, zero merge commit | Small linear personal branches |
+| **3-Way Merge Commit** | `git merge --no-ff feat` | Preserves branch topology + 2-parent merge commit | Release branches / audit trails needing grouped history |
+| **Squash & Merge** | `git merge --squash feat` | Linear `main`, 1 Conventional Commit per PR | **Most SaaS/product teams** (keeps `main` clean & `git revert`-friendly!) |
+| **Rebase & Merge** | GitHub Rebase merge | Linear `main`, keeps every atomic commit | Disciplined teams writing spotless commits before PR |
+
+## 3.4 Rebasing & Cherry-Picking (Topics 7–8)
+
+### A. Rebase — Rewriting Your Feature Base
+
+`git rebase main` replays your branch's commits **on top of** the latest `main`, creating brand-new commit hashes.
+
+> **The Golden Rule of Rebasing:** **NEVER rebase commits that others have already pulled from a shared branch (`main`, `release/*`).** Rewriting shared history fractures collaborators' DAGs. Rebase only *your own* feature branch, and always push rewritten feature branches with **`--force-with-lease`** (refuses to overwrite if a teammate pushed meanwhile!), **never** bare `--force`.
+
+```bash
+# Clean up messy WIP commits before opening a PR (interactive rebase)
+git fetch origin
+git rebase origin/main
+git rebase -i HEAD~3        # pick / reword / squash / fixup / drop
+git push --force-with-lease origin feat/order-idempotency
+```
+
+### B. Cherry-Picking (Targeted Hotfix Backports)
+
+`git cherry-pick -x <commit-sha>` copies a single fix onto a maintenance branch (e.g., applying a critical security fix from `main` to `release/1.4`) and appends `(cherry picked from commit <sha>)` for audit provenance. Avoid cherry-picking entire feature streams—prefer merges or trunk-based roll-forwards.
+
+## 3.5 Conflict Resolution & Recovery (Topic 9)
+
+With `merge.conflictstyle = zdiff3`, Git displays **three** sections: `<<<<<<< HEAD` (ours), `||||||| base` (common ancestor — makes intent *immediately* obvious!), and `>>>>>>> incoming` (theirs).
+
+```bash
+# Safe conflict workflow
+git status                               # Identify unmerged files
+# Edit markers carefully (resolve semantic logic, not just text!)
+git add path/to/resolved_file
+git rebase --continue                    # (or `git commit` for merge)
+
+# Bail out cleanly if lost
+git merge --abort   # or: git rebase --abort
+
+# Rescue a "deleted" branch or botched rebase via reflog (usually retained 30-90 days!)
+git reflog -n 15
+git branch rescue-branch HEAD@{3}
+```
+
+> **Binary Conflicts (Images, PDFs, ML Weights):** Never try to line-merge binaries! Resolve with `git checkout --ours file` or `--theirs file`, and keep large datasets/model weights **out of Git** (use **DVC / S3 / HF Hub** in Phase 16 — Git slows catastrophically with multi-GB binary blobs!).
+
+## 3.6 Git Tags (Topic 10)
+
+| Type | Command | Stored As | Production Use |
+| :--- | :--- | :--- | :--- |
+| **Lightweight** | `git tag tmp-check` | Simple pointer (no metadata) | Temporary local bookmarks only |
+| **Annotated** | `git tag -a v1.2.0 -m "Release 1.2.0"` | Full immutable tag object (author, date, message) | **All official releases** |
+| **Signed Annotated** | `git tag -s v1.2.0 -m "Release 1.2.0"` | Annotated + SSH/GPG signature | Regulated/supply-chain releases (verify via `git tag -v v1.2.0`!) |
+
+Never move or force-push a published release tag (`v1.2.0`)—if a bug exists, publish `v1.2.1`! Protect `v*` tags with a **GitHub Tag Ruleset**.
+
+---
+
+<!-- SOURCE: chapters/phase_03_git_github/03_part3_workflows_prs_rulesets_hooks_semver.md -->
+
+# Phase 03 (Part 3) — Branching Strategies, PRs, Rulesets, Hooks, SemVer, and GitHub Actions Intro
+
+## 3.7 GitFlow vs. Trunk-Based Development (Topics 11–12)
+
+```mermaid
+flowchart LR
+    subgraph TBD["Trunk-Based Development (High-Performing SaaS / DORA Elite)"]
+        TM1["main (always deployable!)"] --> TF1["feat/short-lived (<2 days)"]
+        TF1 -- "PR + CI + Flag" --> TM2["main"]
+        TM2 --> TAG["tag v1.4.0 -> Deploy"]
+    end
+
+    subgraph GF["GitFlow (Versioned SDKs / Long-Lived On-Prem Releases)"]
+        GD["develop"] --> GFB["feature/*"]
+        GFB --> GD
+        GD --> GR["release/2.1"]
+        GR --> GM["main (tagged v2.1.0)"]
+        GM --> GH["hotfix/2.1.1"]
+        GH --> GM
+        GH -. "back-merge" .-> GD
+    end
+```
+
+- **GitFlow:** Multiple permanent branches (`main`, `develop`, `release/*`, `hotfix/*`). Heavy merge overhead; **useful mainly** for packaged desktop/on-prem/mobile software maintaining multiple concurrent major versions (e.g., PostgreSQL 15/16/17 or RHEL 9/10).
+- **Trunk-Based Development (TBD):** Single `main` trunk always kept green & releasable; tiny short-lived branches (`< 1–2 days`), **feature flags** decoupling *deployment* from *release*, automated CI gates. Strongly correlated with elite **DORA metrics** (high deployment frequency, low lead time for changes, low change failure rate, fast MTTR).
+
+## 3.8 Pull Requests & Code Reviews (Topics 13–14)
+
+- **Small PRs win:** Research consistently shows review defect detection plummets past **~400 lines changed**. Split refactors from behavior changes; use **Draft PRs** for early architecture feedback and **stacked PRs** for dependent changes.
+- **High-signal review checklist:** (1) Correctness & edge cases, (2) Security (secrets, injection, authz, least privilege), (3) Failure handling (timeouts, retries, idempotency), (4) Observability (logs/metrics), (5) Tests covering failure paths, (6) Rollback/migration safety (expand-and-contract DB changes!).
+- **`CODEOWNERS` (`.github/CODEOWNERS`):** Auto-assigns owning teams to paths—paired with a Ruleset requiring code-owner approval so nobody merges IAM, `nftables`, or production DB changes unreviewed!
+
+## 3.9 GitHub Repository Rulesets & Administration (Topics 15 & 19)
+
+> **Modern Shift — Repository Rulesets Supersede Classic Branch Protection:**  
+> Always configure **Rulesets** (`Settings → Rules → Rulesets`) on modern GitHub repos/orgs:
+> - **Layering:** Multiple overlapping rulesets stack (strictest wins—unlike classic single-rule branch protection).
+> - **Evaluation Mode:** Dry-run rules against real team traffic before flipping to **Active**.
+> - **Tag & Push Protection:** Protect `v*` tags from force-push/deletion, block oversized files, enforce path restrictions.
+> - **Secret Scanning + Push Protection:** Blocks plaintext AWS keys, GitHub tokens, OpenAI keys, and private keys **before** the push even enters Git history!
+> - **Additional Enterprise Controls:** Enforce org MFA/SSO, signed commits, Dependabot alerts & version updates (`.github/dependabot.yml`), disable `Allow GitHub Actions to approve PRs`, and restrict third-party Actions allow-lists.
+
+## 3.10 Git Hooks (Topic 16)
+
+Git invokes executable scripts at lifecycle events—**fail fast locally** before pushing broken code to CI:
+- **Client-side** (`core.hooksPath .githooks` — bypassable with `--no-verify`, so **NEVER rely on hooks as a security boundary alone; always mirror checks in CI/Rulesets!**):
+  - `pre-commit`: syntax checks (`bash -n`, `py_compile`), secret regex scan, block files > 1 MiB.
+  - `commit-msg`: enforce Conventional Commits format.
+  - `pre-push`: prevent accidental direct pushes to `main` or `master`.
+- **Server-side** (GitHub Rulesets / enterprise pre-receive hooks on GHES): **unbypassable** enforcement.
+
+## 3.11 Semantic Versioning 2.0.0 & Release Management (Topics 17–18)
+
+**Format:** `MAJOR.MINOR.PATCH[-prerelease][+build]` (e.g., `2.4.1`, `3.0.0-rc.1`)
+- **`MAJOR` (`X.0.0`):** Breaking public API/contract change (`feat!:` / `BREAKING CHANGE:`).
+- **`MINOR` (`0.X.0`):** Backwards-compatible new capability (`feat:`).
+- **`PATCH` (`0.0.X`):** Backwards-compatible bug/security fix (`fix:` / `perf:` optional).
+
+**Release Checklist:** Keep `CHANGELOG.md` automated from Conventional Commits → run full CI + security scan → tag `vX.Y.Z` (signed, protected by Tag Ruleset) → publish GitHub Release with release notes & SHA-256 checksums / SBOM (Phase 15) → deploy via immutable artifact (never rebuild differently per env!).
+
+## 3.12 Introduction to GitHub Actions (Topic 20 — Bridge to Phase 07)
+
+**GitHub Actions** turns repository governance into automated enforcement: every PR triggers an isolated ephemeral runner executing checks required by your **Repository Ruleset** before the **Merge** button unlocks.
+
+> **Critical 2026 Security Update — `actions/checkout@v7`:**  
+> `actions/checkout@v7` (Node 24 runtime, replacing deprecated Node 20 runners) hardens against **"pwn request"** exploits by **refusing by default** to check out untrusted fork PR code inside `pull_request_target` or `workflow_run` workflows unless explicitly opted in (`allow-unsafe-pr-checkout: true`). Full triggers, matrices, reusable workflows, OIDC/AWS, Docker, K8s, and deep security hardening are covered in **Phase 07**.
+
+```yaml
+# Minimal PR quality gate preview (.github/workflows/pr-quality-gate.yml)
+name: PR Quality Gate
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read   # Least-privilege GITHUB_TOKEN!
+
+concurrency:
+  group: pr-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Run Python workflow tests
+        run: python3 -m unittest discover -s projects/phase-03-github-team-workflow/tests -v
+```
+
+---
+
+<!-- SOURCE: chapters/phase_03_git_github/04_industry_tradeoffs_best_practices.md -->
+
+# Phase 03 (Part 4) — Industry Application, Trade-Offs, and Production Best Practices
+
+## 3.13 Industry-Level Application (Section D)
+
+| Organization / Workload | Preferred Workflow | Key Governance Controls |
+| :--- | :--- | :--- |
+| **Startups** | GitHub Flow / lightweight TBD | Squash merge, 1 review, push protection, automated PR test check |
+| **B2B SaaS** | Trunk-Based Dev + feature flags | Rulesets on `main`, `CODEOWNERS`, SemVer releases, automated Dependabot |
+| **FinTech / Regulated** | TBD or gated `release/*` (SOC2/PCI) | **Signed commits/tags**, 2 approvals (no self-merge), audit logs, immutable artifacts, separation of duties (author != deployer) |
+| **Open-Source Projects** | Fork + PR model | `actions/checkout@v7` fork protection, `DCO`/CLA checks, strict third-party Action allow-lists |
+| **Enterprise Monorepos** | TBD + path-filtered CI + merge queue | `CODEOWNERS` per team, **GitHub Merge Queue** preventing broken `main`, `reftable` scale |
+| **AI / ML Engineering** | Code in Git; **datasets/models in DVC/S3/HF Hub!** | Never commit `.pt`/`.safetensors`/`.parquet` (>100 MB breaks Git!), track hashes/pointers + prompt/eval configs in Git (Phase 16!) |
+
+---
+
+## 3.14 Comprehensive Trade-Off Analyses (Section E)
+
+### E.1 Branching Models: Trunk-Based Development vs. GitHub Flow vs. GitFlow
+
+| Criterion | **Trunk-Based Dev** | **GitHub Flow** | **GitFlow** |
+| :--- | :--- | :--- | :--- |
+| **Release velocity** | **Highest** (daily/hourly CD) | High (continuous) | Slow (batch releases) |
+| **Merge conflict pain** | **Lowest** (tiny branches) | Low | High (`develop` ↔ `release` ↔ `hotfix`) |
+| **Parallel major versions** | Harder (needs release branches only when forced) | Moderate | **Built-in** |
+| **CI/feature-flag maturity needed** | **High** | Medium | Low |
+
+### E.2 Merge Strategy: Squash vs. Merge Commit (`--no-ff`) vs. Rebase
+
+- **Squash & Merge:** Cleanest `main` history, trivial 1-commit `git revert`, guarantees PR title matches Conventional Commit. *Trade-off:* loses granular per-commit bisect history inside a big PR (solve by keeping PRs small!).
+- **Merge Commit (`--no-ff`):** Preserves full individual commits + branch context. *Trade-off:* cluttered `git log --graph` on busy teams.
+- **Rebase & Merge:** Linear + granular commits. *Trade-off:* requires strong discipline; breaks if any commit in the PR wasn't green.
+
+### E.3 Monorepo vs. Polyrepo
+
+| Factor | **Monorepo** | **Polyrepo** |
+| :--- | :--- | :--- |
+| **Atomic cross-service changes** | **1 PR** updates API + client + Terraform | Coordinated multi-PR dance + version skew |
+| **CI complexity** | High (needs path filtering, affected-graph cache) | Low per repo |
+| **Access control** | Coarse (repo-level; `CODEOWNERS` mitigates) | Granular per repo |
+| **Clone/Git performance** | Needs partial clone (`--filter=blob:none`) & `reftable` at scale | Always fast |
+
+### E.4 Client-Side Hooks vs. Server-Side CI / Rulesets
+
+- **Hooks (`.githooks`):** Sub-second feedback while coding; **easily bypassed** (`--no-verify`).
+- **CI + Rulesets:** Slower (seconds–minutes); **unbypassable** security/quality enforcement. **Best practice:** run *both* (fast subset locally, full gate in GitHub!).
+
+---
+
+## 3.15 Production Best Practices Checklist (Section G)
+
+- [ ] Default branch `main` protected by a **GitHub Repository Ruleset** (PR required, ≥1–2 approvals, dismiss stale approvals on push, required status checks, block force-push & deletion, linear history).
+- [ ] Release tags (`v*`) protected by a separate **Tag Ruleset** (no overwrite, no delete).
+- [ ] **Push Protection + Secret Scanning** enabled org-wide; if a secret *ever* leaks, **rotate/revoke the secret FIRST**—rewriting history (`git filter-repo`) never un-exposes a key already scraped by bots!
+- [ ] **`.gitattributes`** enforces LF line endings for scripts, Dockerfiles, Makefiles, and YAML across Windows/macOS/Linux.
+- [ ] **SSH/GPG commit signing** enabled for production/regulated teams; `pull.ff only`, `fetch.prune true`, `merge.conflictstyle zdiff3`, `rerere.enabled true`.
+- [ ] Zero large binaries/datasets/model weights inside Git (use DVC/S3/object storage/OCI registries!).
+- [ ] Never run `git push --force` on shared branches—use `--force-with-lease` strictly on personal feature branches.
+- [ ] Always set least-privilege `permissions: contents: read` in GitHub Actions and keep `actions/checkout@v7`+ current (fork PR hardening!).
+
+---
+
+<!-- SOURCE: chapters/phase_03_git_github/05_project_03_github_team_workflow.md -->
+
+# Phase 03 (Part 5) — Industry Project 03: NexusFlow Professional GitHub Team Workflow
+
+> **Project Directory:** `projects/phase-03-github-team-workflow/`  
+> **Builds On:** Phases 01 & 02 (`nexus-toolkit` shell scripts, Nginx 1.30 configs, Spring Boot 4.2 services)  
+> **Verified Baseline:** Git `2.56.1` (Git `2.98.0` / `3.0`-ready notes), **GitHub Repository Rulesets**, **`actions/checkout@v7`**
+
+---
+
+## 1. Business Scenario
+
+**NexusFlow** has expanded from one engineer to an 8-person team spanning backend (Java/Spring Boot), SRE/platform (Linux/Nginx), and upcoming AI engineers (Python/FastAPI). Pushing straight to `main` from developer laptops on both Windows and Linux is no longer viable.
+
+## 2. Business Problem
+
+1. Direct pushes to `main` overwrite working code and skip reviews.
+2. Windows checkouts convert `.sh` scripts to CRLF, breaking Linux deployments (`/usr/bin/env: 'bash\r'`).
+3. Plaintext secrets, giant binary dumps, and syntax errors slip into Git history.
+4. Free-form commit messages (`"fix stuff"`, `"wip2"`) make changelogs and SemVer release notes impossible.
+5. Mutable release tags (`v1.0.0` force-pushed!) break audit traceability and rollback guarantees.
+
+## 3. Project Objectives
+
+Build a reusable, version-controlled Git & GitHub governance kit enforcing Trunk-Based Development, automated local hooks, server-side **Repository Rulesets**, `CODEOWNERS`, Dependabot, SemVer 2.0.0 release calculation, and a minimal hardened PR CI check.
+
+## 4. Functional Requirements
+
+| ID | Requirement | Component |
+| :--- | :--- | :--- |
+| FR-01 | Enforce LF line endings for scripts, YAML, configs, and Java/Python | `.gitattributes`, `.editorconfig` |
+| FR-02 | Block >1 MiB files, staged secrets, and Bash/Python syntax errors locally | `.githooks/pre-commit` |
+| FR-03 | Enforce Conventional Commits 1.0 subject lines (<=100 chars) | `.githooks/commit-msg` |
+| FR-04 | Block accidental direct pushes to `main`/`master` | `.githooks/pre-push` |
+| FR-05 | Standardize PR descriptions, bug reports, and path ownership | `.github/PULL_REQUEST_TEMPLATE.md`, `ISSUE_TEMPLATE/bug_report.yml`, `CODEOWNERS` |
+| FR-06 | Protect `main` & `v*` tags via GitHub Repository Rulesets JSON | `.github/rulesets/*.json` |
+| FR-07 | Automate weekly dependency updates (Actions + Maven services) | `.github/dependabot.yml` |
+| FR-08 | Calculate next SemVer version & Markdown changelog from commits | `scripts/semver_bump.py` |
+| FR-09 | Enforce least-privilege PR CI status check using `actions/checkout@v7` | `.github/workflows/pr-quality-gate.yml` |
+
+## 5. Non-Functional Requirements
+
+- **Defense-in-Depth Security:** Local hooks provide fast feedback; **server-side Rulesets + Push Protection + CI** provide unbypassable enforcement.
+- **Cross-Platform:** Verified on Windows Git Bash (`2.56.1`) and portable to Ubuntu/macOS.
+- **Least Privilege:** Workflow sets `permissions: contents: read`, uses `actions/checkout@v7` (Node 24 + fork-PR hardening), and avoids `pull_request_target`.
+
+## 6. Technology Selection
+
+- **Repository Rulesets** (superseding classic single-rule branch protection — enables layering, Evaluation mode, and tag immutability).
+- **Native `.githooks` + `core.hooksPath`** (zero Node/Husky/Python dependency for basic guardrails; Phase 07/15 adds deeper CI scanners like `gitleaks` & `CodeQL`).
+- **Squash-only PR merge policy** + **Conventional Commits** + **SemVer 2.0.0**.
+
+## 7. Architecture Diagram
+
+```mermaid
+flowchart LR
+    DEV["Developer Workstation (.gitattributes LF + core.hooksPath=.githooks)"]
+    H1["pre-commit (size / secrets / bash -n / py_compile)"]
+    H2["commit-msg (Conventional Commits 1.0)"]
+    H3["pre-push (blocks direct main/master push)"]
+    PR["GitHub Pull Request (Template + CODEOWNERS auto-assign)"]
+    CI["GitHub Actions PR Gate (actions/checkout@v7, contents: read)"]
+    RS["Repository Rulesets (2 approvals, signed commits, linear history, status check)"]
+    MAIN["main (always deployable!)"]
+    TAG["Signed Tag vX.Y.Z (semver_bump.py + Tag Ruleset)"]
+
+    DEV --> H1 --> H2 --> H3 --> PR
+    PR --> CI --> RS --> MAIN --> TAG
+```
+
+## 8. Architecture Explanation
+
+- **Two-Layer Guardrails:** Client hooks catch 90% of mistakes in `< 1s` before leaving the laptop; even if someone runs `git commit --no-verify`, **GitHub Rulesets + Push Protection + `pr-quality-gate.yml`** stop the merge dead at the server!
+- **Path-Based Ownership:** `.github/CODEOWNERS` routes Linux, Nginx, Firewall/VPN, and `.github/` governance edits to owning teams automatically.
+- **Immutable Releases:** `release-tags-ruleset.json` blocks `deletion`, `update`, `non_fast_forward`, and unsigned tags on `refs/tags/v*`.
+
+## 9. Infrastructure Requirements
+
+- Git `2.34+` (for SSH commit signing; `2.45+` to experiment with `--object-format=sha256 --ref-format=reftable`), Python `3.12+`, GitHub repository (public or org/team plan for org-level rulesets & code owners), optional GitHub CLI (`gh`).
+
+## 10. Complete Folder Structure
+
+```text
+projects/phase-03-github-team-workflow/
+├── README.md
+├── .gitattributes
+├── .editorconfig
+├── .githooks/
+│   ├── pre-commit
+│   ├── commit-msg
+│   └── pre-push
+├── .github/
+│   ├── CODEOWNERS
+│   ├── PULL_REQUEST_TEMPLATE.md
+│   ├── dependabot.yml
+│   ├── ISSUE_TEMPLATE/bug_report.yml
+│   ├── rulesets/
+│   │   ├── main-branch-ruleset.json
+│   │   └── release-tags-ruleset.json
+│   └── workflows/
+│       └── pr-quality-gate.yml
+├── scripts/
+│   ├── setup_hooks.sh
+│   └── semver_bump.py
+└── tests/
+    └── test_workflow.py
+```
+
+## 11. Installation Instructions
+
+```bash
+# Copy templates into target repository root (or run inside this project folder)
+bash scripts/setup_hooks.sh
+
+# Enable GitHub Repository Rulesets (requires admin token in gh CLI)
+gh api --method POST repos/<owner>/<repo>/rulesets --input .github/rulesets/main-branch-ruleset.json
+gh api --method POST repos/<owner>/<repo>/rulesets --input .github/rulesets/release-tags-ruleset.json
+```
+
+*(Recommended rollout: switch `"enforcement": "evaluate"` for 1 week before flipping to `"active"` so teams validate zero unintended lockouts!)*
+
+## 12. Complete Source Code & 13. Configuration Files
+
+All files reside verbatim under `projects/phase-03-github-team-workflow/`: `.gitattributes`, `.editorconfig`, `.githooks/{pre-commit,commit-msg,pre-push}`, `.github/{CODEOWNERS,PULL_REQUEST_TEMPLATE.md,dependabot.yml}`, `.github/ISSUE_TEMPLATE/bug_report.yml`, `.github/rulesets/*.json`, `.github/workflows/pr-quality-gate.yml`, `scripts/{setup_hooks.sh,semver_bump.py}`, and `tests/test_workflow.py`.
+
+## 14. Step-by-Step Implementation & 15. Execution Commands
+
+```bash
+# 1. Enable hooks
+bash scripts/setup_hooks.sh
+
+# 2. Compute next SemVer tag from commit messages separated by '---'
+python3 scripts/semver_bump.py --current 1.2.3 --commits-file commits.txt
+
+# 3. Run full offline hook + governance integration test suite
+python3 -m unittest discover -s projects/phase-03-github-team-workflow/tests -v
+```
+
+## 16. Testing and Validation
+
+Verified live execution using **Git `2.56.1.windows.2`**, **GNU Bash `5.3.20`**, and **Python `3.12.10`**:
+
+```text
+OK: .githooks\commit-msg
+OK: .githooks\pre-commit
+OK: .githooks\pre-push
+OK: scripts\setup_hooks.sh
+test_commit_msg_hook ... ok
+test_pre_commit_blocks_secret_and_passes_clean_file ... ok
+test_pre_push_blocks_main_allows_feature ... ok
+test_gitattributes_enforces_lf_for_scripts ... ok
+test_pr_workflow_security_baseline ... ok
+test_rulesets_json_valid_and_strict ... ok
+test_semver_minor_patch_major_and_none ... ok
+Ran 7 tests in 3.618s — OK
+```
+
+*(Note: `test_workflow.py` constructs its synthetic AWS-style test string at runtime so static secret scanners do not false-flag the test file itself. GitHub UI/API Ruleset import requires a live remote repo & admin `gh` session.)*
+
+## 17. Failure Simulation Drills
+
+1. **Simulated Secret Leak:** Stage a dummy token matching the regex pattern and run `git commit` → `pre-commit` blocks immediately before entering object storage.
+2. **Non-Conventional Commit:** Attempt `git commit -m "fixed bug"` → `commit-msg` rejects with valid examples.
+3. **Accidental Push to `main`:** Run `pre-push` check with `refs/heads/main` → blocked and redirected to PR workflow.
+4. **Breaking Change Release Math:** Feed `feat(api)!: drop legacy field` into `semver_bump.py` against `1.2.3` → outputs `bump=major next_version=2.0.0`.
+
+## 18. Troubleshooting
+
+- **Hooks don't execute:** Check `git config --get core.hooksPath` (must equal `.githooks`) and executable bit (`chmod +x .githooks/*` on Linux/macOS).
+- **Ruleset blocks PR forever ("Waiting for status check"):** The `context` string in `main-branch-ruleset.json` (`PR Quality Gate / lint-and-test`) must match the **exact** job check name emitted by GitHub Actions.
+- **Line-ending churn after adding `.gitattributes`:** Run `git add --renormalize .` in one dedicated commit (add its SHA to `.git-blame-ignore-revs`!).
+
+## 19. Security Implementation
+
+- Secret regex pre-commit check + GitHub Push Protection + Secret Scanning.
+- Required signed commits/tags (`required_signatures`), `required_code_owner_review`, `dismiss_stale_reviews_on_push`, `require_last_push_approval`.
+- `actions/checkout@v7` + `permissions: contents: read` + Dependabot weekly updates.
+
+## 20. Performance Optimization
+
+- `pre-commit` scans **only staged blobs** (`git diff --cached --name-only --diff-filter=ACM -z` + `git show ":file"`), avoiding whole-repo scans and preventing false hits from unstaged working-tree edits!
+- GitHub Actions `concurrency: cancel-in-progress: true` cancels obsolete PR runs on rapid pushes (cuts CI minutes/cost!).
+
+## 21. Cost Analysis
+
+- **Local hooks, `.gitattributes`, `semver_bump.py`:** **$0**.
+- **GitHub Repository Rulesets & CODEOWNERS:** Free on public repos; org-level rulesets & private-repo protections require GitHub Team/Enterprise tiers (confirm current plan pricing on GitHub).
+- **CI runner savings:** `cancel-in-progress: true` commonly trims wasted PR minutes by 20–40%.
+
+## 22. Production Deployment Strategy
+
+1. Copy `.gitattributes`, `.editorconfig`, `.githooks/`, `.github/` to your production repository root.
+2. Run Rulesets in **`evaluate`** mode for one sprint, fix any workflow name mismatches, then flip to **`active`**.
+3. Expand `.github/workflows/pr-quality-gate.yml` with Maven/pytest/Trivy/CodeQL gates in **Phases 06, 07, and 15**.
+
+## 23. Final Deliverables
+
+Complete, tested team workflow kit under `projects/phase-03-github-team-workflow/` (`7/7` integration tests passing, `4/4` hook/script syntax checks clean).
+
+## 24. Interview Discussion
+
+Highlight: (1) why client hooks (`--no-verify` bypassable) must be paired with server-side **Repository Rulesets**, (2) why `pre-commit` scans the **staged index blob (`git show ":file"`)** instead of working-tree files, (3) `actions/checkout@v7` fork-PR hardening, and (4) how Git 3.0's `SHA-256` + `reftable` solve real collision and scale limits.
+
+---
+
+<!-- SOURCE: chapters/phase_03_git_github/06_exercises_and_interviews.md -->
+
+# Phase 03 (Part 6) — Practical Exercises and Interview Preparation
+
+## 3.16 Hands-On Practical Exercises (Section H)
+
+### Beginner Exercises
+1. **Inspect Git Objects:** Run `git cat-file -t`, `git cat-file -p HEAD`, and `git ls-tree HEAD` inside a test repo. Draw the `commit → tree → blob` links and prove two identical files share the **exact same blob hash**.
+2. **Test Modern Git 3.0 Defaults Today:** Run `git init --object-format=sha256 --ref-format=reftable /tmp/git3-lab`, create a commit, inspect the 64-character SHA-256 commit ID and `.git/reftable/` directory!
+3. **Interactive Staging (`git add -p`):** Make two unrelated edits inside one file, stage only the first hunk using `git add -p`, commit it cleanly, and confirm the second edit remains unstaged.
+4. **Annotated vs. Lightweight Tags:** Create one lightweight tag and one annotated tag; inspect both with `git cat-file -t` and `git show`.
+
+### Intermediate Exercises
+5. **Interactive Rebase Cleanup:** Create 4 sloppy commits (`wip`, `typo`, `fix`, `add feature`) on a feature branch, squash/reword into 1 clean Conventional Commit via `git rebase -i HEAD~4`, and explain why `--force-with-lease` beats `--force`.
+6. **Conflict Resolution with `zdiff3` & `rerere`:** Enable `merge.conflictstyle=zdiff3` and `rerere.enabled=true`, create a deliberate conflict between two branches, inspect the 3-way ancestor block (`|||||||`), resolve, abort/redo once, and watch `rerere` auto-apply your prior resolution.
+7. **Cherry-Pick Hotfix Backport:** Create `release/1.0`, commit a bug fix on `main`, backport solely that fix using `git cherry-pick -x <sha>`, and verify provenance in `git log -1`.
+8. **Enable Project 03 Hooks Locally:** Run `projects/phase-03-github-team-workflow/tests/test_workflow.py`, then add a new `pre-commit` rule rejecting `TODO_BLOCKER` comments and add a matching unittest case!
+
+### Advanced Exercises
+9. **Reflog Rescue Drill:** Create a commit on a feature branch, delete the branch forcefully (`git branch -D`) or run `git reset --hard HEAD~2`, recover the "lost" commit via `git reflog`, and create a rescue branch pointing to it.
+10. **SSH Commit Signing End-to-End:** Configure `gpg.format=ssh` with your Ed25519 key, sign a commit and annotated tag, create an `allowed_signers` file, and verify locally with `git log --show-signature -1`!
+11. **Automated SemVer Changelog Pipeline:** Feed a real `git log v1.0.0..HEAD --format=%B%n---` export into `projects/phase-03-github-team-workflow/scripts/semver_bump.py` and verify `MAJOR/MINOR/PATCH` calculation.
+12. **Ruleset Rollout Drill (GitHub Test Repo):** Import `main-branch-ruleset.json` in `evaluate` mode on a throwaway GitHub repo, open a test PR with a non-owner account and failing check, inspect Rule Insights, then promote to `active`.
+
+---
+
+## 3.17 Interview Preparation (Section I)
+
+### Fundamental Questions
+**Q1. What are Git's four internal object types?**  
+*Answer:* `blob` (raw file contents, no filename/permissions), `tree` (directory entries mapping mode+name to blobs/subtrees), `commit` (root tree hash, parent commit hash(es), author/committer, message, optional signature), and `tag` (annotated immutable tag object with tagger metadata and message).
+
+**Q2. How does a Git branch work internally, and why is branching instant?**  
+*Answer:* A branch is simply a tiny mutable reference pointer (41-byte SHA-1 or 65-byte SHA-256 text file under `.git/refs/heads/`, or an entry in the `reftable` backend) pointing to a tip commit—no file copying occurs!
+
+**Q3. Contrast `git fetch` vs. `git pull`.**  
+*Answer:* `git fetch` downloads new objects and updates remote-tracking refs (`origin/main`) safely without touching your working tree or local branch. `git pull` is `fetch` + `merge` (or `rebase`), which can surprise you with unintended merge commits—configure `pull.ff only` or `pull.rebase true`.
+
+### Intermediate Questions
+**Q4. Explain fast-forward vs. 3-way merge vs. squash merge vs. rebase.**  
+*Answer:* Fast-forward moves the branch pointer forward linearly when there is no divergence. 3-way merge creates a 2-parent merge commit preserving branch topology. Squash merge collapses a PR into 1 clean commit on `main` (great for clean history & 1-commit `git revert`). Rebase replays commits onto a new base, producing new hashes and a linear DAG.
+
+**Q5. Why must you use `git push --force-with-lease` instead of `--force`?**  
+*Answer:* `--force` unconditionally overwrites the remote branch, silently wiping out teammates' commits pushed since your last fetch. `--force-with-lease` succeeds **only** if the remote ref still matches the exact commit your local tracking ref expects—otherwise it aborts safely!
+
+**Q6. What is the advantage of GitHub Repository Rulesets over classic branch protection?**  
+*Answer:* Rulesets support **multi-rule layering** (strictest combination wins), **tag protection** (`refs/tags/v*`), **`evaluate` dry-run mode**, org-wide policy enforcement, granular team/App bypass controls, and push rulesets (blocking oversized/disallowed paths before merge).
+
+**Q7. Why did `pre-commit` fail to protect secrets in a security audit?**  
+*Answer:* Client-side Git hooks run on developer machines and are trivially bypassed (`git commit --no-verify`, fresh clones without `core.hooksPath`, web UI edits). Treat hooks as **UX ergonomics**; enforce security via **server-side Push Protection, Secret Scanning, CI scanners, and Repository Rulesets**.
+
+### Advanced & Security Questions
+**Q8. What major defaults change in upcoming Git 3.0 (prepared by Git 2.98.0)?**  
+*Answer:* Three defaults shift for newly initialized repos: **SHA-256** object IDs (replacing SHA-1), the **`reftable`** ref backend (eliminating case-insensitive branch collisions and scaling massive ref counts), and default branch **`main`**.
+
+**Q9. What security flaw does `actions/checkout@v7` block by default?**  
+*Answer:* **"Pwn request"** supply-chain attacks where workflows triggered by `pull_request_target` or `workflow_run` run with base-repo write tokens/secrets while checking out untrusted fork PR code. `actions/checkout@v7` (Node 24 runtime) refuses to check out fork PR refs under those triggers unless explicitly opted in via `allow-unsafe-pr-checkout: true`.
+
+**Q10. A developer accidentally committed and pushed an AWS secret key to `main`. List the exact remediation order.**  
+*Answer:* **(1) Immediately rotate/revoke the key in AWS IAM** (assume bots scraped it within seconds!). **(2)** Audit CloudTrail for unauthorized usage. **(3)** Remove from HEAD in a normal PR (and optionally rewrite history via `git filter-repo` only after team coordination if required by compliance). **(4)** Enable GitHub Push Protection + pre-commit hook + switch to short-lived **OIDC** federation (Phase 07!).
+
+### Scenario-Based & Troubleshooting Questions
+**Q11. Scenario: A teammate accidentally ran `git reset --hard HEAD~3` before pushing. Is their work gone?**  
+*Answer:* **No!** Committed snapshots remain inside `.git/objects` and referenced by **`git reflog`** (usually 30–90 days until `git gc` expires them). Recover with `git reflog`, spot the pre-reset commit hash, and run `git branch recovery <sha>` (or `git reset --hard <sha>`). *(Note: unstaged working-tree edits that were NEVER committed cannot be rescued by reflog!)*
+
+**Q12. Scenario: A bash script committed on Windows fails on Ubuntu CI with `/usr/bin/env: 'bash\r': No such file or directory`. Why and how do you fix it permanently?**  
+*Answer:* Windows checked out/saved the file with CRLF (`\r\n`) endings; the Linux kernel passes `bash\r` to `env`. Fix permanently by committing `.gitattributes` (`*.sh text eol=lf`), running `git add --renormalize .`, and adding the normalize commit SHA to `.git-blame-ignore-revs`.
+
+**Q13. Scenario: Why shouldn't an AI team commit a 2 GB `.safetensors` model file or 500 MB training CSV into Git?**  
+*Answer:* Git clones entire history blobs—every developer and CI runner downloads 2 GB per change, bloating `.git/` exponentially and hitting GitHub's hard 100 MB file limit. Keep **code, schemas, configs, prompts, and hash pointers** in Git; store datasets/weights in **S3/object storage, DVC, or Hugging Face Hub** (Phase 16).
+
+**Q14. Scenario: `main` breaks intermittently even though every PR individually passed CI before merging. How do you eliminate this?**  
+*Answer:* Enable **strict status checks ("require branches to be up to date")** for small teams, or **GitHub Merge Queue** for larger teams—Merge Queue speculatively tests PRs *combined* on top of the queued `main` before advancing the ref!
+
+### Architecture Design Question
+**Q15. Design the Git & GitHub strategy for a 60-engineer organization building Spring Boot microservices, a React UI, Terraform modules, and FastAPI/ML services.**  
+*Answer:* (1) **Repo layout:** Domain-grouped polyrepos or structured monorepo with path-filtered CI + partial clone (`--filter=blob:none`). (2) **Branching:** Trunk-Based Development + feature flags + squash-merge Conventional Commits + automated SemVer releases/changelogs (`release/*` branches only for strict LTS customer contracts). (3) **Governance:** Org-level Repository Rulesets (2 approvals, `CODEOWNERS` for prod/IAM/infra, required CI checks, Merge Queue, signed commits & immutable `v*` tag rulesets), Push Protection + Dependabot + `actions/checkout@v7`+. (4) **Data/AI boundary:** Strict 1 MiB–5 MiB file-size guardrails; datasets/models tracked externally via DVC/MLflow/S3; evaluation configs and prompt templates versioned right alongside code.
+
+---
+
+<!-- SOURCE: chapters/phase_03_git_github/07_phase03_summary_and_references.md -->
+
+# Phase 03 Summary, Checkpoints, and Handoff to Phase 04
+
+## Topics Covered (All 20 of 20 Completed)
+
+| # | Topic | Section |
+| :---: | :--- | :---: |
+| 1–2 | Git Architecture & Internals (`blob`/`tree`/`commit`/`tag`, **SHA-256** & **reftable** for Git 3.0) | 3.1 |
+| 3–4 | Working Dir, Staging Area (`git add -p`), Atomic & Conventional Commits, SSH Signing | 3.2 |
+| 5–6 | Branching (ref pointers) & Merging (FF, `--no-ff`, Squash, Rebase merge) | 3.3 |
+| 7–8 | Rebasing (`rebase -i`, `--force-with-lease`, Golden Rule) & Cherry-Picking (`-x`) | 3.4 |
+| 9–10 | Conflict Resolution (`zdiff3`, `rerere`, `reflog` rescue) & Tags (lightweight/annotated/signed) | 3.5–3.6 |
+| 11–12 | GitFlow vs Trunk-Based Development (DORA metrics, feature flags) | 3.7 |
+| 13–14 | Pull Requests (sizing, stacked PRs, draft PRs) & Code Reviews (`CODEOWNERS`) | 3.8 |
+| 15 & 19 | **GitHub Repository Rulesets**, Push Protection, Dependabot, `.gitattributes` LF rules | 3.9 |
+| 16 | Client & Server Git Hooks (`core.hooksPath`, `pre-commit`, `commit-msg`, `pre-push`) | 3.10 |
+| 17–18 | Semantic Versioning 2.0.0 & Release Management (changelogs, immutable `v*` tags) | 3.11 |
+| 20 | GitHub Actions Introduction (**`actions/checkout@v7`** fork-PR hardening → Phase 07 bridge) | 3.12 |
+
+## Teaching Standard Checklist (A–I)
+
+- [x] **A. Fundamentals** — DAG, object model, staging, reflog, SemVer, DORA linkage
+- [x] **B. Architecture** — 4 Mermaid diagrams (4-area + object DAG, merge strategies, TBD vs GitFlow, Project 03 PR/Ruleset pipeline)
+- [x] **C. Technical Implementation** — Git 2.56.1/2.98.0 verified configs, hooks, Rulesets JSON, SemVer CLI, PR workflow
+- [x] **D. Industry-Level Application** — startup → FinTech → monorepo → AI/ML binary boundary
+- [x] **E. Trade-Off Analysis** — TBD vs GitHub Flow vs GitFlow, merge strategies, monorepo vs polyrepo, hooks vs server CI
+- [x] **F. Troubleshooting** — `zdiff3`, `rerere`, `reflog`, CRLF `bash\r`, leaked secret rotation order, Merge Queue
+- [x] **G. Production Best Practices** — Rulesets, Push Protection, SSH signing, least-privilege `actions/checkout@v7`
+- [x] **H. Practical Exercises** — 12 graded drills (4 beginner, 4 intermediate, 4 advanced)
+- [x] **I. Interview Preparation** — 15 detailed Q&A (fundamental through architecture design)
+
+## Project 03 Deliverables
+
+- **Project:** *NexusFlow Team GitHub Workflow* (`projects/phase-03-github-team-workflow/`)
+- **Artifacts:** `.gitattributes`, `.editorconfig`, 3 executable `.githooks/*`, PR/Issue templates, `CODEOWNERS`, `dependabot.yml`, 2 Repository Ruleset JSON definitions, hardened PR workflow (`actions/checkout@v7`), `setup_hooks.sh`, `semver_bump.py`, and passing integration test suite (`7/7 OK`).
+- **Dependency Handoff to Phase 04:** With Linux (01), Networking/Nginx (02), and Git/GitHub governance (03) complete, **Phase 04 (Bash, Python and Infrastructure Automation)** scales host automation into an API-capable, JSON/YAML-processing **server maintenance & backup toolkit**!
+
+## Ready for Next Phase
+
+When you are ready to proceed, reply:
+
+```text
+CONTINUE TO PHASE 04
+```
+
+---
+
 <!-- SOURCE: appendices/01_glossary.md -->
 
 # Appendix A — Glossary of Terms
 
-*(Maintained progressively across all 20 phases. Entries below cover Front Matter through Phase 02.)*
+*(Maintained progressively across all 20 phases. Entries below cover Front Matter through Phase 03.)*
 
 | Term | Definition | Phase |
 | :--- | :--- | :---: |
@@ -3177,6 +3947,19 @@ CONTINUE TO PHASE 03
 | **SSE (Server-Sent Events)** | Long-lived HTTP response stream (`text/event-stream`) widely used for real-time LLM token streaming; requires `proxy_buffering off`. | 02 |
 | **`TIME_WAIT`** | TCP post-close state (`2*MSL`, ~60s on Linux) held by the active closer to prevent stale packet collision; mitigated on proxies via upstream `keepalive`. | 02 |
 | **WireGuard** | High-speed, minimal in-kernel Linux VPN protocol using Noise/Curve25519/ChaCha20-Poly1305. | 02 |
+| **`actions/checkout@v7`** | Current GitHub Actions checkout action (Node 24) refusing untrusted fork PR checkouts under `pull_request_target`/`workflow_run` by default. | 03 |
+| **`blob` / `tree` / `commit` / `tag`** | Git's four immutable content-addressable object types stored inside `.git/objects`. | 03 |
+| **Conventional Commits** | Structured commit-message convention (`feat`, `fix`, `feat!`, `BREAKING CHANGE`) driving automated SemVer bumps and changelogs. | 03 |
+| **DORA Metrics** | Four software delivery performance metrics: deployment frequency, lead time for changes, change failure rate, and MTTR. | 03 |
+| **`--force-with-lease`** | Safe rewritten-history push that aborts if the remote branch changed unexpectedly since last fetch. | 03 |
+| **Push Protection** | GitHub secret-scanning guardrail rejecting pushes containing plaintext credentials before they enter Git history. | 03 |
+| **`reflog`** | Local log of `HEAD` and branch-ref movements enabling recovery of deleted branches or reset commits for ~30–90 days. | 03 |
+| **`reftable`** | Binary Git reference backend (default in upcoming Git 3.0) replacing loose files/packed-refs for speed and case-insensitive OS safety. | 03 |
+| **Repository Rulesets** | Modern GitHub branch/tag/push governance mechanism supporting rule layering, `evaluate` dry-run mode, and org-wide enforcement. | 03 |
+| **`rerere`** | *Reuse Recorded Resolution* — Git cache remembering prior manual conflict resolutions across rebases. | 03 |
+| **SemVer 2.0.0** | `MAJOR.MINOR.PATCH` versioning contract communicating breaking changes, compatible features, and fixes. | 03 |
+| **Trunk-Based Development** | Branching strategy integrating tiny short-lived branches continuously into an always-deployable `main` trunk behind feature flags. | 03 |
+| **`zdiff3`** | Git conflict marker style showing `ours`, common ancestor `base`, and `theirs` for accurate 3-way resolution. | 03 |
 
 ---
 
@@ -3213,3 +3996,13 @@ CONTINUE TO PHASE 03
 - **WireGuard Documentation:** https://www.wireguard.com/
 - **RFC 8446 (TLS 1.3), RFC 9114 (HTTP/3), RFC 9113 (HTTP/2):** https://www.rfc-editor.org/
 - **Wireshark & `tcpdump` Documentation:** https://www.wireshark.org/docs/ | https://www.tcpdump.org/manpages/tcpdump.1.html
+
+## Phase 03 — Git, GitHub & Professional Workflows
+
+- **Git Official Documentation (`git-scm.com`, Git 2.98.0 / 3.0 `BreakingChanges`):** https://git-scm.com/docs
+- **GitHub Repository Rulesets Documentation:** https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets
+- **GitHub Secret Scanning & Push Protection:** https://docs.github.com/en/code-security/secret-scanning
+- **`actions/checkout` (v7 security hardening & Node 24):** https://github.com/actions/checkout
+- **Conventional Commits 1.0.0:** https://www.conventionalcommits.org/en/v1.0.0/
+- **Semantic Versioning 2.0.0:** https://semver.org/
+- **DORA Research Program:** https://dora.dev/

@@ -1,0 +1,33 @@
+name: Bug Report
+description: Report a defect, outage, or regression in NexusFlow.
+labels: ["bug", "triage"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Problem Summary
+      description: Clear description of what failed and expected behavior.
+    validations:
+      required: true
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity
+      options:
+        - "Sev-1 (Production Down)"
+        - "Sev-2 (Degraded / Workaround exists)"
+        - "Sev-3 (Minor / Non-blocking)"
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to Reproduce & Redacted Logs
+      description: Never paste secrets, tokens, or unredacted customer PII!
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Affected Tag / Commit SHA / OS Version
+      placeholder: "e.g., v1.2.0 / Ubuntu 26.04 LTS"

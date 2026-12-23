@@ -1,0 +1,8 @@
+# NexusFlow CODEOWNERS — paired with Repository Ruleset requiring code-owner review!
+*                                   @nexusflow/platform-core
+/projects/phase-01-*/               @nexusflow/sre-linux
+/projects/phase-02-*/nginx/         @nexusflow/edge-networking
+/projects/phase-02-*/firewall/      @nexusflow/security-ops
+/projects/phase-02-*/vpn/           @nexusflow/security-ops
+/.github/                           @nexusflow/platform-leads
+/.githooks/                         @nexusflow/platform-leads

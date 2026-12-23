@@ -7,8 +7,8 @@
 
 | Field | Value |
 | :--- | :--- |
-| **Current Phase Completed** | Phase 02 — Computer Networking for Software and AI Engineers *(completed & verified; Phases 01–02 consolidated)* |
-| **Next Phase** | Phase 03 — Git, GitHub and Professional Development Workflows (`CONTINUE TO PHASE 03`) |
+| **Current Phase Completed** | Phase 03 — Git, GitHub and Professional Development Workflows *(completed & verified; Phases 01–03 consolidated)* |
+| **Next Phase** | Phase 04 — Bash, Python and Infrastructure Automation (`CONTINUE TO PHASE 04`) |
 | **Consolidated Master Markdown** | `book/master/Modern_DevOps_Software_AI_Engineering_Master.md` |
 | **Live Table of Contents** | `book/master/TOC_AND_INDEX.md` |
 | **State Registry** | `book/BOOK_STATE.json` |
@@ -25,7 +25,8 @@ C:\Data\DevOps\
 │   ├── chapters\
 │   │   ├── 00_front_matter\
 │   │   ├── phase_01_linux\
-│   │   └── phase_02_networking\
+│   │   ├── phase_02_networking\
+│   │   └── phase_03_git_github\
 │   ├── appendices\
 │   │   ├── 01_glossary.md
 │   │   └── 02_references.md
@@ -37,7 +38,8 @@ C:\Data\DevOps\
 │       └── build_pdf.py
 └── projects\
     ├── phase-01-linux-admin-toolkit\
-    └── phase-02-nginx-reverse-proxy\
+    ├── phase-02-nginx-reverse-proxy\
+    └── phase-03-github-team-workflow\
 ```
 
 ## How to Rebuild the Consolidated Master Document

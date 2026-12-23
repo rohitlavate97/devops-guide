@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# pre-commit hook — fast local guardrails (ALWAYS mirror in server-side CI/Rulesets!)
+set -Eeuo pipefail
+IFS=$'\n\t'
+
+MAX_FILE_BYTES=$((1024 * 1024)) # 1 MiB ceiling prevents accidental binary/dataset commits
+fail=0
+
+# Secret regex (defense-in-depth alongside GitHub Push Protection!)
+secret_regex='(AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{22,}|-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----|sk-[A-Za-z0-9_-]{32,})'
+
+while IFS= read -r -d '' file; do
+  [[ -f "${file}" ]] || continue
+
+  # 1. File size gate
+  size="$(wc -c < "${file}")"
+  if (( size > MAX_FILE_BYTES )); then
+    printf '[pre-commit] ERROR: %s exceeds 1 MiB (%d bytes). Store large artifacts in DVC/S3/LFS.\n' "${file}" "${size}" >&2
+    fail=1
+  fi
+
+  # 2. Scan staged blob contents (not working tree!) for obvious secret patterns
+  if git show ":${file}" | grep -Eq "${secret_regex}"; then
+    printf '[pre-commit] ERROR: Possible plaintext secret detected in staged file: %s\n' "${file}" >&2
+    fail=1
+  fi
+
+  # 3. Fast syntax checks on staged shell / Python files
+  case "${file}" in
+    *.sh|.githooks/*)
+      if ! bash -n "${file}"; then
+        printf '[pre-commit] ERROR: Bash syntax error in %s\n' "${file}" >&2
+        fail=1
+      fi
+      ;;
+    *.py)
+      if command -v python3 >/dev/null 2>&1; then
+        if ! python3 -m py_compile "${file}"; then
+          printf '[pre-commit] ERROR: Python syntax error in %s\n' "${file}" >&2
+          fail=1
+        fi
+      fi
+      ;;
+  esac
+done < <(git diff --cached --name-only --diff-filter=ACM -z)
+
+if (( fail != 0 )); then
+  printf '[pre-commit] Commit blocked. Fix the issues above (do NOT bypass with --no-verify).\n' >&2
+  exit 1
+fi
+exit 0
