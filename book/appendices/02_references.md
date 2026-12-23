@@ -54,3 +54,12 @@
 - **Ansible Core & Collection Docs (`ansible-core 2.22`):** https://docs.ansible.com/
 - **Amazon AWS Collection (`amazon.aws.aws_ec2`):** https://docs.ansible.com/ansible/latest/collections/amazon/aws/aws_ec2_inventory.html
 - **Molecule & `ansible-lint`:** https://ansible.readthedocs.io/projects/molecule/ | https://ansible.readthedocs.io/projects/lint/
+
+## Phase 06 — Build Automation & Application Testing
+
+- **Apache Maven (`3.9.16` / `3.10.3` / `4.0-rc`):** https://maven.apache.org/guides/
+- **Gradle (`9.9.4`):** https://docs.gradle.org/current/userguide/userguide.html
+- **JUnit (`6.1.3`):** https://junit.org/junit5/docs/current/user-guide/ *(check `junit.org` for JUnit 6 docs)*
+- **JaCoCo (`0.8.16`):** https://www.jacoco.org/jacoco/trunk/doc/
+- **SonarQube Server (`2026.5 LTA` / `2026.6`):** https://docs.sonarsource.com/
+- **Testcontainers:** https://testcontainers.com/

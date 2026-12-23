@@ -154,7 +154,7 @@ flowchart LR
 | **03** | Git, GitHub & Professional Workflows | Internals, branching, trunk-based vs GitFlow, PRs, hooks, SemVer | Team GitHub governance, branch protection, and release workflow | **Completed** |
 | **04** | Bash, Python & Infrastructure Automation | Robust scripting, APIs, JSON/YAML, backups, health checks | Automated server maintenance & backup toolkit (Bash + Python) | **Completed** |
 | **05** | Ansible & Configuration Management | Agentless SSH automation, roles, Jinja2, Vault, dynamic inventory, Molecule | Multi-node Linux fleet provisioning matching Phase 01–02 baseline | **Completed** |
-| **06** | Build Automation & Application Testing | Maven/Gradle, JUnit/TestNG, integration/API tests, SonarQube, SCA | Spring Boot 4.2 multi-module CI build & quality gate system | Pending |
+| **06** | Build Automation & Application Testing | Maven/Gradle, JUnit/TestNG, integration/API tests, SonarQube, SCA | Spring Boot 4.2 multi-module CI build & quality gate system | **Completed** |
 | **07** | GitHub Actions — Complete CI/CD Engineering | Deep dive: triggers, matrices, reusable workflows, Docker, OIDC/AWS, K8s, security, vs Jenkins | 8 CI/CD pipelines spanning Java, Python, Frontend, AI, Docker, AWS, K8s, Terraform | Pending |
 | **08** | Jenkins & Enterprise CI/CD Engineering | Controller/agents, declarative/scripted pipelines, shared libraries, K8s agents | Enterprise Jenkins pipeline for Spring Boot microservices | Pending |
 | **09** | Docker & Container Engineering | Layers, multi-stage, BuildKit, networking, volumes, Compose, scanning | Containerized Spring Boot + PostgreSQL + Redis + Kafka + Nginx stack | Pending |
@@ -259,8 +259,8 @@ Mastering Phase 01 converts infrastructure from a black box into a transparent, 
 
 # Table of Contents
 
-> **Edition:** 1.0-draft (In Progress — Phase 05 of 20)  
-> **Completed Phases:** 5 / 20  
+> **Edition:** 1.0-draft (In Progress — Phase 06 of 20)  
+> **Completed Phases:** 6 / 20  
 > **Last Updated:** 2026-12-23  
 > **Final Consolidated PDF Target:** `Modern_DevOps_Software_AI_Engineering_Complete_Guide.pdf` (NOT YET BUILT — pending Phase 20)
 
@@ -646,6 +646,31 @@ Mastering Phase 01 converts infrastructure from a black box into a transparent, 
   - [5.12 Hands-On Practical Exercises (Section H)](#512-hands-on-practical-exercises-section-h)
   - [5.13 Interview Preparation (Section I)](#513-interview-preparation-section-i)
 - [Phase 05 Summary, Checkpoints, and Handoff to Phase 06](#phase-05-summary-checkpoints-and-handoff-to-phase-06)
+- [Phase 06 — Build Automation and Application Testing Infrastructure](#phase-06-build-automation-and-application-testing-infrastructure)
+  - [6.1 Build Automation Fundamentals & Maven Architecture (Topics 1–8)](#61-build-automation-fundamentals-maven-architecture-topics-18)
+    - [A. Fundamentals](#a-fundamentals-12)
+    - [B. Maven Lifecycles & Reactor Flow](#b-maven-lifecycles-reactor-flow)
+  - [6.2 Gradle 9.9.4 Fundamentals & Build Optimization (Topics 9–10)](#62-gradle-994-fundamentals-build-optimization-topics-910)
+- [Phase 06 (Part 2) — Testing Pyramid, Coverage, SonarQube, Security Scanning, and Artifacts](#phase-06-part-2-testing-pyramid-coverage-sonarqube-security-scanning-and-artifacts)
+  - [6.3 JUnit 6, TestNG, Integration Testing, and API Testing (Topics 11–14)](#63-junit-6-testng-integration-testing-and-api-testing-topics-1114)
+  - [6.4 Coverage, SonarQube, Static Analysis, and SCA (Topics 15–18)](#64-coverage-sonarqube-static-analysis-and-sca-topics-1518)
+  - [6.5 Artifact Repositories & Build Reproducibility (Topics 19–20)](#65-artifact-repositories-build-reproducibility-topics-1920)
+- [Phase 06 (Part 3) — Industry Application, Trade-Offs, and Best Practices](#phase-06-part-3-industry-application-trade-offs-and-best-practices)
+  - [6.6 Industry-Level Application (Section D)](#66-industry-level-application-section-d)
+  - [6.7 Trade-Off Analyses (Section E)](#67-trade-off-analyses-section-e)
+    - [Maven 3.9/3.10 vs. Gradle 9.9](#maven-39310-vs-gradle-99)
+  - [6.8 Production Best Practices Checklist (Section G)](#68-production-best-practices-checklist-section-g)
+- [Phase 06 (Part 4) — Industry Project 06: NexusFlow Multi-Module Build & Testing System](#phase-06-part-4-industry-project-06-nexusflow-multi-module-build-testing-system)
+  - [1–2. Business Scenario & Problem](#12-business-scenario-problem)
+  - [3–6. Objectives, Requirements & Technology Selection](#36-objectives-requirements-technology-selection)
+  - [7–8. Architecture Diagram](#78-architecture-diagram)
+  - [9–15. Layout, Installation & Execution](#915-layout-installation-execution)
+  - [16. Testing & Validation](#16-testing-validation)
+  - [17–24. Failures, Security, Cost, Deployment & Interview Talking Points](#1724-failures-security-cost-deployment-interview-talking-points)
+- [Phase 06 (Part 5) — Practical Exercises and Interview Preparation](#phase-06-part-5-practical-exercises-and-interview-preparation)
+  - [6.9 Practical Exercises (Section H)](#69-practical-exercises-section-h)
+  - [6.10 Interview Preparation (Section I)](#610-interview-preparation-section-i)
+- [Phase 06 Summary, Checkpoints, and Handoff to Phase 07](#phase-06-summary-checkpoints-and-handoff-to-phase-07)
 - [Appendix A — Glossary of Terms](#appendix-a-glossary-of-terms)
 - [Appendix B — Official Documentation and References](#appendix-b-official-documentation-and-references)
   - [Phase 01 — Linux Administration & OS Fundamentals](#phase-01-linux-administration-os-fundamentals)
@@ -653,6 +678,7 @@ Mastering Phase 01 converts infrastructure from a black box into a transparent, 
   - [Phase 03 — Git, GitHub & Professional Workflows](#phase-03-git-github-professional-workflows)
   - [Phase 04 — Bash, Python & Infrastructure Automation](#phase-04-bash-python-infrastructure-automation)
   - [Phase 05 — Ansible & Configuration Management](#phase-05-ansible-configuration-management)
+  - [Phase 06 — Build Automation & Application Testing](#phase-06-build-automation-application-testing)
 
 
 ---
@@ -4910,11 +4936,250 @@ Reply **`CONTINUE TO PHASE 06`** when ready.
 
 ---
 
+<!-- SOURCE: chapters/phase_06_build_testing/01_part1_maven_gradle_build.md -->
+
+# Phase 06 — Build Automation and Application Testing Infrastructure
+
+> **Verified Phase 06 Baseline (December 2026):**  
+> **Apache Maven:** **`3.9.16`** (active LTS; verified locally!) | `3.10.3` stable | `4.0.0-rc-7` preview  
+> **Gradle:** **`9.9.4`** (Kotlin DSL + Groovy 4.0)  
+> **Testing & Quality:** **JUnit `6.1.3`** (unified Platform/Jupiter/Vintage, Java 17+ baseline), **JaCoCo `0.8.16`**, **SonarQube Server `2026.6`** / **`2026.5 LTA`**  
+> **Application Baseline:** **Spring Boot `4.2.1`** — **Java 25 LTS** target (compatible with **JDK 21.0.12 LTS** verified locally!)  
+> **Phase Project:** `projects/phase-06-spring-build-testing/` — *NexusFlow Multi-Module Build & Testing System*
+
+---
+
+## 6.1 Build Automation Fundamentals & Maven Architecture (Topics 1–8)
+
+### A. Fundamentals
+
+Manual `javac` calls collapse the moment a backend pulls in 80 transitive libraries, generates code, runs unit/integration tests, checks coverage, scans CVEs, and packages an executable fat JAR. **Build automation** turns source code into **repeatable, testable, versioned artifacts** identically on every developer laptop and CI runner.
+
+### B. Maven Lifecycles & Reactor Flow
+
+```mermaid
+flowchart LR
+    V["validate"] --> C["compile"]
+    C --> T["test (Surefire: *Test.java)"]
+    T --> P["package (JAR / Boot Uber-JAR)"]
+    P --> IT["integration-test (Failsafe: *IT.java)"]
+    IT --> VER["verify (JaCoCo gate / Enforcer / SCA)"]
+    VER --> INS["install (~/.m2 local repo)"]
+    INS --> DEP["deploy (Nexus / CodeArtifact / GH Packages)"]
+```
+
+- **Three built-in lifecycles:** `clean` (wipe `target/`), `default` (above), `site` (docs/reports).
+- **Wrapper (`mvnw`):** Pins the exact Maven version per repo—never rely on whatever `mvn` happens to be installed on a CI runner!
+- **Dependency Management & BOMs:** Declare versions once inside `<dependencyManagement>` (or import `spring-boot-dependencies` BOM) so child modules omit duplicate versions and avoid transitive version drift. Use **scopes** deliberately: `compile`, `provided` (provided by container), `runtime`, `test`.
+- **Key Plugins:**
+  - `maven-surefire-plugin` — fast unit tests (`*Test.java`) in `test` phase.
+  - `maven-failsafe-plugin` — integration tests (`*IT.java`) in `integration-test`/`verify` phases (guarantees teardown even if a test fails!).
+  - `maven-enforcer-plugin` — enforces Java version, Maven version, and **dependency convergence** (catches conflicting transitive JARs at build time!).
+  - `jacoco-maven-plugin` (`0.8.16`) — bytecode instrumentation + hard coverage gate (`verify`).
+- **Maven Profiles (`-P`):** Toggle optional slow tasks (`-Psecurity`, `-Pit-tests`) without cluttering default developer builds.
+- **Multi-Module Reactor:** Parent aggregator POM (`<packaging>pom</packaging>`) declares `<modules>` (`nexus-common`, `order-service`, `catalog-service`); Maven builds the topological dependency graph and supports parallel builds (`./mvnw -T 1C verify`)!
+
+## 6.2 Gradle 9.9.4 Fundamentals & Build Optimization (Topics 9–10)
+
+**Gradle 9.9.4** (Kotlin DSL `build.gradle.kts` + Groovy 4.0) executes a **task DAG** with **incremental up-to-date checks**, **local/remote build cache** (skips recompiling unchanged subprojects by hashing inputs!), and **configuration cache** (caches the task graph across builds). Always commit `./gradlew` + `gradle/wrapper/gradle-wrapper.properties` + dependency lockfiles.
+
+```kotlin
+// Minimal Gradle 9.9.4 Kotlin DSL snippet (build.gradle.kts)
+plugins {
+    java
+    jacoco
+    id("org.springframework.boot") version "4.2.1"
+    id("io.spring.dependency-management") version "1.1.7"
+}
+java { toolchain { languageVersion = JavaLanguageVersion.of(25) } }
+tasks.test { useJUnitPlatform(); finalizedBy(tasks.jacocoTestReport) }
+```
+
+**Top Build Optimizations (Maven & Gradle):**
+1. Parallelize independent modules (`mvn -T 1C` / Gradle `--parallel`).
+2. Warm CI dependency caches (`~/.m2/repository` or `~/.gradle/caches` — implemented in **Phase 07**!).
+3. Separate fast **unit tests** (`< 30s` on every save) from **integration tests** (`verify` / PR gate).
+4. Enable reproducible timestamps: `<project.build.outputTimestamp>2026-12-23T00:00:00Z</project.build.outputTimestamp>`.
+
+---
+
+<!-- SOURCE: chapters/phase_06_build_testing/02_part2_testing_quality_artifacts.md -->
+
+# Phase 06 (Part 2) — Testing Pyramid, Coverage, SonarQube, Security Scanning, and Artifacts
+
+## 6.3 JUnit 6, TestNG, Integration Testing, and API Testing (Topics 11–14)
+
+```mermaid
+flowchart TB
+    E2E["E2E / Contract Tests (Few, Slow, Real Stack)"]
+    INT["Integration Tests: @WebMvcTest / @SpringBootTest / Testcontainers (Medium)"]
+    UNIT["Unit Tests: JUnit 6.1.3 / Mockito (Many, Milliseconds, Isolated)"]
+    E2E --> INT --> UNIT
+```
+
+> **Modern Shift — JUnit 6.1.3 Unifies JUnit 5:**  
+> **JUnit 6** (`6.1.3`, Dec 2026) sets a **Java 17+ baseline** and unifies Platform, Jupiter, and Vintage under a single version number (`org.junit:junit-bom:6.1.3`)—simplifying BOM management across Spring Boot 4.x projects!
+
+- **JUnit 6 vs. TestNG:** **JUnit 6** is the overwhelming default for Spring Boot, Kotlin, and Quarkus (`@ParameterizedTest`, extensions, native Spring integration). **TestNG** remains common primarily in legacy QA/Selenium suites requiring complex XML suite groups and parallel method orchestration.
+- **Integration Testing with Testcontainers:** Replace inaccurate H2 in-memory substitutes with **real disposable PostgreSQL, Redis, or Kafka Docker containers** started per test run (`@ServiceConnection` in Spring Boot!) so SQL dialects, migrations, and Kafka serialization match production!
+- **API Testing:** Use **`MockMvc`** (controller slice via `@WebMvcTest`), **`RestAssured`** / Spring **`RestTestClient`**, or OpenAPI schema validation to assert status codes, error envelopes, and auth rules.
+
+## 6.4 Coverage, SonarQube, Static Analysis, and SCA (Topics 15–18)
+
+| Layer | Standard Tool | Gate Purpose |
+| :--- | :--- | :--- |
+| **Test Coverage** | **JaCoCo `0.8.16`** | Line & branch coverage gates (target `>= 75–80%` on business logic; **avoid chasing 100%** via getter/DTO noise!) |
+| **Code Quality & SAST** | **SonarQube Server `2026.6` / `2026.5 LTA`** | *Clean as You Code* quality gates (new-code bugs=0, vulns=0, hotspots reviewed, coverage >=80%, duplication <3%) |
+| **Bytecode/Style Lint** | SpotBugs / Checkstyle / PMD | Catch null dereferences, resource leaks, style drift during `mvn verify` |
+| **SCA (Dependency CVEs)** | **Trivy `fs`**, OWASP Dependency-Check, Dependabot | Flag known CVEs in transitive JARs / `pom.xml` / `uv.lock` / `package-lock.json` before release! |
+
+```bash
+# Run SonarQube analysis locally / in CI against Maven reactor
+mvn -B verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
+  -Dsonar.projectKey=nexusflow-backend \
+  -Dsonar.host.url="${SONAR_HOST_URL}" \
+  -Dsonar.token="${SONAR_TOKEN}"
+```
+
+## 6.5 Artifact Repositories & Build Reproducibility (Topics 19–20)
+
+**Never deploy JARs/wheels directly from developer laptops!** Publish signed, immutable versioned artifacts once from CI into a centralized repository (**GitHub Packages**, **AWS CodeArtifact**, **Sonatype Nexus**, or **JFrog Artifactory**):
+- **Release (`1.2.0`):** immutable — overwrite forbidden!
+- **Snapshot (`1.3.0-SNAPSHOT`):** mutable dev builds only; **never deploy SNAPSHOTs to production!**
+- **Reproducibility Checklist:** Pin Wrapper (`mvnw`/`gradlew`), pin plugin versions explicitly (no `LATEST`), commit `project.build.outputTimestamp`, use Maven Enforcer (`dependencyConvergence`), archive SHA-256 checksums & SBOM (Phase 15!).
+
+---
+
+<!-- SOURCE: chapters/phase_06_build_testing/03_industry_tradeoffs_best_practices.md -->
+
+# Phase 06 (Part 3) — Industry Application, Trade-Offs, and Best Practices
+
+## 6.6 Industry-Level Application (Section D)
+- **Startups:** Maven Wrapper or Gradle Wrapper + JUnit 6 + Dependabot + GitHub Packages (zero self-hosted Nexus overhead).
+- **SaaS:** Multi-module builds, **Testcontainers** against real PostgreSQL/Kafka, SonarQube Cloud/LTA quality gates on *New Code*.
+- **FinTech:** Mandatory reproducible builds, **AWS CodeArtifact / Artifactory** internal proxies (air-gapped/vetted upstream mirrors), strict CVE gates (`CVSS >= 7` fails CI!), signed artifacts & SBOMs (Phase 15).
+- **AI / Python Crossover:** Mirror the exact same discipline for **FastAPI/ML** repos (`uv.lock`, `ruff`, `pytest --cov`, `pip-audit`/Trivy `fs`, immutable wheel/container registries!).
+
+## 6.7 Trade-Off Analyses (Section E)
+
+### Maven 3.9/3.10 vs. Gradle 9.9
+| Dimension | **Apache Maven (`3.9.16` / `3.10.3`)** | **Gradle (`9.9.4`)** |
+| :--- | :--- | :--- |
+| **Learning curve & predictability** | **Best** (strict XML conventions) | Medium–High (DSL flexibility can sprawl) |
+| **Incremental build speed / cache** | Moderate (plugin-dependent; `mvnd` helps) | **Best** (build cache + configuration cache!) |
+| **Enterprise Java ubiquity** | **Dominant** in Spring Boot enterprises | Dominant in Android, Kotlin, huge polyglot monorepos |
+| **Maintenance risk** | **Very low** | Higher across major Gradle upgrades |
+
+**Verdict:** Default to **Maven** (`mvnw`) for standard Spring Boot microservices (clarity & convention); choose **Gradle 9** for huge multi-module repos needing remote build caching, Android, or Kotlin-heavy stacks.
+
+## 6.8 Production Best Practices Checklist (Section G)
+- [ ] Commit `mvnw` / `gradlew` wrapper scripts; pin every plugin version explicitly.
+- [ ] Separate fast unit tests (`*Test`, Surefire) from integration tests (`*IT`, Failsafe + Testcontainers).
+- [ ] Enforce **JaCoCo branch/line coverage** + **SonarQube *Clean as You Code*** on new code rather than blocking legacy files abruptly.
+- [ ] Run **Maven Enforcer** (`requireJavaVersion`, `requireMavenVersion`, `dependencyConvergence`).
+- [ ] Set `<project.build.outputTimestamp>` for bit-reproducible JARs; **never ship `-SNAPSHOT` to prod**.
+- [ ] Scan transitive dependencies in CI (`Trivy fs` / Dependabot / OWASP Dependency-Check).
+
+---
+
+<!-- SOURCE: chapters/phase_06_build_testing/04_project_06_spring_build_testing.md -->
+
+# Phase 06 (Part 4) — Industry Project 06: NexusFlow Multi-Module Build & Testing System
+
+> **Project Directory:** `projects/phase-06-spring-build-testing/`  
+> **Verified Baseline:** **Apache Maven `3.9.16`**, **JDK `21.0.12.1 LTS`** (compatible with Java 25 LTS), **JUnit `6.1.3`**, **JaCoCo `0.8.16`**, **SonarQube `2026.5 LTA` / `2026.6`**, **Gradle `9.9.4`** comparison
+
+---
+
+## 1–2. Business Scenario & Problem
+As **NexusFlow** grows into shared domain libraries (`nexus-common`) plus multiple microservices (`order-service`, `catalog-service`), duplicate `Money` math causes rounding drift, builds fail unpredictably across laptops due to unpinned plugins, and CVEs or low-coverage code slip into `main`.
+
+## 3–6. Objectives, Requirements & Technology Selection
+- Multi-module Maven reactor (`nexus-common`, `order-service`, `catalog-service`) with centralized BOM (`junit-bom:6.1.3`), `<project.build.outputTimestamp>`, `maven-enforcer-plugin` (`dependencyConvergence`), **Surefire (`*Test`)** + **Failsafe (`*IT`)**, **JaCoCo `0.8.16`** (`>= 80%` line ratio), `-Psecurity` OWASP profile (`failBuildOnCVSS=7`), **SonarQube** config (`sonar.qualitygate.wait=true`, token via env only), and a **Gradle 9.9.4 Kotlin DSL** equivalent (`gradle-alt/build.gradle.kts`).
+
+## 7–8. Architecture Diagram
+
+```mermaid
+flowchart LR
+    PAR["Parent Reactor pom.xml (BOM + Enforcer + JaCoCo 0.8.16 + Reproducible Timestamp)"]
+    COM["nexus-common (Money record)"]
+    ORD["order-service (OrderCalculator)"]
+    CAT["catalog-service (CatalogPricing)"]
+    PAR --> COM
+    COM --> ORD & CAT
+    ORD & CAT --> GATE["mvn -B -T 1C verify (Surefire + Failsafe + JaCoCo >=80% + SonarQube)"]
+    GATE --> SEC["-Psecurity (OWASP failBuildOnCVSS >= 7) -> Artifact Repo"]
+```
+
+## 9–15. Layout, Installation & Execution
+```text
+projects/phase-06-spring-build-testing/
+├── pom.xml | sonar-project.properties | README.md
+├── nexus-common/    (pom.xml, Money.java, MoneyTest.java)
+├── order-service/   (pom.xml, OrderCalculator.java, OrderCalculatorTest.java)
+├── catalog-service/ (pom.xml, CatalogPricing.java, CatalogPricingTest.java)
+├── gradle-alt/build.gradle.kts
+├── scripts/validate_maven_project.py
+└── tests/test_build_project.py
+```
+```bash
+python3 scripts/validate_maven_project.py
+python3 -m unittest discover -s tests -v
+mvn -B -T 1C verify          # Requires Maven Central access
+mvn -B -Psecurity verify     # Adds OWASP Dependency-Check CVE gate
+```
+
+## 16. Testing & Validation
+- Verified locally with **Apache Maven `3.9.16`** + **Eclipse Adoptium JDK `21.0.12.1`**:
+  - `validate_maven_project.py`: **OK** (XML well-formedness, reproducible timestamp, JUnit `6.1.3`, JaCoCo `0.8.16`, Enforcer, SonarQube token hygiene).
+  - `test_build_project.py`: compiles all 3 production Java modules cleanly using `javac --release 21`.
+  - *(Note: full `mvn verify` with JUnit 6.1.3/JaCoCo/SonarQube/OWASP downloads runs in CI/online environments — automated in **Phase 07**!)*
+
+## 17–24. Failures, Security, Cost, Deployment & Interview Talking Points
+- **Failure drills:** drop line coverage below 80% → JaCoCo `check` fails `verify`; introduce conflicting transitive version → Enforcer `dependencyConvergence` fails fast; commit `sonar.token=` → validator blocks.
+- **Cost & deployment:** **$0** open-source build stack; publish immutable release JARs once to **GitHub Packages / AWS CodeArtifact** (never from laptops!).
+- **Interview highlight:** Explain why *Surefire* vs *Failsafe* separation matters, how *Maven Enforcer* prevents runtime `NoSuchMethodError` JAR hell, *Clean as You Code* in SonarQube, and Maven vs Gradle 9 build-cache trade-offs.
+
+---
+
+<!-- SOURCE: chapters/phase_06_build_testing/05_exercises_and_interviews.md -->
+
+# Phase 06 (Part 5) — Practical Exercises and Interview Preparation
+
+## 6.9 Practical Exercises (Section H)
+- **Beginner:** (1) Run `mvn -v` and inspect `mvn help:effective-pom`; (2) explain `compile` vs `provided` vs `test` scope; (3) write a JUnit 6 `@ParameterizedTest` covering `Money.add()`; (4) compare Maven `pom.xml` with `gradle-alt/build.gradle.kts`.
+- **Intermediate:** (5) Add a JaCoCo `BRANCH` coverage minimum of `0.70`; (6) trigger a Maven Enforcer failure by requesting an old Java range; (7) add a `@WebMvcTest` or `MockMvc` slice test for `OrderController` (from Phase 02); (8) run `trivy fs .` locally or in CI.
+- **Advanced:** (9) Add a **Testcontainers PostgreSQL** `*IT.java` run via `maven-failsafe-plugin`; (10) stand up SonarQube LTA in Docker and enforce a PR Quality Gate; (11) verify bit-identical SHA-256 checksums across two consecutive Maven builds using `project.build.outputTimestamp`; (12) publish a release JAR to GitHub Packages / CodeArtifact from CI only.
+
+## 6.10 Interview Preparation (Section I)
+1. **Maven `test` vs. `verify`?** `test` runs Surefire unit tests only; `verify` runs `package` → `integration-test` (Failsafe) → post-checks (JaCoCo coverage, Enforcer, SpotBugs, Sonar prep). Always use `verify` in CI!
+2. **Why commit `mvnw` / `gradlew`?** Guarantees identical build-tool versions on every laptop and CI runner—eliminating "works on my machine" plugin drift.
+3. **What causes `NoSuchMethodError` in production JARs?** Transitive dependency version conflict! Catch it at build time via Maven Enforcer **`dependencyConvergence`** and BOM alignment.
+4. **Why separate Surefire (`*Test`) and Failsafe (`*IT`)?** Surefire aborts immediately during `test`; Failsafe guarantees `post-integration-test` teardown (stopping Testcontainers!) even when an integration test fails, then fails in `verify`.
+5. **What is *Clean as You Code* in SonarQube?** Enforces strict quality gates on *new/modified code* (0 bugs/vulns, >=80% coverage, <3% duplication) so teams improve continuously without getting blocked by 10-year-old legacy files.
+6. **Maven vs. Gradle 9?** Maven offers stricter conventions and lower upgrade churn; Gradle 9.9 offers faster incremental builds via build cache & configuration cache plus strong Kotlin DSL ergonomics.
+7. **Why avoid H2 in-memory DBs for integration tests?** H2 diverges from PostgreSQL SQL dialect, JSONB, locking, and Flyway migrations—**Testcontainers** runs real disposable PostgreSQL so prod bugs surface in CI!
+8. **SNAPSHOT vs. Release artifacts?** SNAPSHOTs are mutable dev builds; Releases are immutable versioned artifacts deployed once and promoted dev → staging → prod.
+
+---
+
+<!-- SOURCE: chapters/phase_06_build_testing/06_phase06_summary_and_references.md -->
+
+# Phase 06 Summary, Checkpoints, and Handoff to Phase 07
+
+- **All 20 of 20 topics completed** (Maven `3.9.16`/`3.10.3`/`4.0-rc`, Gradle `9.9.4`, **JUnit `6.1.3`**, TestNG, Testcontainers, **JaCoCo `0.8.16`**, **SonarQube `2026.5 LTA`/`2026.6`**, static analysis, SCA, artifact repos, reproducible builds).
+- **Project 06:** `projects/phase-06-spring-build-testing/` (verified with Maven `3.9.16`, JDK `21.0.12.1`, static policy validator, and `javac --release 21`!).
+- **Handoff to Phase 07:** Next is the flagship **CI/CD deep dive — Phase 07: GitHub Actions — Complete CI/CD Engineering** (covering all 9 subsections A–I, 8 practical projects across Java/Python/Frontend/AI/Docker/AWS/K8s/Terraform, deep security hardening, and GitHub Actions vs Jenkins!).
+
+Reply **`CONTINUE TO PHASE 07`** when ready.
+
+---
+
 <!-- SOURCE: appendices/01_glossary.md -->
 
 # Appendix A — Glossary of Terms
 
-*(Maintained progressively across all 20 phases. Entries below cover Front Matter through Phase 05.)*
+*(Maintained progressively across all 20 phases. Entries below cover Front Matter through Phase 06.)*
 
 | Term | Definition | Phase |
 | :--- | :--- | :---: |
@@ -4988,6 +5253,12 @@ Reply **`CONTINUE TO PHASE 06`** when ready.
 | **Dynamic Inventory** | Plugin (e.g., `amazon.aws.aws_ec2`) querying live cloud APIs instead of maintaining stale static host IP lists. | 05 |
 | **FQCN (Fully Qualified Collection Name)** | Explicit `<namespace>.<collection>.<module>` identifier (e.g., `ansible.builtin.template`) required for deterministic Ansible playbooks. | 05 |
 | **Molecule** | Official Ansible role testing framework validating syntax, convergence, idempotence (`changed=0`), and assertions in disposable environments. | 05 |
+| **BOM (Bill of Materials)** | Maven POM imported with `scope=import` aligning compatible versions of related libraries in one place. | 06 |
+| **Clean as You Code** | SonarQube methodology enforcing strict quality gates on new/modified code without blocking legacy backlogs. | 06 |
+| **JaCoCo (`0.8.16`)** | Java bytecode instrumentation tool producing line/branch test-coverage reports and hard CI ratio gates. | 06 |
+| **JUnit `6.1.3`** | Current unified JUnit major generation (Java 17+ baseline) aligning Platform, Jupiter, and Vintage versions. | 06 |
+| **SCA (Software Composition Analysis)** | Automated scanning of direct and transitive dependencies for known CVEs and license risks (e.g., Trivy `fs`, OWASP Dependency-Check). | 06 |
+| **Testcontainers** | Library launching disposable real Docker services (PostgreSQL, Redis, Kafka) during integration tests (`*IT.java`). | 06 |
 
 ---
 
@@ -5049,3 +5320,12 @@ Reply **`CONTINUE TO PHASE 06`** when ready.
 - **Ansible Core & Collection Docs (`ansible-core 2.22`):** https://docs.ansible.com/
 - **Amazon AWS Collection (`amazon.aws.aws_ec2`):** https://docs.ansible.com/ansible/latest/collections/amazon/aws/aws_ec2_inventory.html
 - **Molecule & `ansible-lint`:** https://ansible.readthedocs.io/projects/molecule/ | https://ansible.readthedocs.io/projects/lint/
+
+## Phase 06 — Build Automation & Application Testing
+
+- **Apache Maven (`3.9.16` / `3.10.3` / `4.0-rc`):** https://maven.apache.org/guides/
+- **Gradle (`9.9.4`):** https://docs.gradle.org/current/userguide/userguide.html
+- **JUnit (`6.1.3`):** https://junit.org/junit5/docs/current/user-guide/ *(check `junit.org` for JUnit 6 docs)*
+- **JaCoCo (`0.8.16`):** https://www.jacoco.org/jacoco/trunk/doc/
+- **SonarQube Server (`2026.5 LTA` / `2026.6`):** https://docs.sonarsource.com/
+- **Testcontainers:** https://testcontainers.com/

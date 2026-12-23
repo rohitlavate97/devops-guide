@@ -1,7 +1,7 @@
 # Table of Contents
 
-> **Edition:** 1.0-draft (In Progress — Phase 05 of 20)  
-> **Completed Phases:** 5 / 20  
+> **Edition:** 1.0-draft (In Progress — Phase 06 of 20)  
+> **Completed Phases:** 6 / 20  
 > **Last Updated:** 2026-12-23  
 > **Final Consolidated PDF Target:** `Modern_DevOps_Software_AI_Engineering_Complete_Guide.pdf` (NOT YET BUILT — pending Phase 20)
 
@@ -387,6 +387,31 @@
   - [5.12 Hands-On Practical Exercises (Section H)](#512-hands-on-practical-exercises-section-h)
   - [5.13 Interview Preparation (Section I)](#513-interview-preparation-section-i)
 - [Phase 05 Summary, Checkpoints, and Handoff to Phase 06](#phase-05-summary-checkpoints-and-handoff-to-phase-06)
+- [Phase 06 — Build Automation and Application Testing Infrastructure](#phase-06-build-automation-and-application-testing-infrastructure)
+  - [6.1 Build Automation Fundamentals & Maven Architecture (Topics 1–8)](#61-build-automation-fundamentals-maven-architecture-topics-18)
+    - [A. Fundamentals](#a-fundamentals-12)
+    - [B. Maven Lifecycles & Reactor Flow](#b-maven-lifecycles-reactor-flow)
+  - [6.2 Gradle 9.9.4 Fundamentals & Build Optimization (Topics 9–10)](#62-gradle-994-fundamentals-build-optimization-topics-910)
+- [Phase 06 (Part 2) — Testing Pyramid, Coverage, SonarQube, Security Scanning, and Artifacts](#phase-06-part-2-testing-pyramid-coverage-sonarqube-security-scanning-and-artifacts)
+  - [6.3 JUnit 6, TestNG, Integration Testing, and API Testing (Topics 11–14)](#63-junit-6-testng-integration-testing-and-api-testing-topics-1114)
+  - [6.4 Coverage, SonarQube, Static Analysis, and SCA (Topics 15–18)](#64-coverage-sonarqube-static-analysis-and-sca-topics-1518)
+  - [6.5 Artifact Repositories & Build Reproducibility (Topics 19–20)](#65-artifact-repositories-build-reproducibility-topics-1920)
+- [Phase 06 (Part 3) — Industry Application, Trade-Offs, and Best Practices](#phase-06-part-3-industry-application-trade-offs-and-best-practices)
+  - [6.6 Industry-Level Application (Section D)](#66-industry-level-application-section-d)
+  - [6.7 Trade-Off Analyses (Section E)](#67-trade-off-analyses-section-e)
+    - [Maven 3.9/3.10 vs. Gradle 9.9](#maven-39310-vs-gradle-99)
+  - [6.8 Production Best Practices Checklist (Section G)](#68-production-best-practices-checklist-section-g)
+- [Phase 06 (Part 4) — Industry Project 06: NexusFlow Multi-Module Build & Testing System](#phase-06-part-4-industry-project-06-nexusflow-multi-module-build-testing-system)
+  - [1–2. Business Scenario & Problem](#12-business-scenario-problem)
+  - [3–6. Objectives, Requirements & Technology Selection](#36-objectives-requirements-technology-selection)
+  - [7–8. Architecture Diagram](#78-architecture-diagram)
+  - [9–15. Layout, Installation & Execution](#915-layout-installation-execution)
+  - [16. Testing & Validation](#16-testing-validation)
+  - [17–24. Failures, Security, Cost, Deployment & Interview Talking Points](#1724-failures-security-cost-deployment-interview-talking-points)
+- [Phase 06 (Part 5) — Practical Exercises and Interview Preparation](#phase-06-part-5-practical-exercises-and-interview-preparation)
+  - [6.9 Practical Exercises (Section H)](#69-practical-exercises-section-h)
+  - [6.10 Interview Preparation (Section I)](#610-interview-preparation-section-i)
+- [Phase 06 Summary, Checkpoints, and Handoff to Phase 07](#phase-06-summary-checkpoints-and-handoff-to-phase-07)
 - [Appendix A — Glossary of Terms](#appendix-a-glossary-of-terms)
 - [Appendix B — Official Documentation and References](#appendix-b-official-documentation-and-references)
   - [Phase 01 — Linux Administration & OS Fundamentals](#phase-01-linux-administration-os-fundamentals)
@@ -394,3 +419,4 @@
   - [Phase 03 — Git, GitHub & Professional Workflows](#phase-03-git-github-professional-workflows)
   - [Phase 04 — Bash, Python & Infrastructure Automation](#phase-04-bash-python-infrastructure-automation)
   - [Phase 05 — Ansible & Configuration Management](#phase-05-ansible-configuration-management)
+  - [Phase 06 — Build Automation & Application Testing](#phase-06-build-automation-application-testing)
