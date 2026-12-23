@@ -1,0 +1,23 @@
+- name: Install nginx package on Ubuntu/Debian
+  ansible.builtin.apt:
+    name: nginx
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+  when: ansible_facts['os_family'] == 'Debian'
+
+- name: Deploy NexusFlow Nginx virtual host template
+  ansible.builtin.template:
+    src: nexusflow.conf.j2
+    dest: /etc/nginx/conf.d/nexusflow.conf
+    owner: root
+    group: root
+    mode: "0644"
+    validate: "/usr/sbin/nginx -t -c /etc/nginx/nginx.conf"
+  notify: Reload nginx
+
+- name: Ensure nginx service is enabled and running
+  ansible.builtin.systemd_service:
+    name: nginx
+    enabled: true
+    state: started

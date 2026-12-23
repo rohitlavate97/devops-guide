@@ -153,7 +153,7 @@ flowchart LR
 | **02** | Computer Networking for Software & AI Engineers | OSI/TCP-IP, CIDR, DNS, TLS, NAT, firewalls, proxies, `tcpdump` | Nginx TLS reverse proxy & LB fronting multiple Spring Boot services | **Completed** |
 | **03** | Git, GitHub & Professional Workflows | Internals, branching, trunk-based vs GitFlow, PRs, hooks, SemVer | Team GitHub governance, branch protection, and release workflow | **Completed** |
 | **04** | Bash, Python & Infrastructure Automation | Robust scripting, APIs, JSON/YAML, backups, health checks | Automated server maintenance & backup toolkit (Bash + Python) | **Completed** |
-| **05** | Ansible & Configuration Management | Agentless SSH automation, roles, Jinja2, Vault, dynamic inventory, Molecule | Multi-node Linux fleet provisioning matching Phase 01–02 baseline | Pending |
+| **05** | Ansible & Configuration Management | Agentless SSH automation, roles, Jinja2, Vault, dynamic inventory, Molecule | Multi-node Linux fleet provisioning matching Phase 01–02 baseline | **Completed** |
 | **06** | Build Automation & Application Testing | Maven/Gradle, JUnit/TestNG, integration/API tests, SonarQube, SCA | Spring Boot 4.2 multi-module CI build & quality gate system | Pending |
 | **07** | GitHub Actions — Complete CI/CD Engineering | Deep dive: triggers, matrices, reusable workflows, Docker, OIDC/AWS, K8s, security, vs Jenkins | 8 CI/CD pipelines spanning Java, Python, Frontend, AI, Docker, AWS, K8s, Terraform | Pending |
 | **08** | Jenkins & Enterprise CI/CD Engineering | Controller/agents, declarative/scripted pipelines, shared libraries, K8s agents | Enterprise Jenkins pipeline for Spring Boot microservices | Pending |
@@ -259,8 +259,8 @@ Mastering Phase 01 converts infrastructure from a black box into a transparent, 
 
 # Table of Contents
 
-> **Edition:** 1.0-draft (In Progress — Phase 04 of 20)  
-> **Completed Phases:** 4 / 20  
+> **Edition:** 1.0-draft (In Progress — Phase 05 of 20)  
+> **Completed Phases:** 5 / 20  
 > **Last Updated:** 2026-12-23  
 > **Final Consolidated PDF Target:** `Modern_DevOps_Software_AI_Engineering_Complete_Guide.pdf` (NOT YET BUILT — pending Phase 20)
 
@@ -613,12 +613,46 @@ Mastering Phase 01 converts infrastructure from a black box into a transparent, 
   - [Topics Covered (All 20 of 20 Completed)](#topics-covered-all-20-of-20-completed-3)
   - [Project 04 Deliverables](#project-04-deliverables)
   - [Ready for Next Phase](#ready-for-next-phase-3)
+- [Phase 05 — Ansible and Configuration Management](#phase-05-ansible-and-configuration-management)
+  - [5.1 Configuration Management & Ansible Architecture (Topics 1–6)](#51-configuration-management-ansible-architecture-topics-16)
+    - [A. Fundamentals](#a-fundamentals-11)
+    - [B. Agentless Execution Architecture Diagram](#b-agentless-execution-architecture-diagram)
+  - [5.2 Inventories, Ad-Hoc Commands, and Modules (Topics 7–9)](#52-inventories-ad-hoc-commands-and-modules-topics-79)
+- [Phase 05 (Part 2) — Playbooks, Variables, Conditions, Loops, Templates, and Handlers](#phase-05-part-2-playbooks-variables-conditions-loops-templates-and-handlers)
+  - [5.3 Playbooks, Tasks, and Variable Precedence (Topics 10–12)](#53-playbooks-tasks-and-variable-precedence-topics-1012)
+  - [5.4 Conditions, Loops, Jinja2 Templates, and Handlers (Topics 13–16)](#54-conditions-loops-jinja2-templates-and-handlers-topics-1316)
+- [Phase 05 (Part 3) — Roles, Vault, Dynamic Inventory, Galaxy, Molecule, and Production Ops](#phase-05-part-3-roles-vault-dynamic-inventory-galaxy-molecule-and-production-ops)
+  - [5.5 Reusable Roles (Topic 17)](#55-reusable-roles-topic-17)
+  - [5.6 Ansible Vault (Topic 18)](#56-ansible-vault-topic-18)
+  - [5.7 Dynamic Inventory & Ansible Galaxy (Topics 19–20)](#57-dynamic-inventory-ansible-galaxy-topics-1920)
+  - [5.8 Molecule Testing & Production Practices (Topics 21–22)](#58-molecule-testing-production-practices-topics-2122)
+- [Phase 05 (Part 4) — Industry Application, Trade-Offs, and Best Practices](#phase-05-part-4-industry-application-trade-offs-and-best-practices)
+  - [5.9 Industry-Level Application (Section D)](#59-industry-level-application-section-d)
+  - [5.10 Trade-Off Analyses (Section E)](#510-trade-off-analyses-section-e)
+    - [Ansible vs. Terraform vs. Puppet/Chef vs. Immutable Images (`Packer` / `bootc`)](#ansible-vs-terraform-vs-puppetchef-vs-immutable-images-packer-bootc)
+  - [5.11 Production Best Practices Checklist (Section G)](#511-production-best-practices-checklist-section-g)
+- [Phase 05 (Part 5) — Industry Project 05: NexusFlow Multi-Node Ansible Fleet Automation](#phase-05-part-5-industry-project-05-nexusflow-multi-node-ansible-fleet-automation)
+  - [1. Business Scenario & 2. Problem](#1-business-scenario-2-problem)
+  - [3. Objectives & 4. Functional Requirements](#3-objectives-4-functional-requirements)
+  - [5. Non-Functional Requirements & 6. Technology Selection](#5-non-functional-requirements-6-technology-selection)
+  - [7. Architecture Diagram & 8. Explanation](#7-architecture-diagram-8-explanation)
+  - [9. Infrastructure & 10. Folder Structure](#9-infrastructure-10-folder-structure)
+  - [11–15. Install, Source & Execution](#1115-install-source-execution)
+  - [16. Testing and Validation](#16-testing-and-validation-4)
+  - [17. Failure Simulation & 18. Troubleshooting](#17-failure-simulation-18-troubleshooting)
+  - [19–22. Security, Performance, Cost & Production Deployment](#1922-security-performance-cost-production-deployment)
+  - [23. Final Deliverables & 24. Interview Discussion](#23-final-deliverables-24-interview-discussion-1)
+- [Phase 05 (Part 6) — Practical Exercises and Interview Preparation](#phase-05-part-6-practical-exercises-and-interview-preparation)
+  - [5.12 Hands-On Practical Exercises (Section H)](#512-hands-on-practical-exercises-section-h)
+  - [5.13 Interview Preparation (Section I)](#513-interview-preparation-section-i)
+- [Phase 05 Summary, Checkpoints, and Handoff to Phase 06](#phase-05-summary-checkpoints-and-handoff-to-phase-06)
 - [Appendix A — Glossary of Terms](#appendix-a-glossary-of-terms)
 - [Appendix B — Official Documentation and References](#appendix-b-official-documentation-and-references)
   - [Phase 01 — Linux Administration & OS Fundamentals](#phase-01-linux-administration-os-fundamentals)
   - [Phase 02 — Computer Networking & Reverse Proxies](#phase-02-computer-networking-reverse-proxies)
   - [Phase 03 — Git, GitHub & Professional Workflows](#phase-03-git-github-professional-workflows)
   - [Phase 04 — Bash, Python & Infrastructure Automation](#phase-04-bash-python-infrastructure-automation)
+  - [Phase 05 — Ansible & Configuration Management](#phase-05-ansible-configuration-management)
 
 
 ---
@@ -4519,11 +4553,368 @@ CONTINUE TO PHASE 05
 
 ---
 
+<!-- SOURCE: chapters/phase_05_ansible/01_part1_architecture_inventory_adhoc.md -->
+
+# Phase 05 — Ansible and Configuration Management
+
+> **Verified Phase 05 Baseline (December 2026):**  
+> **Engine:** **`ansible-core 2.22`** (latest stable, Nov 2026; prior maintained `2.21`/`2.20`), **Ansible 13+** community bundle (Python 3.12–3.14 control nodes)  
+> **Ecosystem:** FQCN modules (`ansible.builtin.*`, `ansible.posix.*`, `amazon.aws.aws_ec2`), **Molecule**, **`ansible-lint`** (`ansible-dev-tools`)  
+> **Phase Project:** `projects/phase-05-ansible-fleet/` — *NexusFlow Multi-Node Linux Fleet Automation*
+
+---
+
+## 5.1 Configuration Management & Ansible Architecture (Topics 1–6)
+
+### A. Fundamentals
+
+Managing one Ubuntu server with Bash (Phase 01) works. Managing **50 servers** by SSHing in and running scripts breaks fast—hosts drift silently, half-failed runs leave snowflakes, and every engineer installs slightly different Nginx or OpenSSH settings. **Configuration management** enforces **declarative, idempotent desired state** continuously across fleets.
+
+**Why Ansible dominates:**
+- **Agentless push architecture:** Only the **control node** needs Ansible + Python; **managed nodes** only need **SSH** (or WinRM / AWS SSM) and **Python 3**. Zero daemons to upgrade, patch, or crash on every server!
+- **Human-readable YAML + Jinja2:** Readable by developers, SREs, and auditors alike.
+- **Idempotent modules:** Running `site.yml` twice produces `changed=0` on the second run.
+
+### B. Agentless Execution Architecture Diagram
+
+```mermaid
+flowchart LR
+    subgraph CN["Control Node (Laptop / CI Runner / AWX)"]
+        ANS["ansible-playbook (ansible-core 2.22)"]
+        INV["Inventory (Static YAML / aws_ec2 Dynamic)"]
+        PB["Playbooks / Roles / Jinja2 / Vault"]
+        ANS --> INV
+        ANS --> PB
+    end
+
+    subgraph MN["Managed Nodes (Ubuntu 26.04 / RHEL 10 — NO Agent!)"]
+        E1["edge-01 (nginx_edge + hardening)"]
+        A1["app-01 (order-service + toolkit)"]
+        A2["app-02 (catalog-service + toolkit)"]
+    end
+
+    ANS -- "SSH ControlMaster (Ed25519 / ProxyJump) + Python module push" --> E1
+    ANS -- "SSH / Python module -> execute -> JSON result -> cleanup" --> A1
+    ANS -- "SSH / AWS SSM plugin" --> A2
+```
+
+**Execution Lifecycle per Task:**
+1. Ansible compiles the task + variables into a self-contained Python module payload (`ansiballz`).
+2. Copies it over multiplexed SSH (`ControlMaster` + `pipelining = True`) to a temp path on the managed node.
+3. Executes it via remote Python, reads JSON status (`changed`, `failed`, facts), and deletes the temp payload.
+
+## 5.2 Inventories, Ad-Hoc Commands, and Modules (Topics 7–9)
+
+Prefer **YAML inventories** over legacy INI for clarity with nested groups, lists, and host/group variables (`inventories/lab/group_vars/<group>.yml`). Always write **FQCNs** (`ansible.builtin.apt`, `ansible.builtin.template`, `ansible.builtin.systemd_service` — never short deprecated names like `apt:` or `service:`!).
+
+```bash
+# Inspect resolved inventory graph & effective variables
+ansible-inventory -i inventories/lab/hosts.yml --graph
+ansible-inventory -i inventories/lab/hosts.yml --host edge-01
+
+# Ad-hoc operational commands (quick fleet inspection — NEVER replace playbooks!)
+ansible -i inventories/lab/hosts.yml all -m ansible.builtin.ping
+ansible -i inventories/lab/hosts.yml app -m ansible.builtin.command -a "uptime"
+ansible -i inventories/lab/hosts.yml all -b -m ansible.builtin.apt -a "update_cache=yes" --check
+```
+
+> **Security Rule:** Keep **`host_key_checking = True`** in `ansible.cfg` in production! Disabling it invites MITM attacks on SSH connections. Distribute known host keys via signed SSH host certs or bastion inventory verification.
+
+---
+
+<!-- SOURCE: chapters/phase_05_ansible/02_part2_playbooks_vars_jinja_handlers.md -->
+
+# Phase 05 (Part 2) — Playbooks, Variables, Conditions, Loops, Templates, and Handlers
+
+## 5.3 Playbooks, Tasks, and Variable Precedence (Topics 10–12)
+
+A **playbook** is an ordered list of **plays**, each mapping a group of inventory hosts to **tasks** (or **roles**).
+
+**Practical Variable Precedence (Lowest → Highest — memorize the key tiers!):**
+1. Role `defaults/main.yml` *(designed to be overridden!)*
+2. Inventory `group_vars/all.yml` → `group_vars/<group>.yml` → `host_vars/<host>.yml`
+3. Play `vars:` / `vars_files:`
+4. Task `vars:` & `set_fact`
+5. Role `vars/main.yml` *(hard to override—reserve for constants!)*
+6. Extra vars (`-e key=val` CLI) — **always wins everything!**
+
+```yaml
+- name: Harden and configure edge tier
+  hosts: edge
+  become: true
+  gather_facts: true
+  vars:
+    nginx_worker_connections: 4096
+  tasks:
+    - name: Install nginx and nftables on Debian/Ubuntu
+      ansible.builtin.apt:
+        name: [nginx, nftables, chrony]
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+      when: ansible_facts['os_family'] == 'Debian'
+```
+
+## 5.4 Conditions, Loops, Jinja2 Templates, and Handlers (Topics 13–16)
+
+- **Conditions (`when:`):** Evaluate Jinja2 expressions *without* extra `{{ }}` (`when: ansible_facts['os_family'] == 'Debian'`).
+- **Loops (`loop:`):** Replaced legacy `with_items`. Use `loop_control: { label: "{{ item.name }}" }` when iterating dicts so terminal logs stay readable (and add `no_log: true` when looping over secrets!).
+- **Jinja2 Templates (`.j2`):** Render config files dynamically with `# {{ ansible_managed }}` headers and **syntax validation BEFORE replacing live configs** (`validate: "sshd -t -f %s"` or `validate: "nginx -t -c %s"`!).
+- **Handlers (`notify:`):** Run **once at the end of a play** *only if* a notifying task reported `changed`. Use `ansible.builtin.meta: flush_handlers` when downstream tasks depend on an immediate reload!
+
+```yaml
+- name: Deploy hardened OpenSSH drop-in with pre-flight validation
+  ansible.builtin.template:
+    src: 99-nexus-hardening.conf.j2
+    dest: /etc/ssh/sshd_config.d/01-nexus-hardening.conf
+    owner: root
+    group: root
+    mode: "0644"
+    validate: "/usr/sbin/sshd -t -f %s"
+  notify: Reload ssh
+
+# Inside handlers/main.yml:
+- name: Reload ssh
+  ansible.builtin.systemd_service:
+    name: ssh
+    state: reloaded
+```
+
+> **Production Warning:** Avoid `ansible.builtin.shell` / `command` whenever a native idempotent module exists (`apt`, `template`, `lineinfile`, `systemd_service`, `user`). When unavoidable, set `changed_when:` and `failed_when:` explicitly so drift reporting stays truthful!
+
+---
+
+<!-- SOURCE: chapters/phase_05_ansible/03_part3_roles_vault_dynamic_galaxy_molecule.md -->
+
+# Phase 05 (Part 3) — Roles, Vault, Dynamic Inventory, Galaxy, Molecule, and Production Ops
+
+## 5.5 Reusable Roles (Topic 17)
+
+Standard Ansible role layout encapsulates one concern cleanly (single responsibility):
+
+```text
+roles/<role_name>/
+├── defaults/main.yml    # Safe overridable defaults
+├── vars/main.yml        # Internal role constants
+├── tasks/main.yml       # Ordered idempotent tasks (FQCNs only)
+├── handlers/main.yml    # Reload/restart handlers
+├── templates/*.j2       # Jinja2 config templates
+├── files/               # Static copied files
+└── meta/main.yml        # Role dependencies & platform metadata
+```
+
+## 5.6 Ansible Vault (Topic 18)
+
+**Never commit plaintext secrets into Git!** Encrypt sensitive YAML files (or individual inline strings with `!vault`) using **AES-256** via `ansible-vault`:
+
+```bash
+ansible-vault create inventories/prod/group_vars/all/vault.yml
+ansible-vault encrypt_string --vault-id prod@prompt 's3cr3t-value' --name 'db_password'
+ansible-playbook -i inventories/prod/aws_ec2.yml playbooks/site.yml --vault-id prod@prompt
+```
+
+Always add **`no_log: true`** on tasks handling passwords, API tokens, or private keys so CI/terminal output never leaks decrypted values!
+
+## 5.7 Dynamic Inventory & Ansible Galaxy (Topics 19–20)
+
+Cloud fleets scale up and down continuously—static IP files go stale immediately. Use **dynamic inventory plugins** (filenames ending in `.aws_ec2.yml`!) and pin collections inside **`requirements.yml`**:
+
+```yaml
+# requirements.yml
+collections:
+  - name: ansible.posix
+    version: ">=1.5.4"
+  - name: community.general
+    version: ">=9.0.0"
+  - name: amazon.aws
+    version: ">=8.0.0"
+```
+
+```bash
+ansible-galaxy collection install -r requirements.yml
+ansible-inventory -i inventories/prod/aws_ec2.yml --graph
+```
+
+## 5.8 Molecule Testing & Production Practices (Topics 21–22)
+
+**Molecule** tests Ansible roles end-to-end inside disposable Docker/Podman/VM containers following:
+`dependency → syntax → create → prepare → converge → idempotence (MUST report changed=0!) → verify → destroy`.
+
+```mermaid
+flowchart LR
+    LINT["ansible-lint + --syntax-check"] --> MOL["Molecule: Create Disposable Container"]
+    MOL --> CONV["Converge (Run Role #1)"]
+    CONV --> IDEM["Idempotence Check (Run Role #2 -> changed=0!)"]
+    IDEM --> VER["Verify (assert sshd -t / nginx -t / ports)"]
+    VER --> DRY["Staging: --check --diff"]
+    DRY --> ROLL["Prod Rolling Update (serial: 1, max_fail_percentage: 0)"]
+```
+
+**Production Fleet Safety Controls:**
+- **Rolling updates:** Set `serial: 1` (or `serial: "25%"`) and `max_fail_percentage: 0` so a broken deploy stops at node 1 instead of taking down 100% of production!
+- **Dry-run preview:** Run `ansible-playbook ... --check --diff` before applying prod changes (detects drift safely!).
+- **Execution Environments (EEs):** Package `ansible-core`, pinned collections, and Python libs inside a signed OCI container (Phase 09) so every CI runner executes identical tooling.
+- **Scale & Speed:** Enable SSH `ControlMaster=auto`, `pipelining = True`, `forks = 20`, and `gathering = smart` fact caching.
+
+---
+
+<!-- SOURCE: chapters/phase_05_ansible/04_industry_tradeoffs_best_practices.md -->
+
+# Phase 05 (Part 4) — Industry Application, Trade-Offs, and Best Practices
+
+## 5.9 Industry-Level Application (Section D)
+
+| Org / Context | How Ansible Is Used |
+| :--- | :--- |
+| **Startups** | Bootstraps 3–15 VMs with hardening, Nginx, Docker, and monitoring timers in minutes |
+| **SaaS** | Pairs **Terraform** (provision VPC/EC2, Phase 10) → **Packer + Ansible** (bake immutable Golden AMIs!) |
+| **FinTech** | CIS/STIG hardening roles, strict **ansible-lint** + Molecule gates, Vault + AWX/AAP RBAC audit trails |
+| **AI / GPU Clusters** | Automates NVIDIA driver pinning, CUDA toolkit, NCCL sysctls, XFS NVMe mounts, and `dcgm-exporter` consistently across bare-metal/EC2 GPU fleets |
+
+## 5.10 Trade-Off Analyses (Section E)
+
+### Ansible vs. Terraform vs. Puppet/Chef vs. Immutable Images (`Packer` / `bootc`)
+
+| Tool | Primary Job | Agent Needed? | Best Fit |
+| :--- | :--- | :---: | :--- |
+| **Terraform / OpenTofu (Phase 10)** | **Provision infrastructure** (VPCs, EC2, RDS, IAM, EKS) | No (Cloud API) | Declarative lifecycle state graph |
+| **Ansible (Phase 05)** | **Configure inside OS** (packages, files, users, systemd, patching) | **No (SSH/SSM)** | Mutable fleets & AMI baking |
+| **Puppet / Chef** | Continuous pull-based convergence | Yes (agent daemon) | Huge legacy fleets needing strict auto-remediation every 30 min |
+| **Immutable Images / K8s (Phases 09–13)** | **Replace, never mutate** | Container runtime | Cloud-native microservices eliminating OS drift entirely |
+
+> **Engineering Verdict:** Do **not** use Ansible to create AWS VPCs/RDS when Terraform owns state graphs, and do **not** run Ansible inside running Docker containers. Use **Terraform** to create servers + **Packer/Ansible** to bake hardened OS baselines + **Kubernetes/GitOps** for modern stateless app rollouts!
+
+## 5.11 Production Best Practices Checklist (Section G)
+
+- [ ] **FQCNs everywhere** (`ansible.builtin.*`, `ansible.posix.*`); pin collections in `requirements.yml`.
+- [ ] **`host_key_checking = True`** in `ansible.cfg`; SSH `pipelining` + `ControlMaster` enabled.
+- [ ] **Never commit plaintext secrets** — use `ansible-vault` or fetch dynamically from Vault/AWS Secrets Manager + **`no_log: true`**.
+- [ ] **Pre-flight `validate:`** on every critical config template (`sshd -t`, `nginx -t`, `visudo -cf`, `nft -c`).
+- [ ] **Molecule `idempotence` test** must pass `changed=0` on second run; enforce `ansible-lint` in PR CI.
+- [ ] **`serial` + `max_fail_percentage: 0`** on production restarts/upgrades; run `--check --diff` for drift visibility.
+
+---
+
+<!-- SOURCE: chapters/phase_05_ansible/05_project_05_ansible_fleet.md -->
+
+# Phase 05 (Part 5) — Industry Project 05: NexusFlow Multi-Node Ansible Fleet Automation
+
+> **Project Directory:** `projects/phase-05-ansible-fleet/`  
+> **Builds On:** Phases 01–04 (`nexus-toolkit` units, OpenSSH hardening, NGINX 1.30 configs, `ansible-core 2.22`)
+
+---
+
+## 1. Business Scenario & 2. Problem
+**NexusFlow** now runs 4+ Linux servers (`edge-01`, `app-01`, `app-02`, `ops-01`). Applying Phase 01 SSH hardening, Phase 02 NGINX 1.30, and Phase 04 timers manually causes silent drift, inconsistent OpenSSH drop-ins, and outage risk during patching.
+
+## 3. Objectives & 4. Functional Requirements
+Automate idempotent multi-node convergence across `edge`, `app`, and `ops` groups with:
+- FR-01: Hardened SSH (`01-nexus-hardening.conf.j2` + `sshd -t` pre-flight `validate:`), `chrony`, `journald`, and non-login `nexusapp` (`common_hardening` role).
+- FR-02: NGINX 1.30 `http2 on;` reverse proxy templated dynamically per inventory (`nginx_edge` role + `nginx -t` `validate:`).
+- FR-03: Deployment of Phase 01 `systemd` health timer (`ops_toolkit` role with `meta: flush_handlers`).
+- FR-04: Dynamic AWS EC2 inventory (`amazon.aws.aws_ec2`), pinned `requirements.yml`, rolling updates (`serial: 1`, `max_fail_percentage: 0`), Molecule scaffold, and offline static validator.
+
+## 5. Non-Functional Requirements & 6. Technology Selection
+- `host_key_checking = True`, `ForwardAgent=no`, `pipelining = True`, SSH ControlMaster, FQCNs exclusively, zero `ignore_errors: true`, AES-256 Ansible Vault pattern for secrets.
+- **`ansible-core 2.22`** chosen for agentless SSH push convergence (pairing naturally with Terraform in Phase 10!).
+
+## 7. Architecture Diagram & 8. Explanation
+
+```mermaid
+flowchart TB
+    CTL["Control Node (ansible-core 2.22 + ansible-lint + Molecule)"]
+    INV["Static Lab Inventory / Dynamic amazon.aws.aws_ec2"]
+    SITE["playbooks/site.yml"]
+    R1["Role: common_hardening (OpenSSH 01-, chrony, users, journald)"]
+    R2["Role: ops_toolkit (Phase 01/04 timers & dirs)"]
+    R3["Role: nginx_edge (NGINX 1.30 Jinja2 + validate)"]
+    E1["edge-01 (10.20.0.10)"]
+    A1["app-01 / app-02 (10.20.16.11-12)"]
+    O1["ops-01 (10.20.64.10)"]
+
+    CTL --> INV --> SITE
+    SITE --> R1 & R2 & R3
+    R1 & R2 --> E1 & A1 & O1
+    R3 --> E1
+```
+
+## 9. Infrastructure & 10. Folder Structure
+Control node: Linux/WSL2 with `ansible-core 2.22` (or Ansible 13+) + Python 3.12–3.14; managed nodes: Ubuntu 26.04/24.04 with SSH + Python 3. Layout: `ansible.cfg`, `requirements.yml`, `inventories/{lab,prod}/`, `playbooks/{site,rolling_app_update}.yml`, `roles/{common_hardening,nginx_edge,ops_toolkit}/`, `molecule/default/`, `scripts/validate_ansible_repo.py`, `tests/test_ansible_project.py`.
+
+## 11–15. Install, Source & Execution
+```bash
+cd projects/phase-05-ansible-fleet
+python3 scripts/validate_ansible_repo.py
+python3 -m unittest discover -s tests -v
+# On control node with Ansible installed:
+ansible-galaxy collection install -r requirements.yml
+ansible-playbook -i inventories/lab/hosts.yml playbooks/site.yml --check --diff
+ansible-playbook -i inventories/lab/hosts.yml playbooks/rolling_app_update.yml
+```
+
+## 16. Testing and Validation
+Verified offline against **Python 3.12.10**:
+```text
+OK: All Ansible FQCN, security, changed_when, dynamic inventory, and Jinja2 checks passed.
+Ran 3 tests in 0.025s — OK
+```
+*(Live SSH convergence, `ansible-lint`, and `molecule test` require a Linux/WSL2 control node with `ansible-core` and Docker/VMs.)*
+
+## 17. Failure Simulation & 18. Troubleshooting
+- **Broken Jinja2 template syntax:** `validate: "/usr/sbin/sshd -t -f %s"` blocks overwriting live config—zero lockout!
+- **Rolling failure on `app-01`:** `serial: 1` + `max_fail_percentage: 0` stops before touching `app-02`.
+- **Second run reports `changed=1`:** Investigate which task lacks idempotency (usually an unguarded `command`/`shell` or timestamped line in template!).
+
+## 19–22. Security, Performance, Cost & Production Deployment
+- Security: `host_key_checking = True`, `ForwardAgent=no`, `01-` OpenSSH precedence, Vault + `no_log: true`.
+- Performance: `pipelining = True`, `ControlMaster=auto`, `forks = 20`, fact caching (`jsonfile`).
+- Cost: **$0** (open-source `ansible-core`). Graduate to **Packer Golden AMIs** (Phase 10–11) and **CI-run Ansible Execution Environments** (Phases 07 & 09).
+
+## 23. Final Deliverables & 24. Interview Discussion
+Complete multi-role Ansible fleet repo under `projects/phase-05-ansible-fleet/` (`3/3` offline unit tests passing). Highlight in interviews: **agentless push**, **pre-flight `validate:`**, **`meta: flush_handlers`**, **`serial: 1` + `max_fail_percentage: 0`**, **dynamic `aws_ec2` inventory**, and **Ansible vs Terraform separation of concerns**.
+
+---
+
+<!-- SOURCE: chapters/phase_05_ansible/06_exercises_and_interviews.md -->
+
+# Phase 05 (Part 6) — Practical Exercises and Interview Preparation
+
+## 5.12 Hands-On Practical Exercises (Section H)
+- **Beginner:** (1) Convert an INI inventory to YAML; (2) run `ansible all -m ansible.builtin.ping` against a local Vagrant/Docker lab; (3) write an idempotent `user` + `group` playbook; (4) test `group_vars` vs `host_vars` vs `-e` extra-var precedence.
+- **Intermediate:** (5) Add a `firewall_nft` role deploying Phase 02 `nftables-edge.conf` with `validate: "nft -c -f %s"`; (6) encrypt a DB password with `ansible-vault encrypt_string` and add `no_log: true`; (7) run `site.yml --check --diff` against 2 VMs and prove run #2 reports `changed=0`; (8) test `ansible-lint` locally and fix any warning.
+- **Advanced:** (9) Run full **`molecule test`** against a systemd-enabled Ubuntu container; (10) configure **`amazon.aws.aws_ec2`** dynamic inventory against tagged EC2 instances; (11) simulate a failing `app-01` health check during `rolling_app_update.yml` and confirm `app-02` is untouched; (12) build a containerized **Execution Environment** pinning `ansible-core 2.22` + `requirements.yml`.
+
+## 5.13 Interview Preparation (Section I)
+1. **Agentless vs. Agent-Based (Ansible vs. Puppet/Chef)?** Ansible pushes modules via SSH/WinRM/SSM—zero daemon footprint or agent CVE patching on targets. Puppet/Chef pull continuously for self-healing at large scale.
+2. **Explain idempotency & `changed_when`.** Converging twice yields `changed=0` on run #2. `ansible.builtin.command`/`shell` always assume `changed=true` unless you specify `changed_when: false` (read-only checks) or a truthful condition.
+3. **Why use `defaults/main.yml` instead of `vars/main.yml` in a role?** `defaults/` has the *lowest* precedence so consumers easily override it in `group_vars`/`host_vars`; `vars/` overrides inventory vars, making roles rigid.
+4. **How do handlers behave when a play fails halfway?** By default, queued handlers do *not* run after a task failure—leaving configs changed without reloading (use `force_handlers: true` carefully or `meta: flush_handlers`).
+5. **What does `serial: 1` + `max_fail_percentage: 0` guarantee?** Updates one host at a time and aborts immediately on the first host failure, keeping remaining replicas serving traffic.
+6. **How do you prevent secret leaks in Ansible logs?** Encrypt with `ansible-vault` (AES-256) or fetch from Vault/Secrets Manager at runtime, AND set `no_log: true` on every task touching secret values.
+7. **Ansible vs. Terraform — which creates an EC2 instance and VPC?** **Terraform** owns stateful cloud API provisioning; **Ansible** configures OS internals (or bakes Golden AMIs via Packer).
+8. **Why does `validate:` on `template:` prevent outages?** Renders to a temp file and executes e.g. `sshd -t -f %s` or `nginx -t` *before* moving over the live config—bad syntax fails safely with zero reload or lockout!
+9. **What is Molecule's `idempotence` stage?** Re-runs the converge playbook immediately after the first run and fails CI if *any* task still reports `changed`.
+10. **Why is `host_key_checking = False` dangerous?** Disables SSH host verification, enabling man-in-the-middle interception of root/sudo credentials and pushed modules.
+
+---
+
+<!-- SOURCE: chapters/phase_05_ansible/07_phase05_summary_and_references.md -->
+
+# Phase 05 Summary, Checkpoints, and Handoff to Phase 06
+
+- **All 22 of 22 topics completed** (`ansible-core 2.22` / Ansible 13+ baseline, FQCNs, dynamic `amazon.aws.aws_ec2`, Vault, Molecule, `serial` rolling updates).
+- **Project 05:** `projects/phase-05-ansible-fleet/` (static validator OK, `3/3` unit tests passing).
+- **Handoff to Phase 06:** With Linux (01), Networking/Nginx (02), Git/GitHub (03), Bash/Python (04), and multi-node Ansible (05) complete, **Phase 06 (Build Automation and Application Testing Infrastructure)** moves up into the **software build & quality layer**: Maven, Gradle, multi-module Spring Boot 4.2, JUnit/TestNG, integration/API tests, SonarQube, static analysis, SCA vulnerability scanning, and artifact repositories!
+
+Reply **`CONTINUE TO PHASE 06`** when ready.
+
+---
+
 <!-- SOURCE: appendices/01_glossary.md -->
 
 # Appendix A — Glossary of Terms
 
-*(Maintained progressively across all 20 phases. Entries below cover Front Matter through Phase 04.)*
+*(Maintained progressively across all 20 phases. Entries below cover Front Matter through Phase 05.)*
 
 | Term | Definition | Phase |
 | :--- | :--- | :---: |
@@ -4593,6 +4984,10 @@ CONTINUE TO PHASE 05
 | **Idempotency** | Property where executing an operation 1× or N× yields the identical final state with no duplicate side effects. | 04 |
 | **Tar-Slip** | Archive extraction vulnerability where `../` member paths escape the destination directory; mitigated by `filter="data"` + resolved-prefix validation. | 04 |
 | **`uv` / `ruff`** | Fast Rust-based Python package/project manager (`uv 0.13.x`) and linter/formatter (`ruff 0.17.8`) from Astral. | 04 |
+| **Ansible Vault** | AES-256 encryption mechanism protecting secrets inside Ansible YAML variables/files. | 05 |
+| **Dynamic Inventory** | Plugin (e.g., `amazon.aws.aws_ec2`) querying live cloud APIs instead of maintaining stale static host IP lists. | 05 |
+| **FQCN (Fully Qualified Collection Name)** | Explicit `<namespace>.<collection>.<module>` identifier (e.g., `ansible.builtin.template`) required for deterministic Ansible playbooks. | 05 |
+| **Molecule** | Official Ansible role testing framework validating syntax, convergence, idempotence (`changed=0`), and assertions in disposable environments. | 05 |
 
 ---
 
@@ -4648,3 +5043,9 @@ CONTINUE TO PHASE 05
 - **GNU Bash Reference Manual (Parameter Expansion & Traps):** https://www.gnu.org/software/bash/manual/
 - **PyYAML (`safe_load`):** https://pyyaml.org/wiki/PyYAMLDocumentation
 - **HTTPX Documentation:** https://www.python-httpx.org/
+
+## Phase 05 — Ansible & Configuration Management
+
+- **Ansible Core & Collection Docs (`ansible-core 2.22`):** https://docs.ansible.com/
+- **Amazon AWS Collection (`amazon.aws.aws_ec2`):** https://docs.ansible.com/ansible/latest/collections/amazon/aws/aws_ec2_inventory.html
+- **Molecule & `ansible-lint`:** https://ansible.readthedocs.io/projects/molecule/ | https://ansible.readthedocs.io/projects/lint/

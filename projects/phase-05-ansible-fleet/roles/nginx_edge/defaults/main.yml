@@ -1,0 +1,7 @@
+nginx_worker_connections: 4096
+nexus_domain: api.nexusflow.example
+nginx_upstreams:
+  - name: order_backend
+    servers:
+      - "127.0.0.1:8081"
+    keepalive: 32

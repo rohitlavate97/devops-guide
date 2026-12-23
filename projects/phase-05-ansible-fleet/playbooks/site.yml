@@ -1,0 +1,13 @@
+# Master fleet convergence playbook (Phases 01-04 integrated across multi-node Linux fleet!)
+- name: Apply baseline OS hardening and observability toolkit to all nodes
+  hosts: all
+  become: true
+  roles:
+    - role: common_hardening
+    - role: ops_toolkit
+
+- name: Configure NGINX 1.30 TLS edge reverse proxy nodes
+  hosts: edge
+  become: true
+  roles:
+    - role: nginx_edge

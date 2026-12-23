@@ -1,0 +1,16 @@
+dependency:
+  name: galaxy
+  options:
+    requirements-file: ../../requirements.yml
+driver:
+  name: default
+platforms:
+  - name: nexus-ubuntu-2604
+    # Switch driver to docker/podman in CI with systemd-enabled Ubuntu image
+provisioner:
+  name: ansible
+  playbooks:
+    converge: ../../playbooks/site.yml
+    verify: verify.yml
+verifier:
+  name: ansible

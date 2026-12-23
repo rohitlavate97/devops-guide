@@ -48,3 +48,9 @@
 - **GNU Bash Reference Manual (Parameter Expansion & Traps):** https://www.gnu.org/software/bash/manual/
 - **PyYAML (`safe_load`):** https://pyyaml.org/wiki/PyYAMLDocumentation
 - **HTTPX Documentation:** https://www.python-httpx.org/
+
+## Phase 05 — Ansible & Configuration Management
+
+- **Ansible Core & Collection Docs (`ansible-core 2.22`):** https://docs.ansible.com/
+- **Amazon AWS Collection (`amazon.aws.aws_ec2`):** https://docs.ansible.com/ansible/latest/collections/amazon/aws/aws_ec2_inventory.html
+- **Molecule & `ansible-lint`:** https://ansible.readthedocs.io/projects/molecule/ | https://ansible.readthedocs.io/projects/lint/

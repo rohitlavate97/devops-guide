@@ -1,10 +1,10 @@
 {
   "title": "Modern DevOps Engineering: Complete Industry-Level Guide for Software Developers and AI Engineers",
-  "edition": "1.0-draft (In Progress — Phase 04 of 20)",
+  "edition": "1.0-draft (In Progress — Phase 05 of 20)",
   "last_updated": "2026-12-23",
   "final_pdf_filename": "Modern_DevOps_Software_AI_Engineering_Complete_Guide.pdf",
   "final_pdf_ready": false,
-  "completed_phases": ["phase_01", "phase_02", "phase_03", "phase_04"],
+  "completed_phases": ["phase_01", "phase_02", "phase_03", "phase_04", "phase_05"],
   "in_progress_phase": null,
   "reference_platform": {
     "name": "NexusFlow",
@@ -23,6 +23,7 @@
       "git_upstream": "2.98.0 (Git 3.0 prep: SHA-256 + reftable; local 2.56.1)",
       "actions_checkout": "v7 (Node 24 + fork-PR hardening)",
       "python_tooling": "uv 0.13.x, ruff 0.17.8, stdlib tomllib (local Python 3.12.10)",
+      "ansible_core": "2.22 (latest stable Nov 2026; Ansible 13+ community uses 2.20+)",
       "python_target": "Python 3.14.x (3.13 fallback where ML wheels lag) with FastAPI 0.168.x and uv",
       "bash_local_validator": "GNU bash 5.3.20 (Git for Windows)"
     }
@@ -32,7 +33,7 @@
     {"id": "phase_02", "number": 2, "title": "Computer Networking for Software and AI Engineers", "status": "completed", "project": "projects/phase-02-nginx-reverse-proxy"},
     {"id": "phase_03", "number": 3, "title": "Git, GitHub and Professional Development Workflows", "status": "completed", "project": "projects/phase-03-github-team-workflow"},
     {"id": "phase_04", "number": 4, "title": "Bash, Python and Infrastructure Automation", "status": "completed", "project": "projects/phase-04-automation-toolkit"},
-    {"id": "phase_05", "number": 5, "title": "Ansible and Configuration Management", "status": "pending", "project": null},
+    {"id": "phase_05", "number": 5, "title": "Ansible and Configuration Management", "status": "completed", "project": "projects/phase-05-ansible-fleet"},
     {"id": "phase_06", "number": 6, "title": "Build Automation and Application Testing Infrastructure", "status": "pending", "project": null},
     {"id": "phase_07", "number": 7, "title": "GitHub Actions — Complete CI/CD Engineering", "status": "pending", "project": null},
     {"id": "phase_08", "number": 8, "title": "Jenkins and Enterprise CI/CD Engineering", "status": "pending", "project": null},
@@ -84,6 +85,13 @@
     "chapters/phase_04_automation/05_project_04_automation_toolkit.md",
     "chapters/phase_04_automation/06_exercises_and_interviews.md",
     "chapters/phase_04_automation/07_phase04_summary_and_references.md",
+    "chapters/phase_05_ansible/01_part1_architecture_inventory_adhoc.md",
+    "chapters/phase_05_ansible/02_part2_playbooks_vars_jinja_handlers.md",
+    "chapters/phase_05_ansible/03_part3_roles_vault_dynamic_galaxy_molecule.md",
+    "chapters/phase_05_ansible/04_industry_tradeoffs_best_practices.md",
+    "chapters/phase_05_ansible/05_project_05_ansible_fleet.md",
+    "chapters/phase_05_ansible/06_exercises_and_interviews.md",
+    "chapters/phase_05_ansible/07_phase05_summary_and_references.md",
     "appendices/01_glossary.md",
     "appendices/02_references.md"
   ]

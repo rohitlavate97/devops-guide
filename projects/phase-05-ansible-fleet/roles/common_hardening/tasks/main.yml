@@ -1,0 +1,53 @@
+- name: Ensure ops and app system groups exist
+  ansible.builtin.group:
+    name: "{{ item.name }}"
+    system: "{{ item.system }}"
+    state: present
+  loop:
+    - { name: "{{ nexus_ops_group }}", system: true }
+    - { name: "{{ nexus_app_user }}", system: true }
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Ensure non-login service account exists
+  ansible.builtin.user:
+    name: "{{ nexus_app_user }}"
+    group: "{{ nexus_app_user }}"
+    system: true
+    shell: /usr/sbin/nologin
+    home: /opt/nexus
+    create_home: false
+    state: present
+
+- name: Install core operations packages on Ubuntu/Debian
+  ansible.builtin.apt:
+    name: [chrony, jq, lsof, sysstat, nftables, curl]
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+  when: ansible_facts['os_family'] == 'Debian'
+
+- name: Ensure persistent journald directory exists
+  ansible.builtin.file:
+    path: /var/log/journal
+    state: directory
+    owner: root
+    group: systemd-journal
+    mode: "2755"
+
+- name: Configure hardened OpenSSH drop-in (validates before reload!)
+  ansible.builtin.template:
+    src: 01-nexus-hardening.conf.j2
+    dest: /etc/ssh/sshd_config.d/01-nexus-hardening.conf
+    owner: root
+    group: root
+    mode: "0644"
+    validate: "/usr/sbin/sshd -t -f %s"
+  notify: Reload ssh
+
+- name: Ensure chrony time synchronization is enabled and active
+  ansible.builtin.systemd_service:
+    name: chrony
+    enabled: true
+    state: started
+  when: ansible_facts['os_family'] == 'Debian'

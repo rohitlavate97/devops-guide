@@ -1,0 +1,34 @@
+- name: Create NexusOps toolkit directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: root
+    group: "{{ nexus_ops_group }}"
+    mode: "0750"
+  loop:
+    - /opt/nexus-toolkit
+    - /opt/nexus-toolkit/bin
+    - /opt/nexus-toolkit/lib
+    - /etc/nexus-toolkit
+    - /var/lib/nexus-toolkit/diag
+
+- name: Copy Phase 01 health check timer units
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../../phase-01-linux-admin-toolkit/systemd/{{ item }}"
+    dest: "/etc/systemd/system/{{ item }}"
+    owner: root
+    group: root
+    mode: "0644"
+  loop:
+    - nexus-toolkit-health.service
+    - nexus-toolkit-health.timer
+  notify: Reload systemd daemon
+
+- name: Flush handlers before enabling timer
+  ansible.builtin.meta: flush_handlers
+
+- name: Enable health probe timer
+  ansible.builtin.systemd_service:
+    name: nexus-toolkit-health.timer
+    enabled: true
+    state: started

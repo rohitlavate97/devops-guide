@@ -1,0 +1,13 @@
+# {{ ansible_managed }} — Hardened OpenSSH drop-in (01- beats cloud-init 50- first-match-wins!)
+PermitRootLogin {{ ssh_permit_root_login }}
+PasswordAuthentication {{ ssh_password_authentication }}
+KbdInteractiveAuthentication no
+PermitEmptyPasswords no
+PubkeyAuthentication yes
+AuthenticationMethods publickey
+AllowGroups {{ ssh_allow_groups }}
+MaxAuthTries {{ ssh_max_auth_tries }}
+MaxSessions 4
+X11Forwarding no
+AllowAgentForwarding no
+LogLevel VERBOSE

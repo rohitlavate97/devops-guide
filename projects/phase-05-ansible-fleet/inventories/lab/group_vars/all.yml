@@ -1,0 +1,8 @@
+# Non-secret global defaults (put secrets in vault.yml encrypted via `ansible-vault`!)
+nexus_env: lab
+nexus_ops_group: nexusops
+nexus_app_user: nexusapp
+nexus_ssh_allow_groups: "nexusops"
+nexus_domain: api.nexusflow.example
+nexus_journal_max_use: "2G"
+nexus_time_daemon: chrony

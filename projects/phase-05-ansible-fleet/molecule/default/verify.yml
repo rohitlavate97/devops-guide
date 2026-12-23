@@ -1,0 +1,15 @@
+- name: Verify Phase 05 baseline hardening convergence
+  hosts: all
+  become: true
+  tasks:
+    - name: Verify hardened OpenSSH drop-in exists and validates
+      ansible.builtin.command:
+        cmd: /usr/sbin/sshd -t
+      changed_when: false
+
+    - name: Verify nexusapp account uses nologin shell
+      ansible.builtin.command:
+        cmd: getent passwd nexusapp
+      register: passwd_entry
+      changed_when: false
+      failed_when: "'/usr/sbin/nologin' not in passwd_entry.stdout"
