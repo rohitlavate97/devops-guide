@@ -1,0 +1,38 @@
+# Project 07: AI & ML CI Pipeline (Data Validation, Eval Threshold, MLflow Artifact)
+name: "07 - AI & ML CI Pipeline"
+on:
+  pull_request:
+    paths: ["ml/**", "ai/**"]
+  schedule:
+    - cron: "0 3 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ai-ml-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-and-eval:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/uv
+          key: uv-${{ runner.os }}-${{ hashFiles('**/uv.lock') }}
+      - name: Run data validation & offline model eval gate
+        run: |
+          echo "Step 1: validate schema (Great Expectations / Pandera)"
+          echo "Step 2: pytest + golden eval slice (fail if F1 < 0.85)"
+          echo "Step 3: log metrics & model card to MLflow"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eval-report
+          path: eval_report.json
+          if-no-files-found: ignore
+          retention-days: 30

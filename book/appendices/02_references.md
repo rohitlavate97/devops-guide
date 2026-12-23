@@ -63,3 +63,10 @@
 - **JaCoCo (`0.8.16`):** https://www.jacoco.org/jacoco/trunk/doc/
 - **SonarQube Server (`2026.5 LTA` / `2026.6`):** https://docs.sonarsource.com/
 - **Testcontainers:** https://testcontainers.com/
+
+## Phase 07 — GitHub Actions CI/CD Engineering
+
+- **GitHub Actions Documentation:** https://docs.github.com/en/actions
+- **Security Hardening for GitHub Actions (OIDC, `pull_request_target`, SHA pinning):** https://docs.github.com/en/actions/security-for-github-actions
+- **Core Actions (Dec 2026 majors):** `actions/checkout@v7`, `actions/setup-java@v6`, `actions/setup-python@v7`, `actions/setup-node@v7`, `actions/cache@v6`, `github/codeql-action@v4`, `actions/attest-build-provenance@v4`
+- **AWS IAM OIDC Provider Setup:** https://docs.github.com/en/actions/security-for-github-actions/security-hardening-your-deployments/configuring-openid-connect-in-amazon-web-services

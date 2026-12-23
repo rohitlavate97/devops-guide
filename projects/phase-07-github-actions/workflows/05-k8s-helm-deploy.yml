@@ -1,0 +1,46 @@
+# Project 05: Kubernetes / Helm Deployment with Validation & Atomic Rollback
+name: "05 - Kubernetes Helm Deploy"
+on:
+  workflow_dispatch:
+    inputs:
+      image_digest:
+        description: "Immutable sha256 image digest"
+        required: true
+        type: string
+      environment:
+        required: true
+        type: choice
+        options: [staging, prod]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: k8s-${{ inputs.environment }}
+  cancel-in-progress: false
+
+jobs:
+  helm-deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_EKS_DEPLOY_ROLE_ARN }}
+          aws-region: us-east-1
+      - name: Lint and deploy Helm chart atomically
+        env:
+          CLUSTER: ${{ vars.EKS_CLUSTER }}
+          NS: nexus-${{ inputs.environment }}
+          DIGEST: ${{ inputs.image_digest }}
+        run: |
+          aws eks update-kubeconfig --name "$CLUSTER" --region us-east-1
+          helm lint charts/nexusflow
+          helm upgrade --install nexusflow charts/nexusflow \
+            --namespace "$NS" --create-namespace \
+            --set image.digest="$DIGEST" \
+            --atomic --timeout 5m

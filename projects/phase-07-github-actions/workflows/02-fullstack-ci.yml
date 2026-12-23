@@ -1,0 +1,56 @@
+# Project 02: Full-Stack Parallel CI (Spring Boot + FastAPI/Python + React/Angular)
+name: "02 - Full-Stack CI Pipeline"
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fullstack-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend-java:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+      - run: echo "Run ./mvnw -B verify for Spring Boot 4.2 services"
+
+  ai-python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: python3 -m unittest discover -s projects/phase-04-automation-toolkit/tests -v
+
+  frontend-web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - run: echo "Run npm ci && npm run lint && npm test && npm run build"
+
+  gate-summary:
+    needs: [backend-java, ai-python, frontend-web]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Aggregate required check
+        env:
+          JAVA_RES: ${{ needs.backend-java.result }}
+          PY_RES: ${{ needs.ai-python.result }}
+          FE_RES: ${{ needs.frontend-web.result }}
+        run: |
+          echo "java=${JAVA_RES} python=${PY_RES} frontend=${FE_RES}"
+          test "${JAVA_RES}" = "success" -a "${PY_RES}" = "success" -a "${FE_RES}" = "success"

@@ -1,0 +1,42 @@
+# Project 08: Enterprise Multi-Environment Promotion Pipeline (Reusable Caller)
+name: "08 - Enterprise Multi-Env Release"
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: enterprise-release
+  cancel-in-progress: false
+
+jobs:
+  deploy-dev:
+    runs-on: ubuntu-latest
+    environment: dev
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./projects/phase-07-github-actions/actions/nexus-setup-composite
+        with:
+          service_name: nexusflow-dev
+      - run: echo "Deploy immutable digest to DEV"
+
+  deploy-staging:
+    needs: deploy-dev
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - uses: actions/checkout@v7
+      - run: echo "Deploy & run smoke/contract tests on STAGING"
+
+  deploy-prod:
+    needs: deploy-staging
+    runs-on: ubuntu-latest
+    environment: production   # Requires manual reviewer approval + branch restriction!
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      - run: echo "Promote exact staging digest to PROD (zero rebuild!)"
