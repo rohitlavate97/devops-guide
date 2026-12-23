@@ -1,0 +1,7 @@
+# Apply on Ubuntu 24.04/26.04 when changing SSH port under systemd socket activation:
+#   sudo systemctl edit ssh.socket
+# Then reload & restart:
+#   sudo systemctl daemon-reload && sudo systemctl restart ssh.socket
+[Socket]
+ListenStream=
+ListenStream=2222

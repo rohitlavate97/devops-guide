@@ -1,0 +1,39 @@
+[Unit]
+Description=NexusFlow Sample Application Service (Hardened Reference Unit)
+Documentation=https://nexusflow.example/docs
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=exec
+User=nexusapp
+Group=nexusapp
+WorkingDirectory=/opt/nexus/app
+EnvironmentFile=-/etc/nexus/app.env
+ExecStart=/usr/bin/java -Xms256m -Xmx512m -XX:+ExitOnOutOfMemoryError -jar /opt/nexus/app/app.jar
+SuccessExitStatus=143
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=30s
+
+MemoryHigh=768M
+MemoryMax=1G
+CPUQuota=150%
+LimitNOFILE=65536
+TasksMax=512
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/nexus /var/log/nexus
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+
+[Install]
+WantedBy=multi-user.target

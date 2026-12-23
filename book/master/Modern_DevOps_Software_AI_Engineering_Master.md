@@ -1,0 +1,3215 @@
+<!-- SOURCE: chapters/00_front_matter/01_cover_and_metadata.md -->
+
+# Modern DevOps Engineering: Complete Industry-Level Guide for Software Developers and AI Engineers
+
+## From Beginner to Advanced: 20 Phases, Industry Projects, and Enterprise Production Engineering
+
+---
+
+| Metadata | Value |
+| :--- | :--- |
+| **Title** | Modern DevOps Engineering: Complete Industry-Level Guide for Software Developers and AI Engineers |
+| **Edition** | 1.0-draft *(Progressive Build — Phase 01 of 20)* |
+| **Last Updated** | December 23, 2026 |
+| **Target Consolidated PDF** | `Modern_DevOps_Software_AI_Engineering_Complete_Guide.pdf` *(generated after Phase 20 consolidation)* |
+| **Primary Application Track** | **NexusFlow** — Java 25 LTS / Spring Boot 4.2.x Microservices + React/Angular Frontend |
+| **AI & Data Application Track** | **NexusFlow AI** — Python 3.14.x (3.13 fallback) / FastAPI 0.168.x + MLflow + vLLM + RAG + Multi-Agent Ops |
+| **Primary Linux Baseline** | Ubuntu 26.04 LTS (*Resolute Raccoon*) & Ubuntu 24.04 LTS (*Noble Numbat*), cross-referenced with RHEL 10.3, Debian 13.8, and Alpine 3.25.1 |
+| **License & Copyright** | © 2026 Modern DevOps Engineering Guide Project. Code samples provided for educational and enterprise reference use; review and adapt security controls before production deployment. |
+
+---
+
+> **Build Status Notice:** This master source document is assembled incrementally across 20 engineering phases. Only completed phases are present in the current build. **Do not treat this document as the final complete book until all 20 phases are authored, verified, consolidated, and compiled into `Modern_DevOps_Software_AI_Engineering_Complete_Guide.pdf`.**
+
+## About the Authors & Engineering Perspective
+
+This guide is written from the vantage point of Principal DevOps, Staff Platform, Cloud Architecture, Site Reliability Engineering (SRE), MLOps, LLMOps, and AgentOps teams operating high-availability enterprise systems. Every chapter avoids superficial command cheat sheets and instead emphasizes:
+
+- **Internal mechanics:** how the kernel, runtime, network stack, scheduler, or control plane actually executes underneath the abstraction.
+- **Architectural trade-offs:** why one engineering team chooses `systemd` timers over `cron`, Ubuntu over Alpine, GitHub Actions over Jenkins, or EKS over self-managed Kubernetes.
+- **Production failure modes:** what actually pages an on-call engineer at 03:00 and how to triage it systematically without guesswork.
+- **End-to-end delivery:** every phase culminates in an executable, progressive industry project mapped onto a single evolving reference platform (**NexusFlow**).
+
+## Version Verification & Accuracy Policy
+
+Software, cloud APIs, and AI tooling evolve rapidly. Every version-sensitive claim in this book follows strict hygiene:
+
+1. **Explicitly pinned baselines:** Every phase lists the exact OS, kernel, runtime, CLI, and library versions targeted by its code and configuration examples.
+2. **No invented flags or deprecated APIs:** Commands reflect current upstream documentation as of December 2026 (for example, Linux 6.6+ EEVDF scheduling, Ubuntu 24.04+/26.04+ `ssh.socket` activation, OpenSSH 10.x post-quantum key exchange and DSA removal, and Ubuntu 26.04's switch to `chrony` as default time sync daemon).
+3. **Executable project companion:** Source listings match real files under `projects/phase-XX-*/`. Phase 01 shell scripts are syntax-checked and unit-tested locally with GNU Bash 5.3.20; Linux-host-specific integration checks (e.g., `systemd-analyze`, `sshd -t`, LVM) are clearly labeled for execution inside an Ubuntu 26.04 / 24.04 VM or container.
+4. **Compatibility notes:** Where production fleets still run prior LTS releases (e.g., Ubuntu 24.04 LTS or RHEL 9.9), behavioral differences are called out explicitly so you never break a legacy host while learning modern defaults.
+
+---
+
+<!-- SOURCE: chapters/00_front_matter/02_how_to_use_this_book.md -->
+
+# How to Use This Book
+
+## Who This Book Is For
+
+Whether you are a **Java/Spring Boot backend engineer** wanting to own production deployments, a **Python/FastAPI AI engineer** moving models and agents off laptops into GPU clusters, a **full-stack/frontend engineer** bridging CI/CD gaps, or an aspiring **DevOps/Platform/SRE/MLOps/LLMOps engineer**, the progression assumes only basic programming literacy (variables, loops, functions, HTTP requests, and reading code). Infrastructure, networking, security, and AI operations depth are built step by step.
+
+## The Nine-Part Teaching Blueprint (A–I)
+
+Every major topic in all 20 phases follows a consistent engineering lens so you build repeatable mental models:
+
+| Section | Purpose | What You Will Take Away |
+| :--- | :--- | :--- |
+| **A. Fundamentals** | Concepts & internals | What it is, why it exists, how it works internally, and when **not** to use it |
+| **B. Architecture** | Visual systems design | Component, internal, data-flow, lifecycle, deployment, and security diagrams (Mermaid) |
+| **C. Technical Implementation** | Hands-on execution | Verified versions, installation steps, directory trees, complete runnable configs and code |
+| **D. Industry-Level Application** | Organizational context | How startups, SaaS, FinTech, enterprises, microservices, and AI teams operate it differently |
+| **E. Trade-Off Analysis** | Engineering judgment | Pros, cons, alternatives, performance, reliability, security, ops complexity, and cost matrices |
+| **F. Troubleshooting** | Incident response | Common failures, root causes, diagnostic commands, logs, recovery playbooks, and prevention |
+| **G. Production Best Practices** | Day-2 readiness | Security, HA, fault tolerance, scaling, performance, automation, cost, and maintainability |
+| **H. Practical Exercises** | Active mastery | Graded beginner, intermediate, and advanced lab drills |
+| **I. Interview Preparation** | Career readiness | Fundamental to architecture-design Q&A with thorough, production-grounded answers |
+
+## Visual Callouts & Conventions
+
+- `>` **Production Warning / Caution:** Highlights destructive commands, lockout risks, or security pitfalls.
+- `>` **Legacy vs. Modern Shift:** Calls out defaults that changed in recent LTS releases (e.g., `crontab` vs. `systemd` timers, CFS vs. EEVDF, `sshd.service` vs. `ssh.socket`, `iptables` vs. `nftables`).
+- **Command prompt conventions:**
+  - `$ command` — run as an unprivileged regular user (preferred default).
+  - `# command` or `$ sudo command` — requires elevated root privileges; always verify target host and path first.
+  - `(local)$` — run on your workstation (macOS, Linux, or Windows PowerShell / Git Bash).
+- **Placeholder convention:** Example IP addresses follow **RFC 5737** documentation ranges (`192.0.2.0/24`, `198.51.100.0/24`, `203.0.113.0/24`) and **RFC 1918** private lab ranges (`10.20.0.0/16`). Example domains use `.example` (`nexusflow.example`, RFC 2606).
+
+## Recommended Lab Environment Setup
+
+For Phases 01–05, keep a disposable Linux virtual machine so you can safely simulate disk exhaustion, broken `fstab` entries, firewall rules, and SSH lockouts without endangering a production host or your workstation OS.
+
+| Option | Host OS | Best For | Key Setup Note |
+| :--- | :--- | :--- | :--- |
+| **Multipass** (`ubuntu:26.04` / `24.04`) | Windows, macOS, Linux | Fastest clean Ubuntu LTS VMs with full `systemd` | `multipass launch 26.04 --name nexus-lab-01 --cpus 2 --memory 4G --disk 25G` |
+| **WSL2 (Ubuntu 24.04/26.04)** | Windows 11/10 | Quick shell, Bash, Python, and `systemd` practice | Enable `systemd=true` in `/etc/wsl.conf`; limited block-device/LVM emulation |
+| **Vagrant + VirtualBox / libvirt** | All | Multi-node labs (Ansible in Phase 05, HA proxies in Phase 02) | Reproducible snapshots before destructive troubleshooting labs |
+| **Cloud Free/Low-Cost VM (AWS EC2)** | Any | Real IAM, security groups, EBS volumes, and SSH latency | Stop instances after labs; attach budget alerts; keep SSH locked to your IP |
+| **Docker container** | Any | Fast Bash/file/package drills only | **Not** a full VM: lacks an independent kernel, hardware block devices, and usually PID 1 `systemd` |
+
+> **Safety Rule:** Never run `rm -rf`, `mkfs`, `dd`, `fdisk`/`parted`, `chmod -R`, or SSH hardening scripts directly on a workstation or remote production server until you have verified them on a disposable snapshot-backed lab VM and kept an active recovery shell open.
+
+## Recommended Study Rhythm per Phase
+
+1. **Read & trace diagrams (Sections A–B):** Explain the data flow or kernel path in your own words without looking at the page.
+2. **Type and run commands (Section C):** Observe outputs, inspect exit codes (`echo $?`), and intentionally read `man` pages.
+3. **Internalize engineering judgment (Sections D–G):** Compare trade-offs for your current workplace or target role.
+4. **Build the industry project completely:** Reproduce the directory layout, run automated tests, and execute the **failure simulation** exercises — breaking and recovering the system teaches more than happy-path installs.
+5. **Complete exercises & verbalize interview answers (Sections H–I):** Treat scenario questions as mock design reviews.
+
+---
+
+<!-- SOURCE: chapters/00_front_matter/03_learning_roadmap.md -->
+
+# Complete 20-Phase Learning Roadmap
+
+## The Evolving Reference Platform: NexusFlow
+
+Rather than presenting 20 disconnected tutorials, this book builds one realistic enterprise platform—**NexusFlow** (an order, billing, knowledge, and AI operations SaaS)—across all 20 phases. Each phase solves a concrete scaling, delivery, security, or AI-operations bottleneck introduced by the previous phase.
+
+```mermaid
+flowchart LR
+    subgraph F["Stage 1: Foundations (Phases 01-05)"]
+        P01["P01: Linux & OS"] --> P02["P02: Networking & Nginx"]
+        P02 --> P03["P03: Git & GitHub"]
+        P03 --> P04["P04: Bash & Python Auto"]
+        P04 --> P05["P05: Ansible Config Mgmt"]
+    end
+
+    subgraph C["Stage 2: CI/CD & Containers (Phases 06-09)"]
+        P06["P06: Maven/Gradle & Tests"] --> P07["P07: GitHub Actions Deep Dive"]
+        P07 --> P08["P08: Enterprise Jenkins"]
+        P08 --> P09["P09: Docker & Compose"]
+    end
+
+    subgraph I["Stage 3: Cloud, K8s & GitOps (Phases 10-13)"]
+        P10["P10: Terraform IaC"] --> P11["P11: AWS Cloud Arch"]
+        P11 --> P12["P12: Kubernetes & EKS"]
+        P12 --> P13["P13: GitOps & Argo CD"]
+    end
+
+    subgraph O["Stage 4: Reliability & Security (Phases 14-15)"]
+        P14["P14: Observability & SLOs"] --> P15["P15: DevSecOps & Supply Chain"]
+    end
+
+    subgraph A["Stage 5: MLOps, LLMOps & AgentOps (Phases 16-20)"]
+        P16["P16: MLOps Training"] --> P17["P17: ML Serving & Drift"]
+        P17 --> P18["P18: LLMOps & vLLM"]
+        P18 --> P19["P19: RAG & AI Agents"]
+        P19 --> P20["P20: Enterprise Capstone"]
+    end
+
+    P05 --> P06
+    P09 --> P10
+    P13 --> P14
+    P15 --> P16
+```
+
+## Phase-by-Phase Progression Matrix
+
+| Phase | Title | Core Focus | Progressive NexusFlow Deliverable | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| **01** | Linux Administration & OS Fundamentals | Kernel, FHS, permissions, processes, EEVDF, cgroups v2, LVM, `systemd`, OpenSSH 10.x/9.6, logs, cron/timers, Bash 5.3 | Hardened single Linux compute node + **NexusOps Admin & Automation Toolkit** | **Completed** |
+| **02** | Computer Networking for Software & AI Engineers | OSI/TCP-IP, CIDR, DNS, TLS, NAT, firewalls, proxies, `tcpdump` | Nginx TLS reverse proxy & LB fronting multiple Spring Boot services | **Completed** |
+| **03** | Git, GitHub & Professional Workflows | Internals, branching, trunk-based vs GitFlow, PRs, hooks, SemVer | Team GitHub governance, branch protection, and release workflow | Pending |
+| **04** | Bash, Python & Infrastructure Automation | Robust scripting, APIs, JSON/YAML, backups, health checks | Automated server maintenance & backup toolkit (Bash + Python) | Pending |
+| **05** | Ansible & Configuration Management | Agentless SSH automation, roles, Jinja2, Vault, dynamic inventory, Molecule | Multi-node Linux fleet provisioning matching Phase 01–02 baseline | Pending |
+| **06** | Build Automation & Application Testing | Maven/Gradle, JUnit/TestNG, integration/API tests, SonarQube, SCA | Spring Boot 4.2 multi-module CI build & quality gate system | Pending |
+| **07** | GitHub Actions — Complete CI/CD Engineering | Deep dive: triggers, matrices, reusable workflows, Docker, OIDC/AWS, K8s, security, vs Jenkins | 8 CI/CD pipelines spanning Java, Python, Frontend, AI, Docker, AWS, K8s, Terraform | Pending |
+| **08** | Jenkins & Enterprise CI/CD Engineering | Controller/agents, declarative/scripted pipelines, shared libraries, K8s agents | Enterprise Jenkins pipeline for Spring Boot microservices | Pending |
+| **09** | Docker & Container Engineering | Layers, multi-stage, BuildKit, networking, volumes, Compose, scanning | Containerized Spring Boot + PostgreSQL + Redis + Kafka + Nginx stack | Pending |
+| **10** | Terraform & Infrastructure as Code | Modules, remote state/locking, workspaces, drift, testing, CI/CD | Reusable AWS Terraform module suite with remote state & policy checks | Pending |
+| **11** | AWS Cloud Engineering | IAM, VPC, ALB/NLB, ASG, RDS, Route 53, ECR/ECS/EKS, Lambda, KMS, FinOps | Highly available full-stack NexusFlow deployment on AWS | Pending |
+| **12** | Kubernetes & Advanced Orchestration | Control plane, pods/deployments, StatefulSets, HPA/VPA, Helm, RBAC, NetworkPolicies, EKS | Production Spring Boot microservices running on Amazon EKS | Pending |
+| **13** | GitOps & Modern Deployment Engineering | Desired state, Argo CD, Kustomize/Helm, progressive delivery, rollbacks | GitHub + Argo CD multi-environment Kubernetes delivery loop | Pending |
+| **14** | Monitoring, Logging & Observability | Prometheus/PromQL, Grafana, Alertmanager, ELK, Loki, OTel, Jaeger, SLIs/SLOs | Unified metrics, logs, tracing, and SLO alerting platform | Pending |
+| **15** | DevSecOps & Supply Chain Security | SAST/DAST/SCA, Trivy, Checkov, Vault, SBOM, Cosign, Policy as Code | Hardened end-to-end DevSecOps pipeline & runtime security gates | Pending |
+| **16** | MLOps Fundamentals & ML Infrastructure | DVC, MLflow, feature engineering, Airflow/Kubeflow, PyTorch/Scikit-learn | Automated ML training & experiment tracking pipeline (fraud/churn) | Pending |
+| **17** | ML Model Serving, Inference & Monitoring | FastAPI, BentoML, KServe, TorchServe, GPU serving, drift, Evidently AI | Production ML inference API with drift detection & retraining hooks | Pending |
+| **18** | LLMOps & Generative AI Infrastructure | Ollama, Hugging Face, vLLM, quantization, KV cache, routing, rate limits, FinOps | Scalable multi-model LLM gateway with GPU monitoring & token cost tracking | Pending |
+| **19** | RAG Systems, AI Agents & AgentOps | Qdrant/pgvector, hybrid search, reranking, LangGraph, Spring AI, Temporal, Langfuse | Production multi-agent RAG platform with tracing, guardrails & prompt-injection defense | Pending |
+| **20** | Enterprise Production Engineering Capstone | HA, DR, backups, incident ops, SLOs, FinOps across full software + AI stack | Complete **NexusFlow Enterprise AI Engineering Platform** | Pending |
+
+## Dependency Continuity Rule
+
+Every project inherits invariants established in earlier phases:
+- **Linux baseline (Phase 01)** — non-root service accounts, least-privilege `sudoers`, hardened OpenSSH, `systemd` sandboxing, persistent `journald`, and automated health probes — reappears inside **Ansible roles (Phase 05)**, **EC2 AMIs (Phase 11)**, **container user IDs & read-only filesystems (Phase 09)**, and **Kubernetes `securityContext` + Pod Security Standards (Phase 12 & 15)**.
+- **Exit-code contracts and structured JSON health outputs (Phase 01)** evolve into **Prometheus exporters and readiness probes (Phases 12 & 14)** and **agent/LLM telemetry (Phases 18–19)**.
+
+---
+
+<!-- SOURCE: chapters/00_front_matter/04_technology_landscape.md -->
+
+# Technology Landscape and Verified Version Baseline
+
+## Enterprise Platform Layer Architecture
+
+Modern software delivery and AI engineering share one unified operational substrate: Linux hosts, networks, containers, orchestrators, observability, and security governance. AI workloads add GPU scheduling, large artifact versioning, token-level telemetry, non-deterministic evaluation, and prompt-security boundaries—not a replacement for core DevOps fundamentals.
+
+```mermaid
+flowchart TB
+    subgraph L6["AI, ML, LLM & Agent Layer (Phases 16-19)"]
+        AI1["MLflow / DVC / Airflow / Kubeflow"]
+        AI2["FastAPI / BentoML / KServe / vLLM / Ollama"]
+        AI3["Qdrant / pgvector / LangGraph / Spring AI / Temporal / Langfuse"]
+    end
+
+    subgraph L5["Application & Data Layer (Phases 06, 09, 11-12, 20)"]
+        APP1["Java 25 / Spring Boot 4.2 Microservices"]
+        APP2["React / Angular Web Frontend"]
+        APP3["PostgreSQL / Redis / Kafka / Object Storage"]
+    end
+
+    subgraph L4["Observability & Security Layer (Phases 14-15)"]
+        OBS["Prometheus / Grafana / Loki / ELK / OTel / Jaeger"]
+        SEC["Vault / KMS / Trivy / Checkov / SBOM / Cosign / OPA"]
+    end
+
+    subgraph L3["Delivery & Orchestration Layer (Phases 03, 06-09, 12-13)"]
+        CICD["Git / GitHub Actions / Jenkins / Maven / Gradle"]
+        ORCH["Docker / BuildKit / Kubernetes / Amazon EKS / Helm / Argo CD"]
+    end
+
+    subgraph L2["Cloud, IaC & Automation Layer (Phases 04-05, 10-11)"]
+        IAC["Bash / Python / Ansible / Terraform / AWS"]
+    end
+
+    subgraph L1["Operating System & Networking Substrate (Phases 01-02)"]
+        OS["Linux Kernel (EEVDF, cgroups v2, namespaces, ext4/XFS) / systemd / OpenSSH / TCP-IP / Nginx"]
+    end
+
+    L6 --> L5
+    L5 --> L4
+    L5 --> L3
+    L4 --> L3
+    L3 --> L2
+    L2 --> L1
+```
+
+## Verified Baseline Versions (December 2026)
+
+Every phase verifies its own tool versions before authoring code. The table below anchors the foundational versions verified as of **December 2026** for Phase 01 and our recurring NexusFlow application tracks:
+
+| Category | Technology | Verified Baseline Version | Notes / Lifecycle |
+| :--- | :--- | :--- | :--- |
+| **Primary Linux OS** | Ubuntu 26.04 LTS (*Resolute Raccoon*) | GA released Apr 2026 (Kernel 7.0, systemd 259, OpenSSH 10.2p1, Bash 5.3.9, Chrony 4.8) | Standard support to 2031 (10 yrs w/ Pro ESM); **Chrony** replaces `systemd-timesyncd` on fresh installs |
+| **Secondary Linux OS** | Ubuntu 24.04 LTS (*Noble Numbat*) | Active enterprise LTS (Kernel 6.8 GA / HWE 6.14+, systemd 255.4, OpenSSH 9.6p1, Bash 5.2.21) | Standard support to May 2029; `ssh.socket` socket activation default |
+| **Enterprise RPM OS** | Red Hat Enterprise Linux (RHEL) | **10.3** (Nov 2026; Kernel 6.12.0 series, OpenSSH 9.9, Image Mode `bootc`); **9.9** legacy branch | FIPS & post-quantum crypto integration; `dnf`/`rpm`, SELinux enforcing |
+| **Upstream Deb OS** | Debian | **13.8** (*Trixie*, Nov 2026; Kernel 6.12 LTS, systemd 257, OpenSSH 10.0p1, Bash 5.2.37) | Dominant base for official Docker images and minimalist servers |
+| **Container Base OS** | Alpine Linux | **3.25.1** (Dec 2026) | `musl libc`, BusyBox, **OpenRC** (no `systemd`) — small image footprint |
+| **Upstream Kernel LTS** | Linux Kernel | **7.3 LTS** (maintained through Oct 2028) | Note distros often track earlier LTS trees (e.g., 6.12 on Debian 13/RHEL 10) |
+| **Init / Service Manager** | `systemd` | v259 (Ubuntu 26.04) / v255.4 (Ubuntu 24.04) / v257 (Debian 13); upstream latest **v263** | v263 (Dec 2026) introduces initial Rust components & experimental PTY broker |
+| **Remote Access** | OpenSSH | 10.2p1 (Ubuntu 26.04), 10.0p1 (Debian 13), 9.9 (RHEL 10), 9.6p1 (Ubuntu 24.04); upstream **10.6p2** | 10.0+ removes DSA (`ssh-dss`), defaults to `mlkem768x25519-sha256`, splits `sshd-auth` |
+| **Shell** | GNU Bash | 5.3.x (5.3.9 in Ubuntu 26.04; local script validator GNU Bash 5.3.20) | Adds `${ cmd; }` current-shell substitution & C23 conformance |
+| **Backend Runtime** | Java & Spring Boot | **Java 25 LTS** + **Spring Boot 4.2.x** (Spring Framework 7.0) | Recurring **NexusFlow** microservices stack (introduced Phase 02+) |
+| **AI Service Runtime** | Python & FastAPI | **Python 3.14.x** (3.13 fallback for lagging ML wheels) + **FastAPI 0.168.x** + `uv` | Recurring **NexusFlow AI** stack (introduced Phase 04/07/16+) |
+
+## Why Every Software & AI Engineer Must Master Linux First
+
+Even in serverless, managed-Kubernetes, and hosted-LLM organizations, **every production failure eventually lands on Linux**:
+
+- A **Spring Boot JVM container** gets killed silently with exit code `137` — that is Linux **cgroup v2 memory accounting + the kernel OOM killer**, not a Java bug.
+- A **FastAPI / vLLM GPU pod** fails to start or loses throughput — that is **`/dev/nvidia*` device permissions, hugepages, page-cache thrashing, shared memory (`/dev/shm`), CPU pinning, or NUMA locality**.
+- A **GitHub Actions runner or Jenkins agent** stalls mid-pipeline — that is **inode exhaustion (`df -i`), orphaned background processes, or `ulimit -n` open file descriptor exhaustion**.
+- A **Kubernetes Worker Node** flips to `NotReady` — that is **`kubelet.service` under `systemd`, `journalctl` kernel messages, overlayfs disk pressure, or NTP/Chrony clock skew** breaking TLS certificates and `etcd` leases.
+
+Mastering Phase 01 converts infrastructure from a black box into a transparent, debuggable engineering system.
+
+---
+
+# Table of Contents
+
+> **Edition:** 1.0-draft (In Progress — Phase 02 of 20)  
+> **Completed Phases:** 2 / 20  
+> **Last Updated:** 2026-12-23  
+> **Final Consolidated PDF Target:** `Modern_DevOps_Software_AI_Engineering_Complete_Guide.pdf` (NOT YET BUILT — pending Phase 20)
+
+- [Modern DevOps Engineering: Complete Industry-Level Guide for Software Developers and AI Engineers](#modern-devops-engineering-complete-industry-level-guide-for-software-developers-and-ai-engineers)
+  - [From Beginner to Advanced: 20 Phases, Industry Projects, and Enterprise Production Engineering](#from-beginner-to-advanced-20-phases-industry-projects-and-enterprise-production-engineering)
+  - [About the Authors & Engineering Perspective](#about-the-authors-engineering-perspective)
+  - [Version Verification & Accuracy Policy](#version-verification-accuracy-policy)
+- [How to Use This Book](#how-to-use-this-book)
+  - [Who This Book Is For](#who-this-book-is-for)
+  - [The Nine-Part Teaching Blueprint (A–I)](#the-nine-part-teaching-blueprint-ai)
+  - [Visual Callouts & Conventions](#visual-callouts-conventions)
+  - [Recommended Lab Environment Setup](#recommended-lab-environment-setup)
+  - [Recommended Study Rhythm per Phase](#recommended-study-rhythm-per-phase)
+- [Complete 20-Phase Learning Roadmap](#complete-20-phase-learning-roadmap)
+  - [The Evolving Reference Platform: NexusFlow](#the-evolving-reference-platform-nexusflow)
+  - [Phase-by-Phase Progression Matrix](#phase-by-phase-progression-matrix)
+  - [Dependency Continuity Rule](#dependency-continuity-rule)
+- [Technology Landscape and Verified Version Baseline](#technology-landscape-and-verified-version-baseline)
+  - [Enterprise Platform Layer Architecture](#enterprise-platform-layer-architecture)
+  - [Verified Baseline Versions (December 2026)](#verified-baseline-versions-december-2026)
+  - [Why Every Software & AI Engineer Must Master Linux First](#why-every-software-ai-engineer-must-master-linux-first)
+- [Phase 01 — Linux Administration and Operating System Fundamentals](#phase-01-linux-administration-and-operating-system-fundamentals)
+  - [1.1 Introduction to Linux and Distributions (Topics 1–2)](#11-introduction-to-linux-and-distributions-topics-12)
+    - [A. Fundamentals](#a-fundamentals)
+    - [B. Distribution Families Compared](#b-distribution-families-compared)
+    - [C. Checking OS & Kernel Identity](#c-checking-os-kernel-identity)
+  - [1.2 Linux Architecture: Kernel Space, User Space, and System Calls (Topics 3–4)](#12-linux-architecture-kernel-space-user-space-and-system-calls-topics-34)
+    - [A. Fundamentals](#a-fundamentals-1)
+    - [B. Architecture Diagram](#b-architecture-diagram)
+    - [C. Observing Kernel Interactions](#c-observing-kernel-interactions)
+  - [1.3 Shell, Terminal, TTY, and PTY (Topic 5)](#13-shell-terminal-tty-and-pty-topic-5)
+    - [A. Fundamentals](#a-fundamentals-2)
+    - [B. Checking Shell Type and Standard Streams](#b-checking-shell-type-and-standard-streams)
+  - [1.4 The Linux Filesystem Hierarchy (FHS 3.0 + Modern `/usr` Merge) (Topic 6)](#14-the-linux-filesystem-hierarchy-fhs-30-modern-usr-merge-topic-6)
+    - [A. Fundamentals](#a-fundamentals-3)
+  - [1.5 File and Directory Operations, Inodes, and Links (Topic 7)](#15-file-and-directory-operations-inodes-and-links-topic-7)
+    - [A. Internal Mechanics: Inodes, Dentries, Hard Links vs. Symbolic Links](#a-internal-mechanics-inodes-dentries-hard-links-vs-symbolic-links)
+    - [C. Essential Daily Operations](#c-essential-daily-operations)
+  - [1.6 Permissions, Ownership, Special Bits, ACLs, and LSMs (Topic 8)](#16-permissions-ownership-special-bits-acls-and-lsms-topic-8)
+    - [A. POSIX DAC Model (Discretionary Access Control)](#a-posix-dac-model-discretionary-access-control)
+    - [C. ACLs, Extended Attributes, and LSM Preview (AppArmor vs. SELinux)](#c-acls-extended-attributes-and-lsm-preview-apparmor-vs-selinux)
+  - [1.7 Users, Groups, PAM, and Least-Privilege `sudo` (Topic 9)](#17-users-groups-pam-and-least-privilege-sudo-topic-9)
+    - [A. Identity Files & Mechanics](#a-identity-files-mechanics)
+    - [C. Creating Hardened Service & Human Accounts](#c-creating-hardened-service-human-accounts)
+- [Phase 01 (Part 2) — Processes, CPU, Memory, cgroups v2, and Disk Management](#phase-01-part-2-processes-cpu-memory-cgroups-v2-and-disk-management)
+  - [1.8 Process Management and Lifecycle (Topic 10)](#18-process-management-and-lifecycle-topic-10)
+    - [A. Fundamentals](#a-fundamentals-4)
+    - [B. Process States & Signal Lifecycle](#b-process-states-signal-lifecycle)
+    - [C. Hands-On Process Inspection via `/proc` and CLI Tools](#c-hands-on-process-inspection-via-proc-and-cli-tools)
+  - [1.9 CPU, Memory, OOM Killer, cgroups v2, and Namespaces (Topic 11)](#19-cpu-memory-oom-killer-cgroups-v2-and-namespaces-topic-11)
+    - [A. CPU Scheduling: EEVDF and `sched_ext`](#a-cpu-scheduling-eevdf-and-sched_ext)
+    - [B. Virtual Memory, Page Cache, Swap, and the OOM Killer](#b-virtual-memory-page-cache-swap-and-the-oom-killer)
+    - [C. Namespaces & cgroups v2 (Your Bridge to Docker & Kubernetes)](#c-namespaces-cgroups-v2-your-bridge-to-docker-kubernetes)
+  - [1.10 Disk Management, Filesystems, LVM, and `/etc/fstab` (Topic 12)](#110-disk-management-filesystems-lvm-and-etcfstab-topic-12)
+    - [A. Storage Stack Architecture](#a-storage-stack-architecture)
+    - [E. Filesystem Comparison (`ext4` vs. `XFS` vs. `btrfs`)](#e-filesystem-comparison-ext4-vs-xfs-vs-btrfs)
+    - [C. Essential Disk Commands & Safe `/etc/fstab` Editing](#c-essential-disk-commands-safe-etcfstab-editing)
+- [Phase 01 (Part 3) — `systemd`, Packages, OpenSSH, Logs, Cron/Timers, and Environment Variables](#phase-01-part-3-systemd-packages-openssh-logs-crontimers-and-environment-variables)
+  - [1.11 `systemd` and Service Management (Topic 13)](#111-systemd-and-service-management-topic-13)
+    - [A. Fundamentals](#a-fundamentals-5)
+    - [B. Boot & Unit Lifecycle Architecture](#b-boot-unit-lifecycle-architecture)
+    - [C. Production Commands & Hardened Spring Boot / App Unit](#c-production-commands-hardened-spring-boot-app-unit)
+  - [1.12 Package Management and Supply-Chain Hygiene (Topic 14)](#112-package-management-and-supply-chain-hygiene-topic-14)
+    - [A. Cross-Distro Package Manager Matrix](#a-cross-distro-package-manager-matrix)
+  - [1.13 SSH and Remote Administration (Topic 15)](#113-ssh-and-remote-administration-topic-15)
+    - [A. Cryptographic Handshake & Architecture](#a-cryptographic-handshake-architecture)
+    - [C. Key Generation, Bastion `ProxyJump`, and Hardened `sshd_config.d`](#c-key-generation-bastion-proxyjump-and-hardened-sshd_configd)
+  - [1.14 Log Management, `journalctl`, `rsyslog`, and Time Sync (Topic 16)](#114-log-management-journalctl-rsyslog-and-time-sync-topic-16)
+    - [A. Logging Architecture](#a-logging-architecture)
+    - [C. High-Signal `journalctl` & Time Verification Commands](#c-high-signal-journalctl-time-verification-commands)
+  - [1.15 Cron Jobs vs. `systemd` Timers (Topic 17)](#115-cron-jobs-vs-systemd-timers-topic-17)
+    - [A. Understanding Cron's Hidden Pitfalls](#a-understanding-crons-hidden-pitfalls)
+    - [E. Trade-Off: `cron` vs. `systemd` Timers](#e-trade-off-cron-vs-systemd-timers)
+  - [1.16 Environment Variables and Shell Startup Order (Topic 18)](#116-environment-variables-and-shell-startup-order-topic-18)
+    - [A. Fundamentals](#a-fundamentals-6)
+- [Phase 01 (Part 4) — Bash 5.3 Scripting Foundations and Linux Troubleshooting](#phase-01-part-4-bash-53-scripting-foundations-and-linux-troubleshooting)
+  - [1.17 Bash Scripting for Production Automation (Topic 19)](#117-bash-scripting-for-production-automation-topic-19)
+    - [A. Fundamentals](#a-fundamentals-7)
+    - [C. Production-Grade Bash 5.3 Template](#c-production-grade-bash-53-template)
+    - [Mandatory `set -euo pipefail` Gotchas (Read Carefully!)](#mandatory-set-euo-pipefail-gotchas-read-carefully)
+    - [E. When to Stop Using Bash and Switch to Python (or Go)](#e-when-to-stop-using-bash-and-switch-to-python-or-go)
+  - [1.18 Systematic Linux Troubleshooting Methodology (Topic 20)](#118-systematic-linux-troubleshooting-methodology-topic-20)
+    - [A. Never Guess — Use the USE Method & 5-Minute Triage Ladder](#a-never-guess-use-the-use-method-5-minute-triage-ladder)
+    - [B. Incident Triage Decision Flowchart](#b-incident-triage-decision-flowchart)
+    - [F. Runbook: Top 10 Production Linux Failure Scenarios](#f-runbook-top-10-production-linux-failure-scenarios)
+    - [The 60-Second Linux Triage Checklist (Keep Ready for On-Call)](#the-60-second-linux-triage-checklist-keep-ready-for-on-call)
+- [Phase 01 (Part 5) — Industry Application, Trade-Off Analyses, and Production Best Practices](#phase-01-part-5-industry-application-trade-off-analyses-and-production-best-practices)
+  - [1.19 Industry-Level Application (Section D)](#119-industry-level-application-section-d)
+  - [1.20 Comprehensive Trade-Off Analyses (Section E)](#120-comprehensive-trade-off-analyses-section-e)
+    - [E.1 Server OS Selection: Ubuntu LTS vs. Debian vs. RHEL vs. Alpine](#e1-server-os-selection-ubuntu-lts-vs-debian-vs-rhel-vs-alpine)
+    - [E.2 Storage Filesystems: `ext4` vs. `XFS` vs. `btrfs`](#e2-storage-filesystems-ext4-vs-xfs-vs-btrfs)
+    - [E.3 Remote Access Strategy: Static SSH Keys vs. SSH CA Certificates vs. AWS SSM](#e3-remote-access-strategy-static-ssh-keys-vs-ssh-ca-certificates-vs-aws-ssm)
+    - [E.4 Service Manager: `systemd` vs. OpenRC (and `cron` vs. `systemd` Timers)](#e4-service-manager-systemd-vs-openrc-and-cron-vs-systemd-timers)
+    - [E.5 Automation Language: Bash vs. Python](#e5-automation-language-bash-vs-python)
+  - [1.21 Production Best Practices Checklist (Section G)](#121-production-best-practices-checklist-section-g)
+    - [Security](#security)
+    - [Reliability, Fault Tolerance & High Availability](#reliability-fault-tolerance-high-availability)
+    - [Scalability, Performance & Cost Optimization](#scalability-performance-cost-optimization)
+- [Phase 01 (Part 6) — Industry Project 01: NexusOps Linux Server Administration & Automation Toolkit](#phase-01-part-6-industry-project-01-nexusops-linux-server-administration-automation-toolkit)
+  - [1. Business Scenario](#1-business-scenario)
+  - [2. Business Problem](#2-business-problem)
+  - [3. Project Objectives](#3-project-objectives)
+  - [4. Functional Requirements](#4-functional-requirements)
+  - [5. Non-Functional Requirements](#5-non-functional-requirements)
+  - [6. Technology Selection](#6-technology-selection)
+  - [7. Architecture Diagram](#7-architecture-diagram)
+  - [8. Architecture Explanation](#8-architecture-explanation)
+  - [9. Infrastructure Requirements](#9-infrastructure-requirements)
+  - [10. Complete Folder Structure](#10-complete-folder-structure)
+  - [11. Installation Instructions (Ubuntu 26.04 / 24.04 Lab VM)](#11-installation-instructions-ubuntu-2604-2404-lab-vm)
+  - [12. Complete Source Code (Key Listings — Full Files in `projects/phase-01-linux-admin-toolkit/`)](#12-complete-source-code-key-listings-full-files-in-projectsphase-01-linux-admin-toolkit)
+  - [13. Complete Configuration Files](#13-complete-configuration-files)
+  - [14. Step-by-Step Implementation Order](#14-step-by-step-implementation-order)
+  - [15. Execution Commands](#15-execution-commands)
+  - [16. Testing and Validation](#16-testing-and-validation)
+  - [17. Failure Simulation Drills](#17-failure-simulation-drills)
+  - [18. Troubleshooting the Toolkit Itself](#18-troubleshooting-the-toolkit-itself)
+  - [19. Security Implementation Summary](#19-security-implementation-summary)
+  - [20. Performance Optimization](#20-performance-optimization)
+  - [21. Cost Analysis (Indicative AWS Lab/Prod Pricing Context)](#21-cost-analysis-indicative-aws-labprod-pricing-context)
+  - [22. Production Deployment Strategy](#22-production-deployment-strategy)
+  - [23. Final Deliverables](#23-final-deliverables)
+  - [24. Interview Discussion (Talking Points for This Project)](#24-interview-discussion-talking-points-for-this-project)
+- [Phase 01 (Part 7) — Practical Exercises and Interview Preparation](#phase-01-part-7-practical-exercises-and-interview-preparation)
+  - [1.23 Hands-On Practical Exercises (Section H)](#123-hands-on-practical-exercises-section-h)
+    - [Beginner Exercises](#beginner-exercises)
+    - [Intermediate Exercises](#intermediate-exercises)
+    - [Advanced Exercises](#advanced-exercises)
+  - [1.24 Interview Preparation (Section I)](#124-interview-preparation-section-i)
+    - [Fundamental Questions](#fundamental-questions)
+    - [Intermediate Questions](#intermediate-questions)
+    - [Advanced & Security Questions](#advanced-security-questions)
+    - [Scenario-Based & Production Troubleshooting Questions](#scenario-based-production-troubleshooting-questions)
+    - [Architecture Design Question](#architecture-design-question)
+- [Phase 01 Summary, Checkpoints, and Handoff to Phase 02](#phase-01-summary-checkpoints-and-handoff-to-phase-02)
+  - [Topics Covered (All 20 of 20 Completed)](#topics-covered-all-20-of-20-completed)
+  - [Teaching Standard Checklist (A–I)](#teaching-standard-checklist-ai)
+  - [Project Deliverables Summary](#project-deliverables-summary)
+  - [Ready for Next Phase](#ready-for-next-phase)
+- [Phase 02 — Computer Networking for Software and AI Engineers](#phase-02-computer-networking-for-software-and-ai-engineers)
+  - [2.1 OSI Model and TCP/IP Model (Topics 1–2)](#21-osi-model-and-tcpip-model-topics-12)
+    - [A. Fundamentals](#a-fundamentals-8)
+    - [B. Layered Mapping & Encapsulation Architecture](#b-layered-mapping-encapsulation-architecture)
+  - [2.2 IPv4, IPv6, Subnetting, and CIDR (Topics 3–4)](#22-ipv4-ipv6-subnetting-and-cidr-topics-34)
+    - [A. IPv4 vs. IPv6](#a-ipv4-vs-ipv6)
+    - [B. CIDR (Classless Inter-Domain Routing) Cheat Sheet](#b-cidr-classless-inter-domain-routing-cheat-sheet)
+  - [2.3 DNS — Domain Name System (Topic 5)](#23-dns-domain-name-system-topic-5)
+    - [A. Resolution Sequence Diagram](#a-resolution-sequence-diagram)
+    - [B. Essential Record Types](#b-essential-record-types)
+  - [2.4 DHCP, ARP, and IP Routing (Topics 6–8)](#24-dhcp-arp-and-ip-routing-topics-68)
+    - [A. DHCP (Dynamic Host Configuration Protocol — UDP 67/68)](#a-dhcp-dynamic-host-configuration-protocol-udp-6768)
+    - [B. ARP (Address Resolution Protocol — L2/L3 Bridge)](#b-arp-address-resolution-protocol-l2l3-bridge)
+    - [C. Routing & Longest-Prefix Match](#c-routing-longest-prefix-match)
+- [Phase 02 (Part 2) — TCP/UDP, HTTP/1.1–3, TLS 1.3, Sockets, and NAT](#phase-02-part-2-tcpudp-http113-tls-13-sockets-and-nat)
+  - [2.5 TCP vs. UDP (Topic 9)](#25-tcp-vs-udp-topic-9)
+    - [A. Fundamentals & Comparison](#a-fundamentals-comparison)
+    - [B. TCP Three-Way Handshake & Teardown](#b-tcp-three-way-handshake-teardown)
+  - [2.6 HTTP, HTTPS, HTTP/2, and HTTP/3 (Topic 10)](#26-http-https-http2-and-http3-topic-10)
+    - [A. Protocol Evolution](#a-protocol-evolution)
+  - [2.7 TLS/SSL and Public Key Infrastructure (Topic 11)](#27-tlsssl-and-public-key-infrastructure-topic-11)
+    - [A. TLS 1.3 Handshake (OpenSSL 3.5 LTS Baseline)](#a-tls-13-handshake-openssl-35-lts-baseline)
+  - [2.8 Ports, Sockets, `epoll`, and NAT (Topics 12–13)](#28-ports-sockets-epoll-and-nat-topics-1213)
+    - [A. Ports & Socket Tuples](#a-ports-socket-tuples)
+    - [B. Linux Socket Architecture & High Concurrency (`epoll`)](#b-linux-socket-architecture-high-concurrency-epoll)
+    - [C. NAT — Network Address Translation (Topic 13)](#c-nat-network-address-translation-topic-13)
+- [Phase 02 (Part 3) — Firewalls, Reverse Proxies, Load Balancing, VPNs, and Diagnostics](#phase-02-part-3-firewalls-reverse-proxies-load-balancing-vpns-and-diagnostics)
+  - [2.9 Firewalls: `nftables` and `ufw` (Topic 14)](#29-firewalls-nftables-and-ufw-topic-14)
+    - [A. Modern Linux Packet Filtering Architecture](#a-modern-linux-packet-filtering-architecture)
+  - [2.10 Reverse Proxies and Load Balancing (Topics 15–16)](#210-reverse-proxies-and-load-balancing-topics-1516)
+    - [A. Forward Proxy vs. Reverse Proxy](#a-forward-proxy-vs-reverse-proxy)
+    - [B. Load Balancing Algorithms & Health Checks](#b-load-balancing-algorithms-health-checks)
+  - [2.11 VPNs: WireGuard, OpenVPN, and IPsec (Topic 17)](#211-vpns-wireguard-openvpn-and-ipsec-topic-17)
+  - [2.12 Network Troubleshooting & Essential CLI Toolkit (Topics 18–20)](#212-network-troubleshooting-essential-cli-toolkit-topics-1820)
+    - [B. Layered Network Triage Flowchart](#b-layered-network-triage-flowchart)
+    - [C. High-Signal CLI Commands (Topics 19–20)](#c-high-signal-cli-commands-topics-1920)
+- [Phase 02 (Part 4) — Industry Application, Trade-Offs, and Production Best Practices](#phase-02-part-4-industry-application-trade-offs-and-production-best-practices)
+  - [2.13 Industry-Level Application (Section D)](#213-industry-level-application-section-d)
+  - [2.14 Comprehensive Trade-Off Analyses (Section E)](#214-comprehensive-trade-off-analyses-section-e)
+    - [E.1 Reverse Proxy / Edge Selection: Nginx vs. HAProxy vs. Envoy vs. Caddy](#e1-reverse-proxy-edge-selection-nginx-vs-haproxy-vs-envoy-vs-caddy)
+    - [E.2 Edge TLS Termination vs. End-to-End TLS / mTLS](#e2-edge-tls-termination-vs-end-to-end-tls-mtls)
+    - [E.3 Firewalling: `nftables` vs. `ufw` vs. Cloud Security Groups](#e3-firewalling-nftables-vs-ufw-vs-cloud-security-groups)
+    - [E.4 HTTP/2 vs. HTTP/3 (QUIC)](#e4-http2-vs-http3-quic)
+  - [2.15 Production Best Practices Checklist (Section G)](#215-production-best-practices-checklist-section-g)
+    - [Security](#security-1)
+    - [Performance, Reliability & Cost](#performance-reliability-cost)
+- [Phase 02 (Part 5) — Industry Project 02: NexusFlow Edge Gateway (Nginx 1.30 + Spring Boot 4.2)](#phase-02-part-5-industry-project-02-nexusflow-edge-gateway-nginx-130-spring-boot-42)
+  - [1. Business Scenario](#1-business-scenario-1)
+  - [2. Business Problem](#2-business-problem-1)
+  - [3. Project Objectives](#3-project-objectives-1)
+  - [4. Functional Requirements](#4-functional-requirements-1)
+  - [5. Non-Functional Requirements](#5-non-functional-requirements-1)
+  - [6. Technology Selection](#6-technology-selection-1)
+  - [7. Architecture Diagram](#7-architecture-diagram-1)
+  - [8. Architecture Explanation](#8-architecture-explanation-1)
+  - [9. Infrastructure Requirements](#9-infrastructure-requirements-1)
+  - [10. Complete Folder Structure](#10-complete-folder-structure-1)
+  - [11. Installation Instructions (Ubuntu 26.04 / 24.04 Lab VM)](#11-installation-instructions-ubuntu-2604-2404-lab-vm-1)
+  - [12. Complete Source Code & 13. Configuration Files](#12-complete-source-code-13-configuration-files)
+  - [14. Step-by-Step Implementation & 15. Execution Commands](#14-step-by-step-implementation-15-execution-commands)
+  - [16. Testing and Validation](#16-testing-and-validation-1)
+  - [17. Failure Simulation Drills](#17-failure-simulation-drills-1)
+  - [18. Troubleshooting](#18-troubleshooting)
+  - [19. Security Implementation](#19-security-implementation)
+  - [20. Performance Optimization](#20-performance-optimization-1)
+  - [21. Cost Analysis](#21-cost-analysis)
+  - [22. Production Deployment Strategy](#22-production-deployment-strategy-1)
+  - [23. Final Deliverables](#23-final-deliverables-1)
+  - [24. Interview Discussion](#24-interview-discussion)
+- [Phase 02 (Part 6) — Practical Exercises and Interview Preparation](#phase-02-part-6-practical-exercises-and-interview-preparation)
+  - [2.16 Hands-On Practical Exercises (Section H)](#216-hands-on-practical-exercises-section-h)
+    - [Beginner Exercises](#beginner-exercises-1)
+    - [Intermediate Exercises](#intermediate-exercises-1)
+    - [Advanced Exercises](#advanced-exercises-1)
+  - [2.17 Interview Preparation (Section I)](#217-interview-preparation-section-i)
+    - [Fundamental Questions](#fundamental-questions-1)
+    - [Intermediate Questions](#intermediate-questions-1)
+    - [Advanced & Security Questions](#advanced-security-questions-1)
+    - [Scenario-Based & Troubleshooting Questions](#scenario-based-troubleshooting-questions)
+    - [Architecture Design Question](#architecture-design-question-1)
+- [Phase 02 Summary, Checkpoints, and Handoff to Phase 03](#phase-02-summary-checkpoints-and-handoff-to-phase-03)
+  - [Topics Covered (All 20 of 20 Completed)](#topics-covered-all-20-of-20-completed-1)
+  - [Teaching Standard Checklist (A–I)](#teaching-standard-checklist-ai-1)
+  - [Project 02 Deliverables](#project-02-deliverables)
+  - [Ready for Next Phase](#ready-for-next-phase-1)
+- [Appendix A — Glossary of Terms](#appendix-a-glossary-of-terms)
+- [Appendix B — Official Documentation and References](#appendix-b-official-documentation-and-references)
+  - [Phase 01 — Linux Administration & OS Fundamentals](#phase-01-linux-administration-os-fundamentals)
+  - [Phase 02 — Computer Networking & Reverse Proxies](#phase-02-computer-networking-reverse-proxies)
+
+
+---
+
+<!-- SOURCE: chapters/phase_01_linux/01_part1_architecture_os_fs.md -->
+
+# Phase 01 — Linux Administration and Operating System Fundamentals
+
+> **Verified Phase 01 Baseline (December 2026):**  
+> **Primary Lab OS:** Ubuntu 26.04 LTS (*Resolute Raccoon* — Kernel 7.0 GA, `systemd` v259, OpenSSH 10.2p1, GNU Bash 5.3.9, Chrony 4.8)  
+> **Enterprise Cross-Checks:** Ubuntu 24.04 LTS (*Noble Numbat* — Kernel 6.8, `systemd` v255.4, OpenSSH 9.6p1, Bash 5.2.21), Debian 13.8 (*Trixie* — Kernel 6.12 LTS, `systemd` 257, OpenSSH 10.0p1), RHEL 10.3 (Kernel 6.12.0 series, OpenSSH 9.9, Image Mode `bootc`), Alpine Linux 3.25.1 (`musl`, BusyBox, OpenRC)  
+> **Phase Project:** `projects/phase-01-linux-admin-toolkit/` — *NexusOps Linux Server Administration & Automation Toolkit*
+
+---
+
+## 1.1 Introduction to Linux and Distributions (Topics 1–2)
+
+### A. Fundamentals
+
+**What is Linux?**  
+Strictly speaking, **Linux** is a monolithic, Unix-like operating system **kernel** first released by Linus Torvalds in 1991. What engineers call "a Linux server" is a **Linux distribution** combining the Linux kernel with a C standard library (`glibc` or `musl`), user-space utilities (GNU Coreutils or BusyBox), an init/service manager (`systemd` or OpenRC), a package manager (`apt`, `dnf`, or `apk`), and security frameworks (AppArmor or SELinux).
+
+**Why is it needed and what problem does it solve?**  
+Modern backend, cloud, and AI infrastructure requires an operating system that is:
+- **Automatable and headless-first:** text configuration files, deterministic CLI interfaces, and scriptable APIs (`systemd`, `/proc`, `/sys`).
+- **Predictably licensed and open-source:** inspectable source code, zero per-core OS license tax at hyperscale, and fast CVE patching across CPU architectures (`x86_64`, `arm64`/Graviton, RISC-V).
+- **Container- and GPU-native:** Linux primitives (**namespaces**, **cgroups v2**, **OverlayFS**, **eBPF**) *are* the runtime foundation of Docker, Kubernetes, and modern NVIDIA CUDA/ROCm AI compute nodes.
+
+**When to use vs. when not to use Linux:**
+- **Use Linux** for web/API servers (Spring Boot, FastAPI, Node.js, Go), databases, message brokers, Kubernetes nodes, CI/CD runners, and ML/LLM training and inference servers.
+- **Avoid raw Linux VM administration** when a managed platform eliminates undifferentiated heavy lifting (for example, AWS RDS instead of self-managed PostgreSQL patches on a small team), or when workloads specifically require Windows kernel APIs (.NET Framework legacy apps, Active Directory Domain Controllers, Windows desktop automation).
+
+### B. Distribution Families Compared
+
+Understanding **lineage** prevents wasted debugging hours—commands, paths, and security modules differ sharply across families:
+
+| Family / Distro | Verified Release | C Library / Init | Package Mgr | Default LSM | Typical Production Role |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Ubuntu LTS** (Debian lineage) | **26.04 LTS** / **24.04 LTS** | `glibc` / `systemd` (259 / 255.4) | `apt` / `dpkg` | AppArmor | Cloud VMs, EKS/GKE worker nodes, GPU/CUDA AI hosts, developer workstations |
+| **Debian** (Upstream) | **13.8** (*Trixie*) | `glibc` / `systemd` (257) | `apt` / `dpkg` | AppArmor | Minimal stable servers, upstream base for slim Docker images |
+| **RHEL / Rocky / Alma** (RPM lineage) | **RHEL 10.3** / **9.9** | `glibc` / `systemd` | `dnf` / `rpm` | SELinux (Enforcing) | Banks, government, regulated enterprises, FIPS compliance, Image Mode (`bootc`) |
+| **Amazon Linux 2023** (RPM lineage) | AL2023 | `glibc` / `systemd` | `dnf` / `rpm` | SELinux (Permissive/custom) | AWS-tuned EC2/ECS/EKS compute nodes with deterministic package-repo locking |
+| **Alpine Linux** (Independent) | **3.25.1** | `musl` / OpenRC | `apk` | Minimal (seccomp/grsec optional) | Ultra-small container images (~5–8 MB), sidecars, edge proxies |
+
+> **Legacy vs. Modern Shift — `glibc` vs. `musl` Pitfall for Java & AI Engineers:**  
+> Alpine uses `musl libc` instead of GNU `glibc`. Many Python ML wheels (`torch`, `numpy`, `scipy`, CUDA bindings) ship `manylinux` binaries compiled against `glibc`; installing them on Alpine triggers slow source compilation or silent runtime crashes. DNS resolution edge cases also differ under `musl`. Use **Debian-slim** or **Ubuntu/Distroless** for Python/AI and JVM workloads unless you explicitly validate `musl` builds.
+
+> **Modern Shift — RHEL 10 Image Mode (`bootc`):**  
+> Traditional servers mutate in place via `apt`/`dnf`. RHEL 10 introduced container-native **Image Mode** (`bootc`), letting teams build, scan, sign, and roll back the entire OS image through container registries and GitOps workflows—bridging Linux administration (Phase 01) directly with immutable container platforms (Phases 09, 13, and 15).
+
+### C. Checking OS & Kernel Identity
+
+```bash
+# Always inspect the exact OS release, kernel, architecture, and init system first
+cat /etc/os-release
+uname -srmo
+ps -p 1 -o comm=
+dpkg --print-architecture 2>/dev/null || rpm --eval '%{_arch}' 2>/dev/null || uname -m
+```
+
+- `/etc/os-release` is the standardized, distro-agnostic source of truth (prefer it over legacy `lsb_release` or `/etc/redhat-release`).
+- `ps -p 1 -o comm=` confirms whether PID 1 is `systemd` (or `init`/OpenRC/container entrypoint like `java`/`tini`).
+
+---
+
+## 1.2 Linux Architecture: Kernel Space, User Space, and System Calls (Topics 3–4)
+
+### A. Fundamentals
+
+CPU architectures enforce **hardware privilege rings** (`Ring 0` supervisor/kernel mode vs. `Ring 3` unprivileged user mode on `x86_64`, or `EL1`/`EL0` on `arm64`). This isolation stops a buggy Spring Boot service or crashing Python script from corrupting another process's memory or writing raw blocks to disk.
+
+- **User space (`Ring 3`):** Shells, JVM, Python interpreter, Nginx, `systemd` daemons, `glibc`. Cannot directly touch hardware or kernel memory.
+- **System Call Interface (SCI):** Controlled gate (e.g., `syscall` instruction on `x86_64`) enabling user space to request kernel services (`openat`, `read`, `write`, `clone`, `mmap`, `futex`, `socket`, `epoll_wait`).
+- **Kernel space (`Ring 0`):** Process scheduler (**EEVDF** / `sched_ext`), virtual memory manager, Virtual File System (**VFS**), network stack (TCP/IP, Netfilter/`nftables`), device drivers (NVMe, NIC, GPU), **cgroups v2**, **namespaces**, and **LSM** hooks (AppArmor/SELinux).
+
+### B. Architecture Diagram
+
+```mermaid
+flowchart TB
+    subgraph US["User Space (Ring 3 / EL0 — Unprivileged)"]
+        APP["Applications: Java 25 JVM / Python FastAPI / Nginx / Bash"]
+        LIB["Standard Libraries: glibc or musl / OpenSSL / CUDA Runtime"]
+        SYS["System Daemons: systemd (PID 1) / sshd / journald / chronyd"]
+        APP --> LIB
+        SYS --> LIB
+    end
+
+    SCI["System Call Interface (SCI) — syscall / sysenter trap + LSM Security Checks"]
+    LIB --> SCI
+    APP -. "Direct syscall (rare, e.g. Go runtime)" .-> SCI
+
+    subgraph KS["Kernel Space (Ring 0 / EL1 — Privileged)"]
+        SCHED["CPU Scheduler (EEVDF + sched_ext BPF)"]
+        MM["Memory Mgmt (Virtual Memory / Page Cache / OOM)"]
+        VFS["VFS Layer (ext4 / XFS / OverlayFS / procfs / sysfs)"]
+        NET["Network Stack (Sockets / TCP-IP / nftables / eBPF)"]
+        ISO["Container Primitives (Namespaces / cgroups v2)"]
+        DRV["Device Drivers (NVMe / VirtIO / NIC / GPU)"]
+        VFS --> DRV
+        NET --> DRV
+    end
+
+    SCI --> SCHED
+    SCI --> MM
+    SCI --> VFS
+    SCI --> NET
+    SCI --> ISO
+
+    subgraph HW["Hardware / Hypervisor"]
+        CPU["CPU / Cores / NUMA"]
+        RAM["DRAM / HBM"]
+        DISK["NVMe / SSD / EBS"]
+        NIC["NIC / SmartNIC"]
+        GPU["GPU / TPU (AI Nodes)"]
+    end
+
+    SCHED --> CPU
+    MM --> RAM
+    DRV --> DISK
+    DRV --> NIC
+    DRV --> GPU
+```
+
+#### Syscall Execution Flow (Example: Spring Boot reading `application.yml`)
+
+```mermaid
+sequenceDiagram
+    participant App as "Spring Boot (JVM)"
+    participant Lib as "glibc"
+    participant K as "Linux Kernel (VFS + LSM)"
+    participant PC as "Page Cache / NVMe"
+
+    App->>Lib: FileInputStream open & read
+    Lib->>K: openat(AT_FDCWD, "/opt/nexus/config/application.yml", O_RDONLY)
+    K->>K: Resolve dentry & inode, check DAC (rwx) + LSM (AppArmor/SELinux)
+    K-->>Lib: Return file descriptor (fd=42)
+    Lib->>K: read(42, buf, 4096)
+    alt Page Cache Hit
+        K->>PC: Copy bytes from RAM Page Cache to user buffer
+    else Page Cache Miss
+        K->>PC: Issue NVMe block read (process sleeps in state D)
+        PC-->>K: DMA transfer complete + IRQ wakes process
+    end
+    K-->>Lib: Return byte count read
+    Lib-->>App: Buffer populated (JVM continues in Ring 3)
+```
+
+> **Performance Insight:** Context-switching from Ring 3 to Ring 0 and back is cheap individually (tens to hundreds of nanoseconds) but costly at millions of syscalls per second. That is why high-throughput systems (Nginx, Kafka, Netty, Redis) minimize syscalls via `epoll`, `sendfile` (zero-copy), memory-mapped I/O (`mmap`), or **`io_uring`**.
+
+### C. Observing Kernel Interactions
+
+```bash
+# Inspect live kernel ring buffer (hardware, drivers, OOM kills, AppArmor denials)
+sudo dmesg -T --level=err,warn | tail -n 30
+
+# Trace syscalls made by a command (great for debugging "file not found" or slow startup)
+strace -f -e trace=openat,stat,connect ls /etc/hosts 2>&1 | head -n 25
+
+# Check loaded kernel modules (e.g., overlay, br_netfilter, nvidia)
+lsmod | head -n 20
+
+# View kernel boot parameters
+cat /proc/cmdline
+```
+
+---
+
+## 1.3 Shell, Terminal, TTY, and PTY (Topic 5)
+
+### A. Fundamentals
+
+Beginners conflate **terminal**, **TTY/PTY**, and **shell**—separating them makes SSH bugs, Docker `-it` flags, and hang-ups crystal clear:
+
+| Component | Role | Examples |
+| :--- | :--- | :--- |
+| **Terminal Emulator** | GUI/client program rendering characters, colors, and sending keystrokes | Windows Terminal, iTerm2, Alacritty, Kitty, VS Code terminal |
+| **TTY / PTY** | Kernel teletype / pseudo-terminal device pair mediating line editing, echo, signals (`Ctrl+C` → `SIGINT`) | `/dev/tty1` (console), `/dev/pts/0` (SSH/terminal tab) |
+| **Shell** | User-space command interpreter parsing syntax, expanding variables, spawning pipelines, running scripts | GNU **Bash** (5.3/5.2), `zsh`, `dash` (`/bin/sh` on Ubuntu/Debian), `ash` (Alpine) |
+
+> **Why `/bin/sh` != `/bin/bash` Matters in CI/CD & Docker:**  
+> On Ubuntu and Debian, `/bin/sh` is a symlink to **`dash`** (fast POSIX shell *without* arrays, `[[ ]]`, `pipefail`, or brace expansion). Scripts using Bash features with `#!/bin/sh` work on RHEL (where `/bin/sh` points to `bash`) and **break mysteriously on Ubuntu, Debian, and Alpine (`ash`)**. Always use `#!/usr/bin/env bash` for Bash scripts.
+
+### B. Checking Shell Type and Standard Streams
+
+Every Linux process inherits three standard file descriptors:
+- `fd 0` — **`stdin`** (standard input)
+- `fd 1` — **`stdout`** (standard output)
+- `fd 2` — **`stderr`** (standard error)
+
+```bash
+# Confirm your active shell, PTY, and /bin/sh target
+echo "Shell: $SHELL | Running: $BASH_VERSION"
+tty
+ls -l /bin/sh
+```
+
+---
+
+## 1.4 The Linux Filesystem Hierarchy (FHS 3.0 + Modern `/usr` Merge) (Topic 6)
+
+### A. Fundamentals
+
+Unlike Windows drive letters (`C:\`, `D:\`), Linux mounts every storage device, network share, and virtual kernel interface into **one unified inverted tree** rooted at `/`.
+
+```mermaid
+flowchart TD
+    ROOT["/ (Root Filesystem)"]
+    ROOT --> BIN["/bin -> /usr/bin (Merged)"]
+    ROOT --> SBIN["/sbin -> /usr/sbin (Merged)"]
+    ROOT --> LIB["/lib -> /usr/lib (Merged)"]
+    ROOT --> ETC["/etc (Host Config Files)"]
+    ROOT --> USR["/usr (Read-only Vendor Binaries & Libs)"]
+    ROOT --> VAR["/var (Mutable Data: logs, spool, container layers)"]
+    ROOT --> OPT["/opt (Self-contained Apps: NexusFlow, JDK, agents)"]
+    ROOT --> HOME["/home (User Dirs) & /root (Root Home)"]
+    ROOT --> TMP["/tmp (World-writable Temp — often tmpfs)"]
+    ROOT --> RUN["/run (Runtime Ephemeral State — tmpfs)"]
+    ROOT --> SRV["/srv (Site Service Data)"]
+    ROOT --> BOOT["/boot (Kernel, initrd, GRUB/EFI)"]
+    ROOT --> VIRT["Virtual FS: /proc, /sys, /dev"]
+
+    VAR --> VLOG["/var/log (Logs & journald)"]
+    VAR --> VLIB["/var/lib (PostgreSQL, Docker, kubelet, apt)"]
+    VAR --> VCACHE["/var/cache (Package caches)"]
+```
+
+| Path | Purpose | Persistence | Operational / Security Note |
+| :--- | :--- | :--- | :--- |
+| `/etc` | System & daemon configuration text files | Persistent | Back up; manage with Ansible (Phase 05); never store large binaries here |
+| `/usr` | Vendor-installed binaries, libraries, docs | Persistent | **Modern `/usr`-merge:** `/bin`, `/sbin`, `/lib`, `/lib64` are symlinks into `/usr/*` on Ubuntu 24.04/26.04, Debian 13, and RHEL 10 |
+| `/opt` | Third-party / org apps (`/opt/nexus-toolkit`, `/opt/jdk`) | Persistent | Keeps custom deployments cleanly separated from OS package manager paths |
+| `/var/log` | Application, auth, kernel, and persistent `journald` logs | Persistent | Separate partition in production prevents runaway logs from crashing `/` |
+| `/var/lib` | Stateful daemon data (PostgreSQL, Docker, containerd, kubelet) | Persistent | Size aggressively or attach dedicated EBS/NVMe volumes (Phase 11) |
+| `/tmp` | Temporary files (cleaned periodically; mode `1777`) | Volatile/Cleaned | Mount `noexec,nosuid,nodev` when apps do not unpack native `.so` files there (check JVM/Python edge cases!) |
+| `/run` | PID files, UNIX sockets (`docker.sock`, `systemd`), ephemeral state | `tmpfs` (RAM) | Cleared on every reboot; replaces legacy `/var/run` |
+| `/proc` | **Virtual (`procfs`):** live kernel & process introspection | Kernel RAM | Not on disk; `df` ignores it; `cat /proc/meminfo`, `/proc/<pid>/environ` |
+| `/sys` | **Virtual (`sysfs`):** kernel objects, devices, cgroups v2, CPU/NUMA | Kernel RAM | `/sys/fs/cgroup` drives container resource limits |
+| `/dev` | **Virtual (`devtmpfs`):** block/char device nodes (`/dev/nvme0n1`, `/dev/null`, `/dev/nvidia0`) | Kernel RAM | Writing to `/dev/nvme0n1` directly overwrites raw disk blocks! |
+
+---
+
+## 1.5 File and Directory Operations, Inodes, and Links (Topic 7)
+
+### A. Internal Mechanics: Inodes, Dentries, Hard Links vs. Symbolic Links
+
+A Linux **filename does not live inside the file**. A directory is simply a special table mapping human-readable **names → inode numbers**. The **inode** stores metadata (file type, mode/permissions, owner UID, group GID, size, timestamps `mtime`/`ctime`/`atime`, link count, and pointers to disk data blocks).
+
+```mermaid
+flowchart LR
+    D1["Directory Entry: app.log -> Inode 482910"] --> IN["Inode 482910 (uid=1001, mode=0640, links=2)"]
+    D2["Directory Entry: app-hard.log -> Inode 482910"] --> IN
+    IN --> BLK["Data Blocks on ext4/XFS"]
+    SYM["Symlink: current -> /opt/nexus/releases/v1.4.2 (Inode 482999)"] -. "Stores target path string" .-> TARGET["/opt/nexus/releases/v1.4.2"]
+```
+
+| Property | Hard Link (`ln src dst`) | Symbolic Link (`ln -s src dst`) |
+| :--- | :--- | :--- |
+| **Points to** | Same **inode number** | Target **pathname string** |
+| **Cross filesystems?** | **No** (inodes are per-filesystem) | **Yes** |
+| **Link directories?** | **No** (blocked to prevent filesystem cycles) | **Yes** |
+| **If original name deleted** | Data survives until **link count = 0 AND open fd count = 0** | Becomes a **dangling/broken symlink** |
+| **Classic DevOps use** | Atomic deduplicated backups (`rsync --link-dest`) | Atomic zero-downtime release switches (`current -> releases/v2.1.0`), `/etc/systemd/system` enables |
+
+> **Classic Production Gotcha — "I deleted a 40 GB log file and `df -h` is still 100% full!":**  
+> Deleting (`unlink`) removes the directory entry, dropping the link count to `0`, **but the kernel frees blocks only after every process holding an open file descriptor closes it**. Fix by truncating (`: > /var/log/huge.log`) or signaling the daemon to reopen logs (`systemctl reload nginx` / `logrotate`), or locating open-deleted files via `sudo lsof +L1`.
+
+### C. Essential Daily Operations
+
+```bash
+# 1. Inspect inode numbers and link counts
+ls -lia /etc/hosts
+
+# 2. Safe recursive find + null-delimited xargs (handles spaces/newlines in filenames!)
+find /var/log -type f -name '*.log' -mtime +7 -size +10M -print0 | xargs -0 -r ls -lh
+
+# 3. Redirections: stdout (1), stderr (2), discard, combine, append
+curl -fsS http://127.0.0.1:8080/health > /tmp/health.json 2> /tmp/health.err
+grep -rn "ERROR" /var/log/syslog > /tmp/errors.txt 2>&1
+
+# 4. Atomic directory sync preserving permissions, symlinks, timestamps (dry-run first!)
+rsync -avz --delete --dry-run /opt/nexus/config/ /var/backups/nexus-config/
+
+# 5. Compressed archive (gzip) preserving permissions, with explicit inspect before extract
+tar -czf nexus-config-2026-12-23.tar.gz -C /opt/nexus config
+tar -tzf nexus-config-2026-12-23.tar.gz
+```
+
+---
+
+## 1.6 Permissions, Ownership, Special Bits, ACLs, and LSMs (Topic 8)
+
+### A. POSIX DAC Model (Discretionary Access Control)
+
+Every inode carries three permission triads—**User/Owner (`u`)**, **Group (`g`)**, **Others (`o`)**—plus three special mode bits (**SUID**, **SGID**, **Sticky**).
+
+| Bit | Octal | Meaning on a **File** | Meaning on a **Directory** |
+| :--- | :---: | :--- | :--- |
+| `r` (read) | `4` | Read file bytes | List filenames (`ls`) — **not** metadata without `x` |
+| `w` (write) | `2` | Modify file bytes | Create, rename, or **delete** files inside (even read-only files!) |
+| `x` (execute) | `1` | Run binary (or script if `r` also set) | Traverse/enter (`cd`) and access inodes inside |
+| **SUID** (`u+s`) | `4000` | Run with **file owner's EUID** (e.g., `/usr/bin/passwd`, `/usr/bin/sudo`) | Ignored |
+| **SGID** (`g+s`) | `2000` | Run with file group's EGID | **New files inherit the directory's group** (essential for shared team dirs!) |
+| **Sticky** (`+t`) | `1000` | Ignored | Only file owner, dir owner, or `root` can delete/rename inside (e.g., `/tmp` is `1777`) |
+
+**Common Production Modes:**
+- `0600` — SSH private keys, `.env` secrets, credentials
+- `0640` — App configs readable by owner (`root`) and service group (`nexusapp`), blocked for others
+- `0644` — World-readable public config/static files
+- `0700` — `~/.ssh`, private service directories
+- `0750` — Service bin/config dirs (`root:nexusapp`)
+- `2770` — Shared team/group workspace with SGID inheritance
+
+**`umask` Calculation:**  
+The kernel starts new files at `0666` (no execute bit by default) and new directories at `0777`, then masks off bits set in `umask`:
+- `umask 0022` → files `0644`, dirs `0755` (standard default)
+- `umask 0027` → files `0640`, dirs `0750` (hardened enterprise server default)
+- `umask 0077` → files `0600`, dirs `0700` (strict secret/backup scripts)
+
+### C. ACLs, Extended Attributes, and LSM Preview (AppArmor vs. SELinux)
+
+When classic `u:g:o` cannot express "give user `auditor` read-only access to `/var/log/nexus` without changing group ownership", use **POSIX ACLs**:
+
+```bash
+# Grant read+traverse ACL to an auditor user on existing and future files (default ACL)
+sudo setfacl -R -m u:auditor:rX /var/log/nexus
+sudo setfacl -d -m u:auditor:rX /var/log/nexus
+getfacl /var/log/nexus
+
+# Make a critical file immutable (even root cannot delete until chattr -i!)
+sudo chattr +i /etc/nexus/license.key
+lsattr /etc/nexus/license.key
+
+# Audit dangerous SUID/SGID binaries across the filesystem
+sudo find / -xdev \( -perm -4000 -o -perm -2000 \) -type f 2>/dev/null | sort
+```
+
+> **Defense in Depth — DAC vs. MAC (LSMs):**  
+> Even if a file is `0777`, a **Linux Security Module (LSM)** enforcing **Mandatory Access Control (MAC)** can block access:
+> - **AppArmor** (Ubuntu 24.04/26.04, Debian 13): path-based profiles (`sudo aa-status`). Ubuntu 26.04 expands strict enforce modes for core services and unprivileged user namespaces.
+> - **SELinux** (RHEL 9/10, Fedora, AL2023): label/type-based policies (`getenforce`, `ls -Z`, `ausearch -m avc`). Never run `setenforce 0` permanently in production—fix the label (`restorecon -Rv` / `semanage fcontext`).
+
+---
+
+## 1.7 Users, Groups, PAM, and Least-Privilege `sudo` (Topic 9)
+
+### A. Identity Files & Mechanics
+
+| File | Mode | Contents |
+| :--- | :--- | :--- |
+| `/etc/passwd` | `0644` | `username:x:UID:GID:comment:home:shell` (`x` means hash lives in shadow) |
+| `/etc/shadow` | `0640` (`root:shadow`) | Password hash (`$y$` yescrypt on modern Ubuntu/Debian, `$6$` SHA-512), aging rules, `!`/`*` locked |
+| `/etc/group` | `0644` | `groupname:x:GID:member1,member2` |
+| `/etc/gshadow` | `0640` | Group passwords and admins |
+
+**UID Ranges (Ubuntu/Debian convention; RHEL reserves `<1000` for system accounts):**
+- `0` — `root` (superuser; bypasses DAC checks unless restricted by capabilities/LSMs)
+- `1–999` — System/service accounts (`sshd`, `www-data`, `systemd-journal`, `nexusapp`) — created with **`/usr/sbin/nologin`** and no interactive password
+- `1000+` — Regular human accounts (default `UID_MIN 1000` in `/etc/login.defs`)
+
+### C. Creating Hardened Service & Human Accounts
+
+```bash
+# 1. Non-interactive system account for an application daemon (e.g., Spring Boot)
+sudo groupadd --system nexusapp
+sudo useradd --system \
+  --gid nexusapp \
+  --home-dir /opt/nexus \
+  --no-create-home \
+  --shell /usr/sbin/nologin \
+  --comment "NexusFlow Application Service Account" \
+  nexusapp
+
+# 2. Human ops engineer account with dedicated group and locked password (SSH key only)
+sudo useradd --create-home --shell /bin/bash --groups nexusops --comment "SRE Engineer" alice
+sudo passwd -l alice   # Disable password login; enforce Ed25519 SSH key
+
+# 3. Scoped least-privilege sudo drop-in (NEVER edit /etc/sudoers directly!)
+sudo visudo -f /etc/sudoers.d/20-nexus-ops
+# Contents:
+#   %nexusops ALL=(root) /usr/bin/systemctl status nexus-*, /usr/bin/journalctl -u nexus-*
+# Validate syntax safely before closing your root session:
+sudo visudo -cf /etc/sudoers.d/20-nexus-ops
+
+# 4. Inspect effective identity, UID/GID, groups, and allowed sudo commands
+id alice
+sudo -l -U alice
+```
+
+> **Security Warning — Never Use `chmod 777` or `NOPASSWD: ALL` as Shortcuts:**  
+> Giving an application account `sudo` privileges or setting `chmod -R 777 /opt/nexus` converts a minor application RCE into instant full-host root compromise. Also watch **GTFOBins** escapes: allowing `sudo /usr/bin/vim`, `sudo /usr/bin/less`, or `sudo /usr/bin/find` grants an interactive root shell just as surely as `ALL`.
+
+---
+
+<!-- SOURCE: chapters/phase_01_linux/02_part2_processes_resources_disk.md -->
+
+# Phase 01 (Part 2) — Processes, CPU, Memory, cgroups v2, and Disk Management
+
+## 1.8 Process Management and Lifecycle (Topic 10)
+
+### A. Fundamentals
+
+A **program** is an inert binary on disk (for example, `/usr/bin/java` or `/usr/bin/python3`). A **process** is a live kernel execution instance possessing its own PID, virtual address space, open file descriptor table, signal handlers, credentials (UID/GID/capabilities), and cgroup/namespace membership.
+
+**How processes are created (`fork` / `clone` + `execve`):**
+1. The parent calls `clone()` (modern Linux implementation behind `fork()`) to duplicate itself using **Copy-on-Write (CoW)** memory pages—fast, nearly zero immediate RAM duplication.
+2. The child typically calls `execve()` to replace its address space with the target binary.
+3. Threads inside a single process (JVM worker threads, Python threads) are created via `clone()` sharing the same virtual address space (`TGID` = PID, distinct `TID` / LWP ID).
+
+### B. Process States & Signal Lifecycle
+
+```mermaid
+stateDiagram-v2
+    [*] --> Ready: "fork()/clone()"
+    Ready --> Running: "EEVDF schedules on CPU"
+    Running --> Ready: "Time slice expired / preempted"
+    Running --> Sleeping_S: "Wait for event/socket (Interruptible)"
+    Sleeping_S --> Ready: "Event arrived or signal"
+    Running --> Sleeping_D: "Uninterruptible Disk/NFS I/O"
+    Sleeping_D --> Ready: "I/O completed (cannot kill in D!)"
+    Running --> Stopped_T: "SIGSTOP / Ctrl+Z"
+    Stopped_T --> Ready: "SIGCONT"
+    Running --> Zombie_Z: "exit() called; waits for parent wait()"
+    Zombie_Z --> [*]: "Parent reaps exit status"
+```
+
+| State Code | Name | Operational Meaning |
+| :---: | :--- | :--- |
+| `R` | Running / Runnable | Executing on CPU or waiting in run queue |
+| `S` | Interruptible Sleep | Normal idle wait (socket `epoll`, `sleep`, lock). Responds to signals |
+| `D` | Uninterruptible Sleep | Blocked in kernel I/O (NVMe stall, hung NFS mount). **Even `kill -9` waits until I/O resolves!** |
+| `T` | Stopped | Suspended by debugger or `SIGSTOP`/`Ctrl+Z` |
+| `Z` | Zombie (Defunct) | Dead process consuming **0 RAM/CPU**, only a PID slot until its **parent** calls `wait()`. Fix by restarting/fixing the parent, *not* killing the zombie |
+
+**Critical Signals:**
+
+| Signal | Number | Catchable? | Proper DevOps Usage |
+| :--- | :---: | :---: | :--- |
+| `SIGHUP` | 1 | Yes | Traditionally terminal hangup; modern daemons (Nginx, `sshd`) **reload config** without dropping connections |
+| `SIGINT` | 2 | Yes | Interactive cancel (`Ctrl+C`) |
+| `SIGQUIT` | 3 | Yes | Core dump / JVM **thread dump** (`kill -3 <jvm_pid>`) |
+| `SIGKILL` | 9 | **No** | Kernel forcefully terminates process immediately — **last resort** (no cleanup, corrupts WAL/locks/in-flight requests) |
+| `SIGTERM` | 15 | Yes | Default `kill` signal — triggers **graceful shutdown** (Spring Boot drains requests, closes DB pool) |
+| `SIGSTOP` / `SIGCONT` | 19 / 18 | No / Yes | Pause / resume process execution |
+
+### C. Hands-On Process Inspection via `/proc` and CLI Tools
+
+```bash
+# 1. Process tree showing PID, PPID, user, state, CPU, RSS, command
+ps -eo pid,ppid,user,stat,pcpu,pmem,rss,comm --sort=-pcpu | head -n 15
+pstree -ap | head -n 30
+
+# 2. Find zombie processes and their parents
+ps -eo pid,ppid,stat,comm | awk '$3 ~ /^Z/'
+
+# 3. Inspect a running process directly via procfs (PID 1 or any service PID)
+PID=$(pgrep -xo sshd || echo 1)
+cat "/proc/${PID}/status" | grep -E 'Name|State|VmRSS|VmSize|Threads|voluntary_ctxt_switches'
+ls -l "/proc/${PID}/fd" | head -n 20        # Open file descriptors (check against limits!)
+cat "/proc/${PID}/limits" | grep -E 'open files|processes'
+
+# 4. Find who is holding a port or file open
+sudo lsof -iTCP:8080 -sTCP:LISTEN -n -P
+sudo ss -tlnp
+
+# 5. Graceful stop first, never jump straight to -9
+kill -TERM "${APP_PID}"
+# Only if hung past graceful timeout:
+# kill -KILL "${APP_PID}"
+
+# 6. CPU scheduling priority (nice range: -20 highest to +19 lowest; default 0)
+nice -n 10 tar -czf /var/backups/archive.tar.gz /srv/data
+sudo renice -n 15 -p 12345
+```
+
+> **AI/Java Engineering Tip:** On a container or VM, sending `kill -3 <java_pid>` prints a full Java thread stack trace without stopping the app—invaluable for deadlocks. For Python FastAPI/Gunicorn/vLLM hangs, `py-spy dump --pid <pid>` (or `SIGUSR1` handler) reveals blocked event-loop frames without restarting inference workers.
+
+---
+
+## 1.9 CPU, Memory, OOM Killer, cgroups v2, and Namespaces (Topic 11)
+
+### A. CPU Scheduling: EEVDF and `sched_ext`
+
+> **Legacy vs. Modern Shift — CFS Replaced by EEVDF:**  
+> Older DevOps manuals teach the *Completely Fair Scheduler (CFS)* as the default Linux scheduler. Starting in **Linux 6.6**, **EEVDF** (*Earliest Eligible Virtual Deadline First*) replaced CFS as the default `SCHED_NORMAL` scheduler. EEVDF pairs **eligibility** (tracking fair share lag) with **virtual deadlines**, improving latency responsiveness for interactive workloads, microservices, and request-serving APIs without brittle tuning heuristics. Furthermore, **Linux 6.12** merged **`sched_ext`**, enabling custom BPF-written CPU schedulers (with EEVDF acting as the safe fallback if a BPF scheduler unloads or faults)—available on Debian 13, RHEL 10, and Ubuntu 26.04 LTS.
+
+**Decoding Load Average Correctly:**  
+`uptime` prints three exponentially damped moving averages (1, 5, 15 minutes). **Crucially, on Linux, load average counts BOTH runnable CPU tasks (`R`) AND uninterruptible I/O wait tasks (`D`).**
+- On a **4-vCPU** host: load `4.0` = ~100% saturated capacity; load `12.0` = 3× overloaded queue (or 8 threads stuck in disk/NFS `D` state!).
+- Always pair `uptime` with `vmstat 1 5` (`r` runnable, `b` blocked in D-state, `us`/`sy`/`id`/`wa`/`st` CPU steal on cloud VMs!).
+
+### B. Virtual Memory, Page Cache, Swap, and the OOM Killer
+
+Linux treats **unused RAM as wasted RAM**. It opportunistically caches disk blocks in the **Page Cache** (`buff/cache`). Developers panic seeing `free` = `250 MiB` on a 16 GiB server—**always read `available`, NOT `free`!**
+
+```mermaid
+flowchart LR
+    PROC["Process Virtual Memory (VSZ)"]
+    PROC --> ANON["Anonymous Pages (JVM Heap, Python Objects, Stack)"]
+    PROC --> FILE["File-Backed Pages (Shared Libs, mmap'd Model Weights)"]
+    ANON --> RAM["Physical RAM"]
+    ANON -. "Swap-out under pressure" .-> SWAP["Swap Space (Disk/zram)"]
+    FILE --> PC["Kernel Page Cache (Reclaimable!)"]
+    PC --> RAM
+    RAM --> OOM{"Mem + Swap Exhausted?"}
+    OOM -- "Yes (host or cgroup v2)" --> KILL["OOM Killer picks highest oom_score -> SIGKILL (exit 137)"]
+```
+
+| Metric | Meaning | Trap to Avoid |
+| :--- | :--- | :--- |
+| **VSZ** (`VIRT`) | Total *virtual* address reservations (incl. `mmap` and lazy allocations) | Huge VSZ (e.g., 50 GB for a 2 GB Java or LLM process) is normal—not real RAM usage |
+| **RSS** (`RES`) | Physical RAM currently resident, **including shared libraries** | Summing RSS across 20 worker processes double-counts shared `.so` pages |
+| **PSS** | Proportional Set Size (`private + shared / N`) | Accurate metric for memory sizing multi-worker apps (`/proc/<pid>/smaps_rollup`) |
+| **`available`** | Estimate of RAM immediately usable by new apps without swapping | **True headroom metric** shown by `free -h` |
+
+**Memory Pressure, Swap, and `vm.swappiness`:**
+- `vm.swappiness` (default `60`, range `0–200` on modern kernels): guides preference for swapping anonymous pages vs. dropping Page Cache. Latency-sensitive databases (PostgreSQL, Redis) and Kubernetes nodes generally minimize/disable disk swap (`vm.swappiness=1` or swap off on K8s unless explicitly configured via `NodeSwap`), while general VMs benefit from a small swapfile or compressed `zram` as an early warning cushion before abrupt OOM kills.
+- **OOM Killer (`exit code 137 = 128 + 9`):** Ranks processes via `/proc/<pid>/oom_score`, adjusted by `/proc/<pid>/oom_score_adj` (`-1000` immune to `+1000` kill first). Protect critical daemons (`sshd`, `systemd-journald`) and remember: **inside Docker/Kubernetes, cgroup v2 `memory.max` triggers a cgroup-local OOM kill even when the host still has free RAM.**
+
+### C. Namespaces & cgroups v2 (Your Bridge to Docker & Kubernetes)
+
+Containers are **not** miniature virtual machines. They are ordinary Linux processes wrapped in two kernel features:
+- **Namespaces** (what a process can **see**): `pid`, `net`, `mnt`, `ipc`, `uts` (hostname), `user`, `cgroup`, `time`.
+- **cgroups v2** (unified hierarchy at `/sys/fs/cgroup` — what a process can **consume**): `cpu.max`, `memory.max`, `memory.high` (soft throttle), `io.max`, `pids.max`, plus **PSI** (*Pressure Stall Information* at `/proc/pressure/{cpu,memory,io}`!).
+
+```bash
+# Inspect CPU count, memory headroom, PSI stall metrics, and cgroups v2 hierarchy
+nproc
+free -h
+cat /proc/pressure/memory /proc/pressure/cpu /proc/pressure/io
+vmstat 1 5
+ls /sys/fs/cgroup | head -n 15
+
+# Spot OOM kills in kernel logs
+sudo journalctl -k -g "Out of memory|Killed process" --since "7 days ago"
+
+# Tune swappiness temporarily vs persistently (example for DB/app host)
+sudo sysctl -n vm.swappiness
+# Persistent: /etc/sysctl.d/90-nexus-memory.conf -> vm.swappiness = 10
+```
+
+> **JVM & AI Workload Memory Traps:**  
+> 1. **Java 25 JVM:** Total process RSS = `-Xmx` (heap) + Metaspace + Direct ByteBuffers + Thread stacks (`-Xss` × threads) + GC/CodeCache overhead. Size `-Xmx` to ~65–75% of the cgroup/VM memory limit, *never* 100%.  
+> 2. **Python / PyTorch / vLLM:** `mmap`-loaded safetensors weights live in **Page Cache**, while pinned host memory + CUDA allocator caches live outside Python's `gc`. Always monitor container/host `memory.current` + `nvidia-smi` together.
+
+---
+
+## 1.10 Disk Management, Filesystems, LVM, and `/etc/fstab` (Topic 12)
+
+### A. Storage Stack Architecture
+
+```mermaid
+flowchart TB
+    APP["Application I/O (read/write/fsync)"]
+    VFS["VFS + Page Cache"]
+    FS["Filesystem: ext4 / XFS / btrfs"]
+    LVM["LVM Layer: Logical Volume (LV) -> Volume Group (VG) -> Physical Volume (PV)"]
+    PART["Partition Table: GPT (UEFI / >2 TiB) or MBR (Legacy <=2 TiB)"]
+    DEV["Block Device: /dev/nvme0n1, /dev/sda, /dev/xvda (AWS EBS)"]
+    APP --> VFS --> FS --> LVM --> PART --> DEV
+```
+
+### E. Filesystem Comparison (`ext4` vs. `XFS` vs. `btrfs`)
+
+| Feature | **ext4** | **XFS** | **btrfs** |
+| :--- | :--- | :--- | :--- |
+| **Default on** | Ubuntu 24.04/26.04, Debian 13 | RHEL 9/10, CentOS Stream, AL2023 | Fedora / openSUSE / specialized hosts |
+| **Shrink online/offline?** | Offline shrink **supported** | **Cannot shrink** (grow only!) | Online shrink supported |
+| **Large files / parallel I/O** | Excellent up to tens of TiB | **Best-in-class** high-concurrency metadata & huge datasets | Good; CoW overhead on DB random writes |
+| **Snapshots / checksums** | No native (use LVM snapshots) | No native (use LVM snapshots) | Native CoW snapshots & data checksums |
+| **Best DevOps fit** | General app servers, root OS | Databases, Kafka logs, ML/data lakes, huge volumes | Dev workstations, backup targets, experimental storage |
+
+> **LVM Advantage in Production:** Using Logical Volume Manager (**PV → VG → LV**) lets you add a new cloud disk (`pvcreate`), fold it into the volume group (`vgextend`), and **expand `/var/lib/postgresql` live with zero downtime** (`lvextend -r -L +50G /dev/vg_data/lv_pg`). Always mount volumes in `/etc/fstab` using **UUIDs** (`blkid`), never `/dev/sdb1`, because device letters can reorder across reboots!
+
+### C. Essential Disk Commands & Safe `/etc/fstab` Editing
+
+```bash
+# 1. Inspect topology, partitions, UUIDs, filesystem types, mountpoints
+lsblk -o NAME,SIZE,TYPE,FSTYPE,UUID,MOUNTPOINT
+
+# 2. Check byte space AND inode exhaustion (common hidden outage!)
+df -hT
+df -ih
+
+# 3. Find top directories consuming space (do NOT cross filesystems: -x)
+sudo du -xh --max-depth=2 /var | sort -hr | head -n 15
+
+# 4. Monitor disk latency and saturation (from sysstat package)
+iostat -xz 1 3
+
+# 5. LVM inspection & live online expansion example (verify VG free space first!)
+sudo pvs && sudo vgs && sudo lvs
+# sudo pvcreate /dev/nvme2n1
+# sudo vgextend vg_data /dev/nvme2n1
+# sudo lvextend -r -L +20G /dev/vg_data/lv_varlog
+
+# 6. Safe /etc/fstab entry using UUID + nofail (prevents boot hang if data disk detaches!)
+# UUID=12345678-9abc-def0-1234-56789abcdef0  /var/lib/nexus  ext4  defaults,noatime,nofail  0  2
+# ALWAYS validate before rebooting:
+sudo findmnt --verify --verbose
+sudo mount -a
+```
+
+> **RAID & Backups Reality Check:** Hardware/software RAID (`mdadm`) protects against **disk failure**, NOT accidental `rm -rf`, ransomware, corruption, or region loss. RAID is **availability**, never a substitute for immutable off-host backups (Phase 04 & 20).
+
+---
+
+*Continue to Part 3 (`systemd`, Package Management, OpenSSH 9.6/10.2, `journalctl` / Chrony, Cron vs. Timers, and Environment Variables).*
+
+---
+
+<!-- SOURCE: chapters/phase_01_linux/03_part3_systemd_pkg_ssh_logs_cron.md -->
+
+# Phase 01 (Part 3) — `systemd`, Packages, OpenSSH, Logs, Cron/Timers, and Environment Variables
+
+## 1.11 `systemd` and Service Management (Topic 13)
+
+### A. Fundamentals
+
+On modern server distributions (Ubuntu 24.04/26.04, Debian 13, RHEL 9/10), **`systemd`** runs as **PID 1**—the first user-space process launched by the kernel and the parent/reaper of orphaned processes. Compared to legacy SysVinit shell scripts (sequential, PID-file fragile, weak isolation), `systemd` provides:
+- **Parallelized dependency-based boot** using targets (replacing runlevels 0–6).
+- **Socket and timer activation** (start daemons lazily on traffic or calendar schedules).
+- **Automatic cgroup v2 isolation & resource limits** (`MemoryMax=`, `CPUQuota=`, `TasksMax=`).
+- **Built-in security sandboxing** (`ProtectSystem=strict`, `NoNewPrivileges=true`, `CapabilityBoundingSet=`).
+- **Structured binary logging** (`systemd-journald`).
+- **Soft-reboot support** (recent `systemd` & RHEL 10.1+): restarts user space without re-running firmware/kernel boot cycles for faster patching.
+
+### B. Boot & Unit Lifecycle Architecture
+
+```mermaid
+flowchart LR
+    UEFI["UEFI / Firmware"] --> BOOT["Bootloader (GRUB2 / systemd-boot)"]
+    BOOT --> KERN["Linux Kernel + initramfs"]
+    KERN --> PID1["systemd (PID 1)"]
+    PID1 --> SYSINIT["sysinit.target (mounts, udev, journald, cryptsetup)"]
+    SYSINIT --> BASIC["basic.target (sockets, timers, paths)"]
+    BASIC --> NET["network-online.target & ssh.socket / sshd"]
+    NET --> MULTI["multi-user.target (Servers: Spring Boot, Nginx, DB)"]
+    MULTI -. "Desktops only" .-> GUI["graphical.target"]
+```
+
+**Core Unit Types:** `.service` (daemons/oneshot jobs), `.socket` (socket activation), `.timer` (scheduled triggers), `.target` (sync groups), `.mount` (filesystems), `.slice` (cgroup resource trees).
+
+**Unit Precedence (Highest Wins):**
+1. `/etc/systemd/system/<unit>.d/*.conf` — **Admin drop-in overrides** (always use `systemctl edit` — survives package upgrades!)
+2. `/etc/systemd/system/<unit>` — Custom local units
+3. `/run/systemd/system/` — Runtime ephemeral units
+4. `/usr/lib/systemd/system/` — Vendor/package units (**never edit directly**; overwritten on upgrade!)
+
+**Service `Type=` Quick Reference:**
+- `simple` (default): main process stays in foreground; considered started immediately after `fork`.
+- `exec`: like `simple`, but waits until `execve()` succeeds before reporting active (catches missing binaries!).
+- `notify`: service sends `READY=1` via `sd_notify` once initialized (zero-race readiness for Nginx, PostgreSQL, modern Spring Boot/FastAPI wrappers).
+- `forking`: legacy daemon that forks and exits parent (requires `PIDFile=`).
+- `oneshot`: short-lived script that exits cleanly (ideal target for `.timer` units).
+
+### C. Production Commands & Hardened Spring Boot / App Unit
+
+```bash
+# Inspect boot timing and slowest units
+systemd-analyze
+systemd-analyze blame | head -n 15
+systemd-analyze critical-chain
+
+# Day-to-day lifecycle commands
+sudo systemctl daemon-reload                # Required after editing any unit or drop-in
+sudo systemctl enable --now nexus-app       # Enable on boot AND start immediately
+sudo systemctl status nexus-app --no-pager
+sudo systemctl edit nexus-app               # Creates /etc/systemd/system/nexus-app.service.d/override.conf
+
+# Audit unit security exposure score (0.0 safest -> 10.0 wide open!)
+systemd-analyze security ssh.service | tail -n 10
+systemd-analyze verify /etc/systemd/system/nexus-app.service
+```
+
+*Filename:* `/etc/systemd/system/nexus-app.service` *(also included in project toolkit)*
+
+```ini
+[Unit]
+Description=NexusFlow Sample Application Service
+Documentation=https://nexusflow.example/docs
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=exec
+User=nexusapp
+Group=nexusapp
+WorkingDirectory=/opt/nexus/app
+EnvironmentFile=-/etc/nexus/app.env
+ExecStart=/usr/bin/java -Xms256m -Xmx512m -XX:+ExitOnOutOfMemoryError -jar /opt/nexus/app/app.jar
+SuccessExitStatus=143
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=30s
+
+# Resource limits (cgroup v2)
+MemoryHigh=768M
+MemoryMax=1G
+CPUQuota=150%
+LimitNOFILE=65536
+TasksMax=512
+
+# Hardening & sandboxing
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/nexus /var/log/nexus
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+
+[Install]
+WantedBy=multi-user.target
+```
+
+> **Why `SuccessExitStatus=143`?** When `systemctl stop` sends `SIGTERM` (`15`), the JVM exits gracefully with status `143` (`128 + 15`). Marking `143` as clean avoids false `failed` states and pager alerts during normal deployments!
+
+---
+
+## 1.12 Package Management and Supply-Chain Hygiene (Topic 14)
+
+### A. Cross-Distro Package Manager Matrix
+
+| Task | Ubuntu / Debian (`apt` / `dpkg`) | RHEL / AL2023 (`dnf` / `rpm`) | Alpine (`apk`) |
+| :--- | :--- | :--- | :--- |
+| Refresh index | `sudo apt update` | `sudo dnf makecache` | `apk update` |
+| Install pkg | `sudo apt install -y jq` | `sudo dnf install -y jq` | `apk add --no-cache jq` |
+| Search pkg | `apt search chrony` | `dnf search chrony` | `apk search chrony` |
+| Security updates | `sudo apt upgrade` (+ `unattended-upgrades`) | `sudo dnf upgrade --security` | `apk upgrade` |
+| Query owning pkg | `dpkg -S /usr/sbin/sshd` | `rpm -qf /usr/sbin/sshd` | `apk info -W /usr/sbin/sshd` |
+| List pkg files | `dpkg -L openssh-server` | `rpm -ql openssh-server` | `apk info -L openssh` |
+| Hold / version lock | `sudo apt-mark hold nginx` | `sudo dnf versionlock add nginx` | Pin `pkg=1.2.3-r0` |
+| Verify checksums | `debsums -s` | `rpm -Va` | `apk audit` |
+
+> **Security Rule:** Never pipe remote scripts directly into `sudo bash` (`curl -sSL https://... | sudo bash`). Download to a temp file, verify SHA-256 checksum / GPG signature, inspect it, and prefer signed vendor repositories (keyrings placed in `/etc/apt/keyrings/` with `signed-by=` in `.sources` DEB822 files—legacy `apt-key` is removed/deprecated!). Note also: use `apt-get` in automation scripts for stable CLI output rather than `apt`.
+
+---
+
+## 1.13 SSH and Remote Administration (Topic 15)
+
+### A. Cryptographic Handshake & Architecture
+
+SSH (Secure Shell, TCP port 22 by default) provides encrypted remote shell access, file transfer (`sftp`, `scp` over SFTP protocol), port forwarding, and agentless automation (Ansible in Phase 05).
+
+```mermaid
+sequenceDiagram
+    participant C as "SSH Client (ssh)"
+    participant S as "ssh.socket / sshd Listener"
+    participant A as "sshd-auth (Pre-Auth Sandbox, OpenSSH 10+)"
+    participant P as "sshd-session (Post-Auth Session)"
+
+    C->>S: TCP connect (port 22)
+    S->>P: Spawn per-connection handler
+    P-->>C: Version banner (SSH-2.0-OpenSSH_10.2p1)
+    C->>P: Key Exchange (mlkem768x25519-sha256 default on 10.0+)
+    P-->>C: Host public key signature + shared session secret
+    C->>C: Verify server host key in ~/.ssh/known_hosts (MITM defense!)
+    P->>A: Delegate untrusted pre-auth parsing (isolated address space)
+    C->>A: Client Ed25519 public key signature proof
+    A-->>P: Auth succeeded -> unload sshd-auth memory!
+    P-->>C: Encrypted interactive PTY or command channel
+```
+
+> **Legacy vs. Modern Shift — Three Major OpenSSH Changes You Must Know in 2026:**  
+> 1. **Ubuntu 24.04 & 26.04 `ssh.socket` Activation:** SSH listens via **`ssh.socket`**, not a persistent `sshd.service`! Editing `Port 2222` in `/etc/ssh/sshd_config` alone **does nothing**—you must also create a systemd drop-in (`sudo systemctl edit ssh.socket`) clearing `ListenStream=` and setting `ListenStream=2222`, then run `sudo systemctl daemon-reload && sudo systemctl restart ssh.socket`.  
+> 2. **OpenSSH 10.0/10.2 (`Debian 13`, `Ubuntu 26.04`):** Completely **removed DSA (`ssh-dss`)**, enabled hybrid **post-quantum key exchange (`mlkem768x25519-sha256`)** by default, and split pre-authentication logic into the isolated **`sshd-auth`** binary (alongside `sshd-session` introduced in 9.8) to shrink pre-auth RCE blast radius.  
+> 3. **Use `Ed25519` keys**, never RSA-1024/2048 or DSA. In large enterprises, graduate from static `~/.ssh/authorized_keys` to **SSH User Certificates (CA-signed short-lived certs)** or **AWS Systems Manager Session Manager** (zero inbound port 22!).
+
+### C. Key Generation, Bastion `ProxyJump`, and Hardened `sshd_config.d`
+
+```bash
+# Generate a passphrase-protected Ed25519 key (client workstation)
+ssh-keygen -t ed25519 -a 100 -C "alice@nexusflow.example" -f ~/.ssh/id_ed25519_nexus
+
+# Copy public key to server (only while password bootstrap is still open)
+ssh-copy-id -i ~/.ssh/id_ed25519_nexus.pub alice@203.0.113.10
+```
+
+*Client config:* `~/.ssh/config` *(use `chmod 0600 ~/.ssh/config`)*
+
+```sshconfig
+Host nexus-bastion
+    HostName 203.0.113.10
+    User alice
+    IdentityFile ~/.ssh/id_ed25519_nexus
+    IdentitiesOnly yes
+    ServerAliveInterval 60
+    ServerAliveCountMax 3
+
+Host nexus-app-01
+    HostName 10.20.1.15
+    User alice
+    ProxyJump nexus-bastion
+    IdentityFile ~/.ssh/id_ed25519_nexus
+    IdentitiesOnly yes
+    ForwardAgent no
+```
+
+> **Security Warning — Never Enable `ForwardAgent yes` to Untrusted/Shared Hosts:** A compromised root user on the jump host can hijack your forwarded SSH agent socket to authenticate as you to every internal server or Git repo. **`ProxyJump` (`-J`)** keeps private-key signing strictly on your local laptop!
+
+*Server drop-in:* `/etc/ssh/sshd_config.d/99-nexus-hardening.conf` *(Note: OpenSSH reads the **first match wins** across `.d` files—`00-` wins over `99-` if a cloud-init `50-cloud-init.conf` sets `PasswordAuthentication yes`! Always verify effective config with `sudo sshd -T`.)*
+
+```text
+# Verified against OpenSSH 9.6p1 (Ubuntu 24.04) and 10.2p1 (Ubuntu 26.04)
+# Validate BEFORE reloading: sudo sshd -t && sudo sshd -T | grep -E 'permitroot|passwordauth|kbdint|allowgroups'
+# Note: Use prefix 01- if /etc/ssh/sshd_config.d/50-cloud-init.conf overrides settings!
+
+PermitRootLogin no
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PermitEmptyPasswords no
+PubkeyAuthentication yes
+AuthenticationMethods publickey
+AllowGroups nexusops
+MaxAuthTries 3
+MaxSessions 4
+LoginGraceTime 30
+ClientAliveInterval 300
+ClientAliveCountMax 2
+X11Forwarding no
+AllowAgentForwarding no
+AllowTcpForwarding local
+PermitUserEnvironment no
+LogLevel VERBOSE
+```
+
+> **Lockout Prevention Protocol:** Never reload SSH and immediately log out. Open **Terminal 2**, run `sudo sshd -t`, reload (`sudo systemctl reload ssh` or `restart ssh.socket`), and **successfully log in from Terminal 2** while keeping Terminal 1 open as your rollback session!
+
+---
+
+## 1.14 Log Management, `journalctl`, `rsyslog`, and Time Sync (Topic 16)
+
+### A. Logging Architecture
+
+```mermaid
+flowchart LR
+    APPS["App stdout/stderr & syslog()"] --> JD["systemd-journald (Binary Journal, Structured Fields)"]
+    KERN["Kernel Ring Buffer (kmsg)"] --> JD
+    JD --> DISK["/var/log/journal/ (Persistent, Rate-Limited)"]
+    JD -. "Optional forward" .-> RS["rsyslog -> /var/log/{auth,syslog}.log"]
+    RS --> LR["logrotate (compress, size/daily, copytruncate/reload)"]
+    DISK -. "Phase 14 Shipping" .-> OBS["Loki / Elasticsearch / Vector / Promtail"]
+```
+
+> **Legacy vs. Modern Shift — Ubuntu 26.04 Switches Default NTP to `chrony`:**  
+> Accurate UTC timestamps across nodes are mandatory for correlating logs, validating TLS/JWTs, and running `etcd`/Kafka. While Ubuntu 24.04 defaults to `systemd-timesyncd`, **Ubuntu 26.04 LTS defaults to `chrony` 4.8** with authenticated **NTS (Network Time Security)** enabled via `/etc/chrony/sources.d/ubuntu-ntp-pools.sources`.
+
+### C. High-Signal `journalctl` & Time Verification Commands
+
+```bash
+# Ensure persistent journald storage survives reboots
+# /etc/systemd/journald.conf.d/10-nexus.conf:
+#   [Journal]
+#   Storage=persistent
+#   SystemMaxUse=2G
+#   MaxRetentionSec=30day
+
+# Filter by unit, boot, time window, priority (0=emerg .. 7=debug)
+sudo journalctl -u nexus-app.service --since "2 hours ago" -p warning --no-pager
+sudo journalctl -b -1 -p err --no-pager          # Errors from the PREVIOUS crashed boot!
+sudo journalctl -u ssh -u ssh.socket -f           # Live tail SSH auth events
+sudo journalctl --disk-usage
+sudo journalctl --vacuum-time=14d
+
+# Verify UTC clock synchronization (Ubuntu 26.04 chrony vs 24.04 timesyncd)
+timedatectl status
+chronyc tracking 2>/dev/null || timedatectl timesync-status
+```
+
+---
+
+## 1.15 Cron Jobs vs. `systemd` Timers (Topic 17)
+
+### A. Understanding Cron's Hidden Pitfalls
+
+`cron` parses 5 time fields plus command: `minute hour day-of-month month day-of-week command`. **Three classic production outages caused by naive cron entries:**
+1. **Minimal `PATH`:** Cron runs with `/usr/bin:/bin`, breaking scripts expecting `/usr/local/bin` or venvs.
+2. **Silent overlapping runs:** If a job scheduled every 5 minutes takes 7 minutes, duplicate processes pile up until RAM/CPU collapses—always wrap with **`flock -n`**.
+3. **Missed runs during downtime:** If a host reboots at 02:00, a `02:00` cron job is skipped silently (`anacron` or `systemd` `Persistent=true` fixes this!).
+
+```cron
+# /etc/cron.d/nexus-toolkit (requires username column; mode 0644, root:root)
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+MAILTO=""
+
+# Run health probe every 5 minutes, prevent overlap with flock, log via logger to journald
+*/5 * * * * nexusops /usr/bin/flock -n /run/lock/nexus-health.lock /opt/nexus-toolkit/bin/syshealth.sh --json | /usr/bin/logger -t nexus-health
+```
+
+### E. Trade-Off: `cron` vs. `systemd` Timers
+
+| Dimension | `cron` (`/etc/cron.d`) | `systemd` `.timer` + `.service` |
+| :--- | :--- | :--- |
+| **Missed-run catchup** | No (needs `anacron`) | Built-in `Persistent=true` |
+| **Sub-minute scheduling** | No (min 1 minute) | Yes (seconds/milliseconds) |
+| **Jitter / thundering herd** | Manual `sleep $((RANDOM % 60))` | Built-in `RandomizedDelaySec=120` |
+| **Resource limits & sandboxing** | Manual `ulimit` / `flock` | Full `MemoryMax=`, `CPUQuota=`, `ProtectSystem=`, auto no-overlap |
+| **Observability** | Scatters mail/syslog | Unified `systemctl list-timers --all` + `journalctl -u` |
+| **Portability (Alpine/minimal containers)** | Available everywhere | Requires `systemd` PID 1 |
+
+**Engineering Verdict:** Prefer **`systemd` timers** on modern Linux VMs/servers (Ubuntu/Debian/RHEL). Keep `cron` only for legacy compatibility or lightweight non-`systemd` containers (and even in Kubernetes, graduate to **`CronJob`** in Phase 12).
+
+---
+
+## 1.16 Environment Variables and Shell Startup Order (Topic 18)
+
+### A. Fundamentals
+
+An **environment variable** is a key–value pair passed from a parent process to its children via the `execve()` environment array (viewable in `/proc/<pid>/environ`). A plain **shell variable** (`FOO=bar`) stays *local to the current shell*; **`export FOO=bar`** promotes it into the environment inherited by child processes.
+
+**Shell Initialization Order (Why "`JAVA_HOME` works interactively but fails in cron/systemd!"):**
+
+| Invocation Type | Files Sourced (Bash) | Typical Example |
+| :--- | :--- | :--- |
+| **Interactive Login** | `/etc/profile` → `/etc/profile.d/*.sh` → first of `~/.bash_profile`, `~/.bash_login`, `~/.profile` | SSH login session |
+| **Interactive Non-Login** | `/etc/bash.bashrc` → `~/.bashrc` | Opening a new GUI terminal tab |
+| **Non-Interactive Non-Login** | None automatically (inherits parent env + optional `$BASH_ENV`) | **`cron`, `systemd`, CI/CD scripts, Ansible!** |
+
+```bash
+# Inspect environment safely (avoid printing secrets in shared logs/CI!)
+printenv PATH HOME LANG
+env | sort | grep -vE 'SECRET|TOKEN|PASSWORD|KEY'   # Safer listing
+
+# System-wide static env (NOT a shell script — KEY=value only, no export!)
+# /etc/environment
+
+# Proper secret delivery for services: root-owned 0600 file read by systemd EnvironmentFile=
+# Note: /proc/<pid>/environ is readable by same UID and root — never put secrets on CLI args (ps aux exposes argv!)
+```
+
+> **Security Rule:** **Never pass secrets as command-line flags** (`--db-password=xyz`), because **every local user** can read `/proc/<pid>/cmdline` via `ps aux`! Use `EnvironmentFile=` (`0600`), mounted secret files, or a secrets manager (AWS Secrets Manager / HashiCorp Vault in Phases 11 & 15).
+
+---
+
+<!-- SOURCE: chapters/phase_01_linux/04_part4_bash_and_troubleshooting.md -->
+
+# Phase 01 (Part 4) — Bash 5.3 Scripting Foundations and Linux Troubleshooting
+
+## 1.17 Bash Scripting for Production Automation (Topic 19)
+
+### A. Fundamentals
+
+Bash is the **glue language** of Linux administration, container entrypoints, and CI/CD steps. We dive deeper into Bash + Python automation architecture in **Phase 04**; here we establish the **safe, production-grade Bash subset** required to build the Phase 01 toolkit without shooting yourself in the foot.
+
+**Why "quick" Bash scripts fail in production:**
+1. Missing `set -euo pipefail`: a failed `cd /missing/dir` causes `rm -rf *` to wipe the **wrong directory**.
+2. Unquoted expansions (`rm -rf $DIR`): spaces or glob characters split into multiple arguments (`word splitting` + `pathname expansion`).
+3. Using `[ $x = "ok" ]` instead of `[[ "$x" == "ok" ]]`: crashes on empty strings or spaces.
+4. Ignoring `trap` cleanup: leaves temp files, lock files, or half-written state on errors/signals.
+
+### C. Production-Grade Bash 5.3 Template
+
+> **Modern Bash 5.3 Note (Ubuntu 26.04 ships 5.3.9; RHEL 10/Ubuntu 24.04 ship 5.2.x):**  
+> Bash 5.3 introduces **current-shell command substitution** (`${ cmd; }` and `${| cmd; }`), avoiding a `fork()` subshell for high-frequency loops! However, if your scripts must also run on Ubuntu 24.04 (`5.2.21`) or Debian 13 (`5.2.37`), **stick to portable Bash 5.x syntax (`$(cmd)`)** and declare the minimum compatible version in your README.
+
+```bash
+#!/usr/bin/env bash
+# Verified portable on GNU Bash 5.2+ and 5.3+ (Ubuntu 24.04 / 26.04, Debian 13, RHEL 10)
+set -Eeuo pipefail
+IFS=$'\n\t'
+
+readonly SCRIPT_NAME="$(basename "${BASH_SOURCE[0]}")"
+TMP_DIR=""
+
+log_info()  { printf '%s [INFO]  %s: %s\n' "$(date -u +'%Y-%m-%dT%H:%M:%SZ')" "${SCRIPT_NAME}" "$*" >&2; }
+log_error() { printf '%s [ERROR] %s: %s\n' "$(date -u +'%Y-%m-%dT%H:%M:%SZ')" "${SCRIPT_NAME}" "$*" >&2; }
+
+cleanup() {
+  local rc=$?
+  if [[ -n "${TMP_DIR}" && -d "${TMP_DIR}" ]]; then
+    rm -rf -- "${TMP_DIR}"
+  fi
+  return "${rc}"
+}
+trap cleanup EXIT
+trap 'log_error "Line ${LINENO}: command failed (exit $?)"' ERR
+
+main() {
+  local dry_run=0
+  local target=""
+
+  while getopts ":nt:h" opt; do
+    case "${opt}" in
+      n) dry_run=1 ;;
+      t) target="${OPTARG}" ;;
+      h) printf 'Usage: %s [-n] -t <target>\n' "${SCRIPT_NAME}"; return 0 ;;
+      :) log_error "Option -${OPTARG} requires an argument"; return 2 ;;
+      \?) log_error "Unknown option: -${OPTARG}"; return 2 ;;
+    esac
+  done
+
+  if [[ -z "${target}" ]]; then
+    log_error "Missing required -t <target>"
+    return 2
+  fi
+
+  # Associative array (Bash 4+) and safe double-quoted expansion
+  local -A thresholds=( [cpu]=85 [mem]=90 [disk]=85 )
+  TMP_DIR="$(mktemp -d)"
+
+  # Always double-quote arrays when iterating: "${arr[@]}"
+  local -a services=(sshd chronyd systemd-journald)
+  for svc in "${services[@]}"; do
+    log_info "target=${target} svc=${svc} disk_limit=${thresholds[disk]}% dry_run=${dry_run}"
+  done
+}
+
+main "$@"
+```
+
+### Mandatory `set -euo pipefail` Gotchas (Read Carefully!)
+
+- **`set -e` does NOT trigger** inside `if cmd; then`, `cmd || true`, or left-hand sides of `&&`/`||`.
+- **`grep` returns exit code `1` when zero lines match**, which aborts a `set -e` script! Guard intentional non-matches with `grep ... || true` or check explicitly inside `if`.
+- **`head` / `SIGPIPE` with `pipefail`:** `cat bigfile | head -n 5` can return `141` (`SIGPIPE`) when `head` closes the pipe early! Prefer `head -n 5 bigfile` or `awk 'NR<=5'`.
+- **Static analysis:** Run **`shellcheck`** on every script before committing (automated inside GitHub Actions in Phase 07!).
+
+### E. When to Stop Using Bash and Switch to Python (or Go)
+
+| Use **Bash** when... | Switch to **Python / Go** when... |
+| :--- | :--- |
+| Orchestrating existing CLI tools (`systemctl`, `rsync`, `tar`, `df`) | Parsing/building nested JSON, YAML, or calling REST APIs with retries |
+| Short (< ~150 lines), linear ops wrappers, container entrypoints | Complex data structures, concurrent I/O, unit-test-heavy logic |
+| Target host lacks Python runtime | Maintainability across a team of software/AI engineers matters |
+
+---
+
+## 1.18 Systematic Linux Troubleshooting Methodology (Topic 20)
+
+### A. Never Guess — Use the USE Method & 5-Minute Triage Ladder
+
+Inspired by Brendan Gregg's **USE Method**, inspect every hardware/OS resource (CPU, Memory, Disk I/O, Network, File Descriptors, Inodes) along three axes:
+- **U — Utilization:** % of time busy or capacity allocated (e.g., disk 92% used, CPU 98% busy).
+- **S — Saturation:** queued work waiting for the resource (e.g., load average > vCPU count, `vmstat` `r` > cores, disk `avgqu-sz`).
+- **E — Errors:** kernel/driver/app error counters (OOM kills, dropped NIC packets, I/O errors, TLS failures).
+
+### B. Incident Triage Decision Flowchart
+
+```mermaid
+flowchart TD
+    START["Alert: Host Down / Slow / App Failing"] --> REACH{"Can you SSH in?"}
+    REACH -- "No" --> CONS["Check Cloud Serial Console / Security Group / ssh.socket / Host Memory Exhaustion"]
+    REACH -- "Yes" --> TRIAGE["60-Second Triage: uptime, dmesg -T, vmstat 1 3, free -h, df -hT, df -ih, systemctl --failed"]
+    TRIAGE --> SIG{"Primary Anomaly?"}
+    SIG -- "Disk or Inode 100%" --> DISK["du -xh /var, lsof +L1 (deleted open files), journalctl --vacuum-size"]
+    SIG -- "Mem low / exit 137" --> MEM["journalctl -k OOM, ps --sort=-rss, inspect JVM -Xmx / Python mmap / cgroup memory.max"]
+    SIG -- "High Load / CPU" --> CPU["Check vmstat r vs b: r high = CPU burn (top/perf/py-spy); b high = I/O wait (iostat -xz)"]
+    SIG -- "Service Failed" --> SVC["systemctl status <unit>, journalctl -u <unit> -n 100, strace/ldd/permissions/AppArmor"]
+    SIG -- "Port / Network Error" --> NET["ss -tlnp, firewall (ufw/nft), DNS /etc/resolv.conf -> escalate to Phase 02"]
+```
+
+### F. Runbook: Top 10 Production Linux Failure Scenarios
+
+| # | Symptom | Likely Root Cause | First Diagnostic Command | Safe Remediation |
+| :---: | :--- | :--- | :--- | :--- |
+| 1 | `No space left on device` (yet `df -h` shows 40% free!) | **Inode exhaustion** (millions of tiny session/cache files) | `df -ih` + `find /var -xdev -printf '%h\n' \| sort \| uniq -c \| sort -rn \| head` | Purge stale cache dir (`find ... -delete` — faster than `rm *` which hits `ARG_MAX`) |
+| 2 | `df -h` 100% after deleting big log | **Deleted-but-open file descriptor** | `sudo lsof +L1` | Truncate `: > /proc/<pid>/fd/<fd>` or `systemctl reload <svc>` |
+| 3 | Service killed silently with **exit `137`** | **OOM killer** (host or cgroup v2 `memory.max`) | `sudo journalctl -k -g "Out of memory\|Killed"` | Right-size `-Xmx` / worker count / `MemoryMax=`; fix leak |
+| 4 | Load avg `25.0` on 4-core VM, CPU only `10%` | Processes stuck in **`D` state** (hung NFS/disk/I/O) | `vmstat 1 5` (check `b`, `wa`) + `ps -eo stat,pid,wchan,comm \| awk '$1~/D/'` | Check storage/NFS health; soft-unmount/reboot if hardware dead |
+| 5 | `Address already in use` | Orphaned process or duplicate unit bound to port | `sudo ss -tlnp 'sport = :8080'` | Stop conflicting unit cleanly; verify `Restart=` loop isn't thrashing |
+| 6 | SSH port edited in `sshd_config`, still listening on `22` | **Ubuntu 24.04+/26.04+ `ssh.socket` activation** | `sudo systemctl status ssh.socket` + `sudo ss -tlnp` | Add `ssh.socket` drop-in clearing `ListenStream=`, `daemon-reload`, restart socket |
+| 7 | `Permission denied` despite `0644` / `0755` | Missing parent **`x`**, **AppArmor/SELinux**, or read-only mount (`ro`) | `namei -l /path/to/file`, `aa-status` / `getenforce`, `findmnt` | Fix dir execute bit, LSM label (`restorecon`), or remount error cause |
+| 8 | VM drops into **Emergency Mode** on boot | Broken **`/etc/fstab`** UUID or detached data volume | Console: `journalctl -xb` + `cat /etc/fstab` | Comment bad line / add `nofail`; test with `sudo findmnt --verify` |
+| 9 | TLS cert / JWT / `etcd` auth suddenly failing | **Clock skew** (`chrony` / NTP broken or VM resume drift) | `timedatectl status` + `chronyc sources -v` | Restart `chrony`, verify UDP/123 (and TCP/4460 for NTS) outbound |
+| 10 | Script works in SSH, fails in `cron` / `systemd` | Missing `PATH`, env vars, or `/bin/sh` (`dash`) bashisms | Run with `env -i /bin/sh -c '<cmd>'` | Use `#!/usr/bin/env bash`, absolute paths, explicit `PATH` / `EnvironmentFile=` |
+
+### The 60-Second Linux Triage Checklist (Keep Ready for On-Call)
+
+```bash
+uptime                                   # 1. Load averages vs vCPU count (nproc)
+dmesg -T --level=err,warn | tail -n 20   # 2. Kernel/OOM/disk/hardware errors
+vmstat 1 5                               # 3. Run queue (r), D-state (b), swap (si/so), CPU (us/sy/id/wa/st)
+free -h                                  # 4. Available memory & swap pressure
+df -hT && df -ih                         # 5. Byte space AND inode utilization
+iostat -xz 1 3                           # 6. Disk latency (await) & saturation (%util)
+ss -s && ss -tlnp                        # 7. Socket summary & listening ports
+systemctl --failed --no-pager            # 8. Failed systemd units
+journalctl -p err --since "30 min ago" --no-pager | tail -n 30
+```
+
+---
+
+<!-- SOURCE: chapters/phase_01_linux/05_industry_tradeoffs_best_practices.md -->
+
+# Phase 01 (Part 5) — Industry Application, Trade-Off Analyses, and Production Best Practices
+
+## 1.19 Industry-Level Application (Section D)
+
+Linux fundamentals are applied differently depending on company maturity, compliance exposure, and workload profile. Understanding *why* prevents over-engineering at a 5-person startup and under-engineering at a regulated bank.
+
+| Organization / Workload | Dominant Linux Choice | Operational Pattern |
+| :--- | :--- | :--- |
+| **Startups (Seed–Series A)** | Ubuntu 26.04 / 24.04 LTS on cloud VMs or managed containers | Fast baseline hardening (SSH keys, UFW, `unattended-upgrades`), `systemd` units or Docker Compose; avoid custom kernel/SELinux forks until scale demands it |
+| **B2B SaaS Companies** | Ubuntu LTS / Amazon Linux 2023 immutable Golden AMIs | Packer-baked OS images + SSM Session Manager (no public SSH port 22), centralized `journald` shipping, strict cgroup v2 memory caps |
+| **FinTech / Regulated Banks** | RHEL 10.3 / 9.9 (FIPS mode, STIG/CIS benchmarks) | Mandatory **SELinux Enforcing**, AIDE file-integrity monitoring, immutable `/boot` + auditd (`ausearch`), dual-approval break-glass root, signed SSH user certs |
+| **Product Engineering Orgs** | Mixed Ubuntu/AL2023 fleets + Debian-slim containers | Standardized `/opt` layout, reproducible `apt`/`dnf` mirrors, automated `shellcheck` gates in CI, fleet-wide `chrony` NTS sync |
+| **Large Enterprises** | RHEL 10 Image Mode (`bootc`) or Talos/Flatcar immutable Linux | OS treated as a signed, versioned container image deployed via GitOps; zero interactive SSH in production |
+| **Cloud-Native / Microservices** | Minimal container-optimized host OS (Bottlerocket, AL2023, COS) | Read-only root FS, `ephemeral` worker nodes replaced rather than patched in place ("cattle, not pets") |
+| **AI / GPU Infrastructure** | Ubuntu 26.04 / 24.04 LTS (`glibc`!) + NVIDIA driver / CUDA stack | Large NVMe scratch disks on **XFS**, `hugepages`, NUMA pinning, GPU device node permissions (`/dev/nvidia*`), `/dev/shm` sizing for PyTorch DataLoaders, high `LimitNOFILE` & `LimitMEMLOCK` |
+
+> **AI Engineering Reality Check:** Even in Kubernetes GPU clusters (Phases 17–18), almost every high-severity training/inference node failure traces back to Linux: CUDA/kernel driver mismatch after an unintended `unattended-upgrades` kernel bump (always `apt-mark hold` matched kernel/driver packages unless coordinated!), `/dev/shm` defaulting to 64 MB inside containers causing PyTorch NCCL crashes, or Page Cache eviction starving host RAM during safetensors weight loading.
+
+---
+
+## 1.20 Comprehensive Trade-Off Analyses (Section E)
+
+### E.1 Server OS Selection: Ubuntu LTS vs. Debian vs. RHEL vs. Alpine
+
+| Dimension | Ubuntu 26.04 / 24.04 LTS | Debian 13.8 (*Trixie*) | RHEL 10.3 | Alpine 3.25.1 |
+| :--- | :--- | :--- | :--- | :--- |
+| **Ecosystem / AI Support** | **Best** (NVIDIA/CUDA/cloud first-class) | Very good | Strong enterprise ISV support | Weak for Python/AI (`musl` wheel gaps) |
+| **Security & Compliance** | AppArmor, FIPS/CIS via Ubuntu Pro | AppArmor, conservative patching | **Best-in-class** SELinux, FIPS, post-quantum, Image Mode | Minimal attack surface (small pkg count) |
+| **Stability & Lifecycle** | 5 yrs free (10 yrs Pro ESM) | ~5 yrs LTS community | 10 yrs commercial SLA | ~2 yrs per minor branch |
+| **Image Footprint** | Medium (~28–75 MB container) | Small slim (~28 MB) | UBI-minimal available (~35–80 MB) | **Tiny (~5–8 MB)** |
+| **License / Support Cost** | Free (Pro optional) | Free | Paid subscription (Rocky/Alma free clones) | Free |
+| **Ops Complexity** | Low | Low | Medium (SELinux policy tuning) | Low–Medium (`musl`/BusyBox quirks) |
+
+**Decision Rule:** Default to **Ubuntu 26.04 LTS** (or 24.04 where vendor certs lag) for cloud VMs and GPU/AI nodes; **Debian 13 slim** for Python/JVM container bases; **RHEL 10.3** (or Rocky/Alma) for FIPS/regulated enterprises; **Alpine 3.25.1** strictly for static binaries (Go/Rust) or minimal proxies/tools with zero `glibc` dependencies.
+
+### E.2 Storage Filesystems: `ext4` vs. `XFS` vs. `btrfs`
+
+| Criterion | `ext4` | `XFS` | `btrfs` |
+| :--- | :--- | :--- | :--- |
+| **Throughput (large sequential / AI datasets)** | Good | **Excellent** | Good |
+| **Metadata concurrency** | Good | **Excellent** | Moderate |
+| **Offline shrink capability** | **Yes** | **No** | Yes (online) |
+| **Native snapshots & checksums** | No (pair with LVM) | No (pair with LVM) | **Yes** |
+| **Database random-write risk** | Very low | Very low | Higher (CoW fragmentation unless `nodatacow`) |
+
+**Decision Rule:** Use **`ext4` + LVM** on OS root and general-purpose app hosts; **`XFS`** on high-IOPS PostgreSQL/Kafka/ML-dataset volumes where you only ever grow capacity; **`btrfs`** primarily on developer laptops, snapshot backup targets, or specialized hosts.
+
+### E.3 Remote Access Strategy: Static SSH Keys vs. SSH CA Certificates vs. AWS SSM
+
+| Criterion | Static `~/.ssh/authorized_keys` | SSH CA Short-Lived Certs | Cloud Agent (AWS SSM / IAP) |
+| :--- | :--- | :--- | :--- |
+| **Inbound TCP/22 required?** | Yes (bastion/VPN) | Yes (bastion/VPN) | **No** (outbound HTTPS only) |
+| **Offboarding / Key revocation** | **Hard** (must scrub every host) | **Automatic** (TTL expires in hours!) | **Instant** (IAM revoke) |
+| **Auditability** | Basic (`LogLevel VERBOSE`) | Strong (cert principal + ID) | **Excellent** (session logs to S3/CloudWatch) |
+| **Setup complexity** | Very low | Medium (Vault/Step CA) | Low inside AWS |
+
+**Decision Rule:** Use **Ed25519 keys + `ProxyJump`** for small labs/bootstrapping (Phase 01), **SSH CA certificates** (HashiCorp Vault in Phase 15) for hybrid fleets, and **SSM Session Manager** (Phase 11) in AWS production where eliminating port 22 altogether satisfies zero-trust audits.
+
+### E.4 Service Manager: `systemd` vs. OpenRC (and `cron` vs. `systemd` Timers)
+
+- **`systemd` (Ubuntu, Debian, RHEL):** richer cgroups v2, sandboxing, socket activation, unified `journalctl`, native timers (`Persistent=true`, `RandomizedDelaySec=`), soft-reboot. Choose for **all production VMs and bare-metal servers**.
+- **OpenRC (Alpine):** tiny, simple, zero `systemd` footprint. Acceptable in lightweight appliances or niche VMs; unnecessary inside single-process containers (where PID 1 should be the app or `tini`).
+
+### E.5 Automation Language: Bash vs. Python
+
+- **Bash 5.2+/5.3+:** lowest friction for calling OS CLIs (`systemctl`, `df`, `tar`, `rsync`, `sshd -T`), zero extra runtime dependency. Fragile past ~150 lines or with nested JSON/HTTP retries.
+- **Python 3.13/3.14:** strongly preferable for APIs, JSON/YAML transformations, concurrency, exception hierarchies, and pytest-driven unit tests (covered in **Phase 04**).
+
+---
+
+## 1.21 Production Best Practices Checklist (Section G)
+
+### Security
+- [ ] **No root SSH, no password auth, no DSA keys**; enforce `Ed25519` keys + `AllowGroups` + `LogLevel VERBOSE`.
+- [ ] Verify effective OpenSSH settings via `sudo sshd -t && sudo sshd -T` (watch `50-cloud-init.conf` first-match-wins!).
+- [ ] Check **`ssh.socket` ListenStream** whenever changing ports on Ubuntu 24.04 / 26.04.
+- [ ] Non-interactive **system accounts** (`--system --shell /usr/sbin/nologin`); zero `NOPASSWD: ALL` in `/etc/sudoers.d/`.
+- [ ] **`umask 0027`** for service ops, **`0077`** for diagnostic/backup scripts; `0600` on secrets and private keys.
+- [ ] Run every custom service under **`systemd` sandboxing** (`NoNewPrivileges=true`, `ProtectSystem=strict`, `PrivateTmp=true`, `CapabilityBoundingSet=`).
+- [ ] Keep LSM **enforcing** (`AppArmor` on Ubuntu/Debian; `SELinux` on RHEL/AL2023) — fix policy labels, never disable globally.
+- [ ] Never pass secrets in CLI arguments (`ps aux` leaks `argv`); use `0600` `EnvironmentFile=` or secret managers.
+
+### Reliability, Fault Tolerance & High Availability
+- [ ] Separate `/var/log` and `/var/lib` mounts on production servers so runaway logs cannot wedge `/`.
+- [ ] Always use **UUIDs + `nofail`** in `/etc/fstab` and run `sudo findmnt --verify` before rebooting.
+- [ ] Enable **persistent `journald`** with hard caps (`SystemMaxUse=2G`, `MaxRetentionSec=30day`).
+- [ ] Configure **`chrony` (NTS)** on Ubuntu 26.04 / RHEL or synchronized NTP on 24.04 so TLS, JWT, and distributed logs never drift.
+- [ ] Wrap scheduled `cron` jobs with **`flock -n`**, or migrate to **`systemd` timers** (`Persistent=true`, `RandomizedDelaySec=`).
+- [ ] Set `SuccessExitStatus=143` on JVM `systemd` units so graceful `SIGTERM` stops never masquerade as crashes.
+
+### Scalability, Performance & Cost Optimization
+- [ ] Size JVM `-Xmx` to ~65–75% of `MemoryMax=` (cgroups v2) leaving headroom for metaspace, buffers, and threads.
+- [ ] Monitor **`MemAvailable`** (not `free`), **PSI (`/proc/pressure/*`)**, **inodes (`df -ih`)**, and **disk `await`** (`iostat -xz`).
+- [ ] Use **`noatime`** mount option on read-heavy SSD/NVMe data volumes to eliminate unnecessary metadata writes.
+- [ ] Avoid oversized idle VMs by tracking actual 95th-percentile CPU, PSS memory, and disk growth before right-sizing (FinOps discipline carried into Phase 11 & 20).
+- [ ] Version-control every config, script, and unit file; run `bash -n` and `shellcheck` automatically before rollout (automating manual checks sets up Ansible in Phase 05 and GitHub Actions in Phase 07!).
+
+---
+
+<!-- SOURCE: chapters/phase_01_linux/06_project_01_linux_toolkit.md -->
+
+# Phase 01 (Part 6) — Industry Project 01: NexusOps Linux Server Administration & Automation Toolkit
+
+> **Project Directory:** `projects/phase-01-linux-admin-toolkit/`  
+> **Target Environment:** Ubuntu 26.04 LTS (*Resolute Raccoon*) / Ubuntu 24.04 LTS (*Noble Numbat*), cross-compatible with Debian 13 & RHEL 10  
+> **Verified Test Harness:** GNU Bash 5.3.20 (offline unit/JSON/bundle tests); Linux-specific commands (`systemctl`, `sshd -T`, `journalctl`, `lsof`) verified against upstream docs for Ubuntu lab VM execution
+
+---
+
+## 1. Business Scenario
+
+**NexusFlow** is a growing B2B SaaS engineering startup preparing to launch its first production environment—beginning with a single cloud compute node (`nexus-app-01`, later joined by Nginx reverse proxies in Phase 02, Ansible fleets in Phase 05, Docker Compose stacks in Phase 09, AWS infrastructure in Phase 11, and Amazon EKS in Phase 12). Before deploying Java 25 / Spring Boot microservices or Python AI services onto this node, the Platform Engineering team must turn a raw Linux image into an **auditable, self-monitoring, hardened server baseline**.
+
+## 2. Business Problem
+
+Ad-hoc manual administration creates five recurring outages on early production servers:
+1. Unnoticed disk or **inode exhaustion** takes down databases and Java services overnight.
+2. **SSH drift** (cloud-init re-enabling `PasswordAuthentication yes`, `PermitRootLogin`, or Ubuntu `ssh.socket` port mismatches) exposes nodes to credential stuffing.
+3. Engineers share generic accounts or grant `NOPASSWD: ALL`, eliminating audit attribution.
+4. Crashed daemons remain dead for hours until customers report downtime.
+5. During incidents, engineers scramble for 30 minutes running random commands—and accidentally paste secrets into Slack tickets.
+
+## 3. Project Objectives
+
+Deliver a reusable, version-controlled, zero-external-dependency Bash toolkit (`nexus-toolkit`) that:
+- Reports CPU load/vCPU saturation, `MemAvailable%`, swap, root disk, failed `systemd` units, and NTP/Chrony sync with **Nagios/Icinga exit codes (`0/1/2/3`)** and **JSON output**.
+- Audits **both byte and inode usage**, `journald` footprint, and deleted-but-open file descriptors.
+- Audits effective **OpenSSH hardening** (`sshd -T` or offline config files) including `ssh.socket` port mismatches.
+- Summarizes security and stability anomalies from `journalctl` or plain auth log files.
+- Provisions human ops users (Ed25519 key, locked password) and non-login `--system` accounts idempotently.
+- Recovers stopped critical `systemd` units safely with bounded retries and cooldown.
+- Packages **mode-`0600` redacted diagnostic bundles** for rapid incident escalation.
+
+## 4. Functional Requirements
+
+| ID | Requirement | Implementing Component |
+| :--- | :--- | :--- |
+| FR-01 | Host health check returning `0/1/2/3` and valid JSON/text | `bin/syshealth.sh` |
+| FR-02 | Real-filesystem byte + inode check, `journald` size, optional `lsof +L1` | `bin/disk_guard.sh` |
+| FR-03 | OpenSSH effective-config audit using **first-match-wins** semantics + `ssh.socket` check | `bin/ssh_hardening_check.sh` |
+| FR-04 | Event counter for SSH auth failures, invalid users, `sudo` denials, OOM kills, failed units | `bin/log_audit.sh` |
+| FR-05 | Idempotent user/service-account onboarding rejecting `root` and DSA keys | `bin/user_onboard.sh` |
+| FR-06 | Bounded-retry watchdog for critical `systemd` services (`--dry-run` supported) | `bin/svc_watchdog.sh` |
+| FR-07 | Redacted, mode-`0600` `.tar.gz` incident diagnostic bundle | `bin/bundle_diag.sh` |
+| FR-08 | Safe `KEY=VALUE` configuration loader (no `source` code execution!) | `lib/common.sh` |
+
+## 5. Non-Functional Requirements
+
+- **Security:** `set -Eeuo pipefail`, strict quoting, no arbitrary `eval`/`source` config execution, `umask 0077` on diagnostics, basic secret redaction, least-privilege `sudoers.d`, `systemd` sandboxing (`ProtectSystem=strict`, `NoNewPrivileges=true`).
+- **Portability:** Compatible with GNU Bash 5.2+ and 5.3+ (Ubuntu 24.04/26.04, Debian 13, RHEL 10).
+- **Observability:** UTC ISO-8601 timestamps; structured JSON lines consumable by Loki/ELK/Prometheus exporters in Phase 14.
+- **Reliability:** Zero-overlap scheduling via `systemd` `.timer` (or `flock` cron fallback), bounded retry cooldowns, deterministic exit codes.
+- **Maintainability:** Modular `lib/` helpers separated from `bin/` CLI tools, automated offline unit test suite (`tests/test_toolkit.sh`), `Makefile` lint/test/install targets.
+- **Performance:** Each health check executes in `< 1 second` and consumes `< 128 MiB` RAM (`MemoryMax=128M`, `CPUQuota=25%`).
+
+## 6. Technology Selection
+
+| Layer | Choice | Rationale |
+| :--- | :--- | :--- |
+| Language | GNU Bash 5.2+ / 5.3+ | Native on every target VM; zero extra interpreter/pip dependency; ideal OS CLI glue (Phase 04 introduces Python for API/JSON-heavy automation) |
+| Scheduling | `systemd` `.service` + `.timer` | Built-in `Persistent=true`, `RandomizedDelaySec=30`, sandboxing, unified `journald` logs (`cron` provided only as non-`systemd` fallback) |
+| Logging | `systemd-journald` + `logrotate` | Structured persistent binary log with hard disk caps; ready for Phase 14 shipping |
+| Config format | Restricted `KEY=VALUE` | Eliminates arbitrary shell code injection from config files |
+| Testing | Custom Bash harness + `bash -n` + `shellcheck` + Python `json.loads` | Fast offline CI-ready validation without needing root or live VM mutations |
+
+## 7. Architecture Diagram
+
+```mermaid
+flowchart TB
+    subgraph SCHED["Scheduling & Triggers"]
+        TMR["systemd Timer (every 5m, Persistent=true, Jitter=30s)"]
+        CRN["Fallback: /etc/cron.d + flock (non-systemd only)"]
+        OPS["On-Call Engineer (SSH Ed25519 + scoped sudoers)"]
+    end
+
+    subgraph TK["/opt/nexus-toolkit (root:nexusops 0750)"]
+        LIB["lib/common.sh & lib/checks.sh (safe KV loader, JSON escape, thresholds)"]
+        B1["bin/syshealth.sh"]
+        B2["bin/disk_guard.sh"]
+        B3["bin/ssh_hardening_check.sh"]
+        B4["bin/log_audit.sh"]
+        B5["bin/user_onboard.sh"]
+        B6["bin/svc_watchdog.sh"]
+        B7["bin/bundle_diag.sh"]
+        B1 & B2 & B3 & B4 & B5 & B6 & B7 --> LIB
+    end
+
+    subgraph CFG["/etc/nexus-toolkit (0640)"]
+        TC["toolkit.conf"]
+        TE["thresholds.env"]
+    end
+
+    subgraph OS["Linux Host Kernel & Subsystems"]
+        PROC["/proc (meminfo, loadavg, pressure)"]
+        FS["Real Filesystems (df -P / df -Pi / lsof)"]
+        SSHD["OpenSSH (sshd -T / ssh.socket)"]
+        SYSD["systemd & journald"]
+        ACCT["/etc/passwd, /etc/group, ~/.ssh"]
+    end
+
+    subgraph OUT["Outputs & Escalation"]
+        JRN["Persistent journald (nexus-health)"]
+        DIAG["/var/lib/nexus-toolkit/diag/*.tar.gz (0600, redacted)"]
+        EXIT["Exit Codes: 0=OK | 1=WARN | 2=CRIT | 3=ERROR"]
+    end
+
+    TMR --> B1
+    CRN -.-> B1
+    OPS --> B2 & B3 & B4 & B5 & B6 & B7
+    TC & TE --> TK
+    B1 --> PROC & SYSD
+    B2 --> FS & SYSD
+    B3 --> SSHD
+    B4 --> SYSD
+    B5 --> ACCT
+    B6 --> SYSD
+    B7 --> PROC & FS & SYSD
+    B1 --> JRN & EXIT
+    B7 --> DIAG
+```
+
+## 8. Architecture Explanation
+
+- **Least-Privilege Split:** `nexus-toolkit-health.service` runs unprivileged as system user `nexusops` inside a strict `systemd` sandbox (`ProtectSystem=strict`, empty `CapabilityBoundingSet=`). Only actions modifying accounts (`user_onboard.sh`) or restarting daemons (`svc_watchdog.sh`) require root via scoped `sudo`.
+- **No-`source` Config Parsing:** `load_kv_config()` in `lib/common.sh` parses strictly `^[A-Z][A-Z0-9_]*=(.*)$` using `printf -v`, preventing accidental command execution if someone injects `$(...)` into a config file.
+- **Pure Testable Logic:** Core algorithms (`eval_threshold`, `parse_sshd_effective`, `calc_pct`, `is_valid_username`, `json_escape`) live in `lib/common.sh` and `lib/checks.sh` with zero side effects—enabling fast automated tests on both Linux hosts and developer laptops.
+- **Consistent Exit Contract:** `0` (OK), `1` (WARN), `2` (CRIT), `3` (Runtime/Usage Error) matches Nagios/Icinga conventions and maps cleanly onto CI checks and alert triggers.
+
+## 9. Infrastructure Requirements
+
+| Environment | vCPU | RAM | Disk | OS |
+| :--- | :---: | :---: | :---: | :--- |
+| Local Test / Dev | 1+ | 512 MB | 100 MB | Linux or Windows Git Bash 5.2+ / 5.3+ |
+| Lab VM (`nexus-lab-01`) | 2 | 2–4 GB | 20–25 GB | Ubuntu 26.04 LTS or 24.04 LTS (Multipass/Vagrant/EC2) |
+| Production Compute Node Baseline | 2–4 | 4–16 GB | 40 GB OS + separate `/var/log` & `/var/lib` LVM/XFS | Ubuntu 26.04 LTS / RHEL 10.3 |
+
+## 10. Complete Folder Structure
+
+```text
+projects/phase-01-linux-admin-toolkit/
+├── README.md
+├── Makefile
+├── config/
+│   ├── toolkit.conf.example
+│   └── thresholds.env.example
+├── lib/
+│   ├── common.sh
+│   └── checks.sh
+├── bin/
+│   ├── syshealth.sh
+│   ├── disk_guard.sh
+│   ├── ssh_hardening_check.sh
+│   ├── log_audit.sh
+│   ├── user_onboard.sh
+│   ├── svc_watchdog.sh
+│   └── bundle_diag.sh
+├── systemd/
+│   ├── nexus-toolkit-health.service
+│   ├── nexus-toolkit-health.timer
+│   ├── nexus-app-sample.service
+│   └── ssh-socket-port-override.conf.example
+├── ssh/
+│   └── 99-nexus-hardening.conf
+├── cron/
+│   └── nexus-toolkit-cron.example
+├── logrotate/
+│   └── nexus-toolkit.logrotate
+├── security/
+│   └── sudoers-nexus-ops.example
+└── tests/
+    ├── test_toolkit.sh
+    └── fixtures/
+        ├── sample_sshd_hardened.conf
+        ├── sample_sshd_weak.conf
+        └── sample_auth.log
+```
+
+## 11. Installation Instructions (Ubuntu 26.04 / 24.04 Lab VM)
+
+```bash
+# 1. Install minimal recommended utilities (no external runtime needed)
+sudo apt-get update && sudo apt-get install -y jq lsof sysstat shellcheck make tar
+
+# 2. Validate & run offline tests before installing anywhere
+cd projects/phase-01-linux-admin-toolkit
+chmod +x bin/*.sh tests/*.sh
+make test
+
+# 3. Install to /opt/nexus-toolkit, /etc/nexus-toolkit, and /etc/systemd/system
+sudo make install
+
+# 4. Verify systemd unit syntax & security score, then enable timer
+sudo systemd-analyze verify /etc/systemd/system/nexus-toolkit-health.service
+sudo systemd-analyze security nexus-toolkit-health.service | tail -n 10
+sudo systemctl enable --now nexus-toolkit-health.timer
+```
+
+## 12. Complete Source Code (Key Listings — Full Files in `projects/phase-01-linux-admin-toolkit/`)
+
+All executable source files are stored verbatim under `projects/phase-01-linux-admin-toolkit/` so the repository and book never drift. Key architectural excerpts are documented below; review the full files in the companion project directory for complete line-by-line code:
+
+- **`lib/common.sh`:** Safe `load_kv_config()`, UTC ISO logging (`text`/`json`), `json_escape()`, `worst_status()`, `is_uint()`, `is_valid_username()`, `require_root()`, `require_cmd()`.
+- **`lib/checks.sh`:** Pure helpers `eval_threshold()`, `parse_sshd_effective()` (OpenSSH first-match-wins stopping at `Match` blocks), `detect_os_name()`, and `calc_pct()`.
+- **`bin/syshealth.sh`:** Reads `/proc/meminfo` (`MemAvailable` with `MemFree` fallback for synthetic environments), `/proc/loadavg` normalized by `nproc`, space-safe `df -P /` percentage scanning, `systemctl list-units --state=failed`, and `timedatectl show -p NTPSynchronized`.
+- **`bin/disk_guard.sh`:** Iterates `df -P` and `df -Pi` skipping pseudo-filesystems (`tmpfs`, `devtmpfs`, `squashfs`, `overlay`, `udev`, `efivarfs`), checks `journalctl --disk-usage` in MiB, and optionally counts `lsof +L1` open-deleted handles.
+- **`bin/ssh_hardening_check.sh`:** Evaluates live `sshd -T` or offline `--config <file>` against 8 core controls (`PermitRootLogin`, `PasswordAuthentication`, `PermitEmptyPasswords`, `KbdInteractiveAuthentication`, `X11Forwarding`, `AllowAgentForwarding`, `MaxAuthTries <= 4`, `AllowGroups`/`AllowUsers`), plus Ubuntu `ssh.socket` port mismatch detection!
+- **`bin/log_audit.sh`:** Counts `ssh_failed`, `invalid_user`, `sudo_denied`, `oom_events`, and `service_failed` via `journalctl --since` or `--log-file`.
+- **`bin/user_onboard.sh`:** Rejects `root`, invalid usernames, and deprecated `ssh-dss` (DSA) keys; supports `--system` (`nologin`), locked human passwords (`passwd -l`), idempotent group/key insertion, `0700`/`0600` modes, and `--dry-run`.
+- **`bin/svc_watchdog.sh`:** Trims comma-separated unit names, runs bounded restart retries (`MAX_RESTARTS`, `RESTART_COOLDOWN_SEC`), supports `--dry-run` and JSON reporting.
+- **`bin/bundle_diag.sh`:** Runs under `umask 0077`, captures 12 diagnostic snapshots, pipes through `redact_stream()` masking passwords/tokens/Bearer headers/`AKIA...` keys, writes a mode-`0600` `.tar.gz`, and cleans temp files via global-scoped `EXIT` trap.
+
+> **Real Engineering Bug-Catching Lesson Built Into This Codebase:**  
+> During local unit testing under GNU Bash 5.3.20 with `set -Eeuo pipefail` and `IFS=$'\n\t'`, four real-world Bash defects were immediately caught and fixed:
+> 1. **`local` variables inside `EXIT` traps:** `local tmp_log` goes out of scope when `main()` returns *before* the global `EXIT` trap runs, throwing `unbound variable` under `set -u`. Fixed by declaring `TMP_LOG=""`, `TMP_CFG=""`, and `WORK_DIR=""` at global scope.
+> 2. **`printf '-1'`:** `printf` treats `-1` as an unknown flag! Fixed with `printf '%s' '-1'`.
+> 3. **`IFS=$'\n\t'` breaking `read -r a b c`:** Removing space from global `IFS` causes multi-field `read` calls to stuff the entire line into the first variable! Fixed with explicit `IFS=' ' read -r ...` at every space-delimited read.
+> 4. **Filesystems with spaces in `df -P /`:** Hardcoding `$5` breaks when the filesystem column contains spaces (e.g., `C:/Program Files/Git` or mapped names). Fixed by scanning fields for `^[0-9]+%$`.
+
+## 13. Complete Configuration Files
+
+Companion configuration files shipped in `projects/phase-01-linux-admin-toolkit/`:
+- `config/toolkit.conf.example` → `/etc/nexus-toolkit/toolkit.conf` (`0640`, `root:nexusops`)
+- `config/thresholds.env.example` → `/etc/nexus-toolkit/thresholds.env` (`0640`)
+- `systemd/nexus-toolkit-health.service` & `.timer` → `/etc/systemd/system/`
+- `systemd/nexus-app-sample.service` → hardened reference unit for Java 25 / Spring Boot microservices (Phase 02+)
+- `systemd/ssh-socket-port-override.conf.example` → drop-in template for Ubuntu 24.04/26.04 `ssh.socket`
+- `ssh/99-nexus-hardening.conf` → OpenSSH 9.6p1/10.2p1 drop-in (rename to `01-` if `50-cloud-init.conf` conflicts!)
+- `cron/nexus-toolkit-cron.example` → `flock`-guarded fallback for non-`systemd` hosts
+- `logrotate/nexus-toolkit.logrotate` → daily rotation, `compress`, `delaycompress`, 14-day retention
+- `security/sudoers-nexus-ops.example` → least-privilege `Cmnd_Alias` drop-in (`visudo -cf` verified!)
+
+## 14. Step-by-Step Implementation Order
+
+1. Create project layout (`lib/`, `bin/`, `config/`, `systemd/`, `ssh/`, `cron/`, `logrotate/`, `security/`, `tests/fixtures/`).
+2. Implement `lib/common.sh` and `lib/checks.sh` first so every script shares error handling and exit codes.
+3. Implement read-only checks (`syshealth.sh`, `disk_guard.sh`, `ssh_hardening_check.sh`, `log_audit.sh`).
+4. Implement mutation/recovery tools (`user_onboard.sh`, `svc_watchdog.sh`) with `--dry-run` defaults.
+5. Implement `bundle_diag.sh` with `umask 0077`, secret redaction, and `EXIT` trap cleanup.
+6. Write offline fixtures + `tests/test_toolkit.sh`, run `make test`, and fix every defect before deploying.
+7. Install onto the Ubuntu lab VM via `sudo make install`, harden OpenSSH (**keep recovery Terminal 1 open!**), and validate `systemctl list-timers`.
+
+## 15. Execution Commands
+
+```bash
+# Daily host checks (text and JSON)
+/opt/nexus-toolkit/bin/syshealth.sh
+/opt/nexus-toolkit/bin/syshealth.sh --json --config /etc/nexus-toolkit/toolkit.conf
+sudo /opt/nexus-toolkit/bin/disk_guard.sh --check-deleted
+sudo /opt/nexus-toolkit/bin/ssh_hardening_check.sh
+sudo /opt/nexus-toolkit/bin/log_audit.sh --since "24 hours ago"
+
+# Dry-run account onboarding before mutating the host
+/opt/nexus-toolkit/bin/user_onboard.sh --user alice --group nexusops --ssh-key-file ./alice.pub --dry-run
+
+# Watchdog dry-run check & redacted incident bundle
+/opt/nexus-toolkit/bin/svc_watchdog.sh --services "ssh.socket,chronyd,systemd-journald" --dry-run
+sudo /opt/nexus-toolkit/bin/bundle_diag.sh --out-dir /var/lib/nexus-toolkit/diag
+
+# Inspect timer execution and logs
+systemctl list-timers nexus-toolkit-health.timer
+journalctl -u nexus-toolkit-health.service -n 20 --no-pager
+```
+
+## 16. Testing and Validation
+
+All offline syntax checks (`bash -n`), 25 unit assertions (`tests/test_toolkit.sh`), strict Python `json.loads()` validation, and redacted diagnostic bundle generation were executed locally against **GNU Bash 5.3.20**.
+
+```text
+# 1. Syntax checks across all 10 shell scripts (GNU bash 5.3.20):
+OK: bin\bundle_diag.sh        OK: bin\svc_watchdog.sh     OK: lib\common.sh
+OK: bin\disk_guard.sh         OK: bin\syshealth.sh        OK: tests\test_toolkit.sh
+OK: bin\log_audit.sh          OK: bin\user_onboard.sh
+OK: bin\ssh_hardening_check.sh OK: lib\checks.sh
+
+# 2. Offline unit test suite (tests/test_toolkit.sh):
+=== Running NexusOps Phase 01 Toolkit Test Suite ===
+  [PASS] eval_threshold OK
+  [PASS] eval_threshold WARN val
+  [PASS] eval_threshold WARN rc
+  [PASS] eval_threshold CRIT val
+  [PASS] eval_threshold CRIT rc
+  [PASS] eval_threshold invalid rc
+  [PASS] json_escape quotes+backslash
+  [PASS] valid username alice
+  [PASS] invalid username Upper
+  [PASS] invalid username injection
+  [PASS] calc_pct 3/4
+  [PASS] calc_pct divide by zero
+  [PASS] load_kv_config int
+  [PASS] load_kv_config quoted string
+  [PASS] ssh_hardening hardened fixture PASS
+  [PASS] ssh_hardening weak fixture FAIL
+  [PASS] log_audit ssh_failed=1
+  [PASS] log_audit oom_events=1
+  [PASS] log_audit service_failed=1
+  [PASS] log_audit critical exit code 2
+  [PASS] user_onboard rejects DSA key
+  [PASS] user_onboard rejects root
+  [PASS] user_onboard dry-run Ed25519 succeeds
+  [PASS] syshealth --help
+  [PASS] syshealth emits JSON checks
+=== Summary: PASS=25 FAIL=0 ===
+
+# 3. Strict Python json.loads() validation (all 5 JSON payloads parsed cleanly):
+JSON OK [ssh_hardened] rc=0: {"ts":"2026-12-23T09:26:25Z","source":"tests/fixtures/sample_sshd_hardened.conf","exit_code":0,"finding_count":0,"findings":[]}
+JSON OK [ssh_weak]     rc=2: finding_count=7 (permitrootlogin, passwordauthentication, kbdinteractiveauthentication, x11forwarding, allowagentforwarding, maxauthtries, allowgroups)
+JSON OK [log_audit]    rc=2: {"counts":{"ssh_failed":1,"invalid_user":1,"sudo_denied":1,"oom_events":1,"service_failed":1}}
+JSON OK [syshealth]    rc=2: valid JSON (disk_root=69% OK; systemd_failed/ntp_sync gracefully SKIP on non-systemd host)
+JSON OK [disk_guard]   rc=0: valid JSON (bytes/inodes/journal_mib gracefully handled on non-systemd host)
+
+# 4. Diagnostic bundle generation (POSIX temp directory under Git Bash, exit 0):
+ARCHIVE=/tmp/tmp.Amnl7chO9b/nexus-diag-DESKTOP-80OK1HL-20261223T092841Z.tar.gz
+  01_os_kernel.txt | 02_uptime_cpu.txt | 03_memory_pressure.txt | 04_disk_inodes.txt | 11_syshealth.json | 12_disk_guard.json
+```
+
+*(Note: `05_sockets.txt` through `10_time_sync.txt` appear automatically on Linux hosts where `ss`, `systemctl`, `journalctl`, `dmesg`, and `timedatectl` exist. On Linux ext4/XFS, `chmod 0600` sets `-rw-------`; Windows NTFS under Git Bash does not enforce POSIX mode bits.)*
+
+> **Testing Boundary (Honesty Note):** Live `systemd-analyze`, `sshd -T`, `systemctl is-active ssh.socket`, `journalctl`, and `lsof +L1` checks require a real Linux VM kernel/PID 1 `systemd` host and must be run during your lab deployment step (Section 11).
+
+## 17. Failure Simulation Drills
+
+1. **Weak SSH Regression:** Edit `/etc/ssh/sshd_config.d/00-bad.conf` with `PasswordAuthentication yes` (do *not* reload `sshd`!). Run `sudo /opt/nexus-toolkit/bin/ssh_hardening_check.sh` → confirm exit code `2` flags `passwordauthentication` due to first-match-wins. Remove file and re-run → exit `0`.
+2. **Watchdog Recovery:** On a disposable lab VM, stop a non-critical test service (e.g., `sudo systemctl stop cron`), run `sudo /opt/nexus-toolkit/bin/svc_watchdog.sh --services cron`, confirm automatic restart and exit code `1` (recovered).
+3. **Diagnostic Secret Redaction:** Confirm `bundle_diag.sh` creates a mode-`0600` `.tar.gz` and test `redact_stream` with synthetic `API_KEY=demo123` / `AKIAIOSFODNN7EXAMPLE` strings to ensure output contains `[REDACTED]`.
+4. **Inode / Deleted-Open File Drill:** Combine with Advanced Exercises #9 and #10 and verify `disk_guard.sh --check-deleted` flags the issue immediately.
+
+## 18. Troubleshooting the Toolkit Itself
+
+- **`Config file not found` / `Permission denied`:** Verify `/etc/nexus-toolkit/toolkit.conf` is owned `root:nexusops` mode `0640` and the running user is in `nexusops`.
+- **Unit exits cleanly but timer never runs:** Check `systemctl is-enabled nexus-toolkit-health.timer` and `systemctl list-timers --all`.
+- **`ssh_hardening_check.sh` fails with `sshd -T` error:** `sshd -T` requires root privileges to read host keys; run with `sudo` or pass `--config <file>`.
+- **JSON parsing errors in downstream pipelines:** Inspect `stderr` separately from `stdout`—logs go strictly to `stderr`, JSON payloads strictly to `stdout`.
+
+## 19. Security Implementation Summary
+
+- Zero `eval` / zero `source` on config files.
+- Strict POSIX username validation + explicit `root` block + DSA key rejection.
+- Hardened `systemd` service unit (`CapabilityBoundingSet=`, `ProtectSystem=strict`, `NoNewPrivileges=true`, `PrivateTmp=true`).
+- OpenSSH 9.6/10.2 drop-in enforcing key-only, `AllowGroups`, `LogLevel VERBOSE`, and no agent/X11 forwarding.
+- Diagnostic bundles written with `umask 0077` → `0600` archive + pattern-based secret redaction *(always do a manual review before sharing bundles externally; regex redaction is defense-in-depth, not infallible!)*.
+- Scoped `sudoers.d` forbidding `ALL` and GTFOBins shells.
+
+## 20. Performance Optimization
+
+- Replaced external `bc` dependency with built-in integer math and a single `awk` invocation.
+- Timer includes `RandomizedDelaySec=30` so deploying this toolkit onto 500 nodes (Phase 05 Ansible!) never creates a synchronized CPU/log spike at `:00`.
+- `MemoryMax=128M` and `CPUQuota=25%` guarantee health probes can *never* starve production Spring Boot or AI workloads.
+
+## 21. Cost Analysis (Indicative AWS Lab/Prod Pricing Context)
+
+- **Software license cost:** **$0** (GNU Bash, `systemd`, OpenSSH, Ubuntu LTS community support).
+- **Compute overhead per node:** `< 0.5%` single vCPU burst for `< 1s` every 5 minutes — effectively **$0 incremental compute cost** on existing nodes.
+- **Storage overhead:** Persistent `journald` capped at `2G` + rotated toolkit logs (`< 100 MB`) ≈ negligible (`~$0.16–$0.20/month` on gp3 EBS at typical `$0.08/GB-mo`).
+- **Operational ROI:** Prevents multi-hour outages from silent disk/inode exhaustion, SSH lockouts, and slow incident triage—saving thousands of dollars per prevented incident. *(Phase 11 covers exact regional cloud pricing calculators and FinOps budgets.)*
+
+## 22. Production Deployment Strategy
+
+1. Validate in CI (`bash -n`, `shellcheck`, `tests/test_toolkit.sh`) — automated in **Phase 07**.
+2. Package & distribute via **Ansible role** across dev → staging → prod — implemented in **Phase 05**.
+3. Wire JSON outputs into **Prometheus node_exporter textfile collector / Loki** — implemented in **Phase 14**.
+4. Bake OS baseline into **Golden AMI** with Packer/Terraform — implemented in **Phase 10–11**.
+5. Replace static SSH keys with **Vault SSH CA or AWS SSM** — implemented in **Phase 11 & 15**.
+
+## 23. Final Deliverables
+
+- Executable, tested toolkit under `projects/phase-01-linux-admin-toolkit/` (7 `bin/` tools, 2 `lib/` modules, 4 `systemd/` files, SSH drop-in, cron fallback, logrotate, `sudoers.d` template, `Makefile`, `README.md`, 3 test fixtures, automated test suite).
+- Passing offline validation (`bash -n` across all 10 `.sh` files, 25/25 unit assertions, strict JSON validation, bundle archive smoke test).
+
+## 24. Interview Discussion (Talking Points for This Project)
+
+When presenting **NexusOps Toolkit** in a DevOps/Platform/SRE interview, highlight:
+1. **Security engineering choices:** Why you wrote a safe `KEY=VALUE` parser instead of `source`, why `umask 0077` + redaction matters in support bundles, and why you caught first-match-wins `sshd_config.d` precedence (`50-cloud-init.conf`).
+2. **Real debugging rigor:** How automated tests caught `local` variables dying before `EXIT` traps, `printf '-1'` flag parsing, and `IFS=$'\n\t'` breaking space-delimited `read`.
+3. **Production readiness & evolution:** How a Bash single-node baseline cleanly bridges to **Ansible fleets (Phase 05)**, **Python automation (Phase 04)**, **GitHub Actions `shellcheck` gates (Phase 07)**, and **Prometheus/Loki observability (Phase 14)**.
+
+---
+
+<!-- SOURCE: chapters/phase_01_linux/07_exercises_and_interviews.md -->
+
+# Phase 01 (Part 7) — Practical Exercises and Interview Preparation
+
+## 1.23 Hands-On Practical Exercises (Section H)
+
+Complete these drills on a **disposable Ubuntu 26.04 LTS or 24.04 LTS lab VM** (Multipass/Vagrant/EC2 snapshot). Record commands, outputs, and verification checks in your engineering lab notebook.
+
+### Beginner Exercises
+
+1. **OS & Kernel Fingerprint:** Capture `/etc/os-release`, kernel version (`uname -srmo`), PID 1 binary, CPU architecture, vCPU count (`nproc`), RAM (`free -h`), and time-sync daemon (`chrony` vs. `systemd-timesyncd`). Write a short explanation of why `/bin/sh` differs between Ubuntu (`dash`) and RHEL (`bash`).
+2. **Inode & Hard/Soft Link Lab:** Inside `/tmp/linklab`, create `data.txt`, a hard link `data-hard.txt`, and a symlink `data-sym.txt`. Inspect inodes with `ls -lia`. Delete `data.txt` and prove which link retains the data and which becomes dangling. Explain why a deleted 10 GB open log still holds disk space.
+3. **Least-Privilege Account & `umask`:** Create system group `labsvc` and non-login service account `labapp`. Set `umask 0027`, create a file and directory, verify resulting octal modes (`stat -c '%a %n'`), and explain why `0640` / `0750` appeared instead of `0666` / `0777`.
+4. **Process & Signal Handling:** Launch `sleep 300 &`, inspect `/proc/$!/status` and `/proc/$!/cmdline`, suspend it (`SIGSTOP`), resume it (`SIGCONT`), then terminate cleanly (`SIGTERM`). Verify exit status `143` (`128 + 15`) when waiting on it.
+
+### Intermediate Exercises
+
+5. **Safe SSH Port Migration under `ssh.socket`:** On an Ubuntu 24.04/26.04 VM, change SSH to listen on port `2222` using **both** `/etc/ssh/sshd_config.d/01-port.conf` and a `systemd` drop-in override on `ssh.socket`. Keep Terminal 1 open, confirm via `sudo ss -tlnp`, verify login from Terminal 2, and run `bin/ssh_hardening_check.sh`. Revert cleanly afterward.
+6. **Hardened `systemd` Service + Timer:** Convert a custom Bash probe script into a sandboxed `oneshot` `.service` (`ProtectSystem=strict`, `NoNewPrivileges=true`, `MemoryMax=64M`, `PrivateTmp=true`) triggered every 2 minutes by a `.timer` with `Persistent=true` and `RandomizedDelaySec=15`. Compare its `systemd-analyze security` score before and after hardening.
+7. **LVM Live Expansion:** Attach a second 2 GB virtual disk (or loop device in a lab VM), create PV → VG (`vg_lab`) → LV (`lv_data`, 1 GB), format as `ext4`, mount via **UUID + `nofail`** in `/etc/fstab`, validate with `sudo findmnt --verify`, then grow it live to 1.8 GB with `lvextend -r` without unmounting.
+8. **Toolkit CI Simulation:** Extend `projects/phase-01-linux-admin-toolkit/tests/test_toolkit.sh` to add a new unit test checking `parse_sshd_effective` ignores lines inside a `Match User backup` block. Run `bash -n` and `shellcheck` (on Linux) and verify exit code `0`.
+
+### Advanced Exercises
+
+9. **Simulate & Diagnose Inode Exhaustion:** Create a 20 MB loop-backed `ext4` image formatted with a tiny inode count (`mkfs.ext4 -N 1024`), mount at `/mnt/inode-lab`, exhaust all inodes with `touch`, verify `df -h` still shows ample free MB while `df -i` hits `100%` and file creation fails with `No space left on device`. Identify the culprit directory using `find` and safely recover.
+10. **Deleted-Open-File Outage Drill:** Launch `tail -f` / Python script holding an open write descriptor to `/tmp/big.log` (~100 MB), `rm` the file, prove `df` vs. `du` mismatch, locate the offending PID/FD with `sudo lsof +L1`, truncate safely via `: > /proc/<pid>/fd/<fd>`, and verify blocks return immediately without killing the process.
+11. **OOM Killer vs. Cgroup v2 Limit:** Run a memory-allocating Python process inside `systemd-run --unit=oom-lab -p MemoryMax=64M -p MemorySwapMax=0 python3 -c "x = bytearray(128*1024*1024)"`. Verify exit status `137`, inspect `journalctl -k` and `systemctl status oom-lab`, and explain why the host itself stayed healthy.
+12. **Break-Fix Boot Recovery & Postmortem:** On a **snapshot-backed disposable VM**, add a deliberately wrong UUID (without `nofail`) to `/etc/fstab`, reboot into emergency mode, diagnose with `journalctl -xb`, remount `/` read-write if needed, fix `/etc/fstab`, validate via `findmnt --verify`, reboot cleanly, and write a 1-page blameless postmortem listing preventive guardrails.
+
+---
+
+## 1.24 Interview Preparation (Section I)
+
+### Fundamental Questions
+
+**Q1. What is the difference between kernel space and user space, and how does an application cross between them?**  
+*Answer:* Hardware privilege rings (`Ring 0` vs. `Ring 3` on `x86_64`, `EL1` vs. `EL0` on `arm64`) isolate the kernel from applications. User-space programs (Java JVM, Python, Nginx) cannot touch hardware or arbitrary memory directly; they invoke **system calls** (`openat`, `read`, `clone`, `mmap`, `epoll_wait`) usually through `glibc`/`musl`, triggering a controlled CPU trap into kernel mode where VFS, scheduler, memory, network, and LSM checks execute before returning results to user space.
+
+**Q2. Explain the difference between a hard link and a symbolic link.**  
+*Answer:* A hard link is a second directory entry pointing to the **same inode number** (cannot cross filesystems or link directories; data persists until both link count and open file-descriptor count reach `0`). A symlink is a separate inode storing a **target pathname string** (works across filesystems and directories; becomes dangling if the target moves or is deleted).
+
+**Q3. What does `free -h`'s `available` column mean versus `free`?**  
+*Answer:* Linux opportunistically fills unused RAM with reclaimable **Page Cache** (`buff/cache`) to accelerate disk I/O. Low `free` RAM is normal and healthy. `available` estimates how much memory new applications can allocate immediately (reclaiming clean caches/slabs) without heavy swapping or invoking the OOM killer.
+
+**Q4. Explain POSIX permissions `2770` and `1777`.**  
+*Answer:* `2770` sets **SGID** (`2`) + `rwx` owner + `rwx` group + none others—on a shared directory, newly created files automatically inherit the directory's group instead of the creator's primary group. `1777` sets the **sticky bit** (`1`) + world `rwx` (used on `/tmp`): anyone may create files, but only the file owner, directory owner, or `root` can delete or rename someone else's file.
+
+### Intermediate Questions
+
+**Q5. Why did EEVDF replace CFS in Linux 6.6, and what is `sched_ext`?**  
+*Answer:* While CFS balanced proportional CPU fairness using red-black trees and heuristics, it struggled to guarantee crisp latency for mixed interactive/request-serving workloads. **EEVDF** (*Earliest Eligible Virtual Deadline First*) became the default `SCHED_NORMAL` scheduler in Linux 6.6, adding **eligibility lag** and **virtual deadlines** so latency-sensitive tasks preempt cleanly. **Linux 6.12** added **`sched_ext`**, allowing teams to load custom BPF CPU schedulers at runtime with EEVDF serving as the automatic safe fallback if the BPF scheduler faults or unloads.
+
+**Q6. What is the difference between a zombie process (`Z`) and a process in uninterruptible sleep (`D`)? How do you fix each?**  
+*Answer:* A **zombie** has already terminated and holds **zero RAM/CPU**—only a PID slot waiting for its parent to reap its exit code via `wait()`. `kill -9` does nothing because it is already dead; you fix or restart its **parent** (`PPID`). A **`D`-state** process is blocked inside kernel space waiting for I/O (stalled disk, hung NFS). Even `SIGKILL` is deferred until the kernel I/O returns or times out; diagnose storage/NFS with `iostat -xz`, `dmesg`, and `/proc/<pid>/wchan`.
+
+**Q7. Why do `chmod 0644` files sometimes still fail with `Permission denied`?**  
+*Answer:* Check four things in order: (1) missing execute (`x`) traversal bit on *any* parent directory (`namei -l /path`), (2) **AppArmor** or **SELinux** Mandatory Access Control denial (`aa-status` / `ausearch -m avc`), (3) filesystem mounted read-only (`findmnt` — kernel may remount `ro` after I/O errors), or (4) immutable attribute (`lsattr` showing `i`).
+
+**Q8. Why should you prefer `systemd` timers over `cron` on modern Linux VMs?**  
+*Answer:* `systemd` timers offer `Persistent=true` (catches up missed runs after downtime), `RandomizedDelaySec=` (prevents fleet thundering herds), sub-minute precision, automatic non-overlap, built-in cgroup resource limits and sandboxing (`MemoryMax=`, `ProtectSystem=strict`), and unified observability (`systemctl list-timers`, `journalctl -u`). Use `cron` only for legacy or non-`systemd` environments.
+
+### Advanced & Security Questions
+
+**Q9. What changed in OpenSSH 10.0/10.2 compared to older OpenSSH 8.x/9.x releases, and why does it matter for production fleets?**  
+*Answer:* OpenSSH 10.0/10.2 (Debian 13 / Ubuntu 26.04) made three major shifts: (1) **complete removal of DSA (`ssh-dss`)**, breaking legacy automation keys; (2) hybrid **post-quantum key exchange (`mlkem768x25519-sha256`)** enabled by default to counter "harvest now, decrypt later" attacks; and (3) privilege-separation split moving pre-authentication parsing into a dedicated **`sshd-auth`** binary (paired with `sshd-session` from 9.8), unloading untrusted pre-auth memory immediately after authentication completes. Also watch banner parsing scripts expecting `OpenSSH_9*` instead of `OpenSSH_10*`.
+
+**Q10. How do Ubuntu 24.04/26.04 `ssh.socket` activation and `50-cloud-init.conf` commonly break SSH hardening?**  
+*Answer:* Two classic traps: First, editing `Port 2222` in `/etc/ssh/sshd_config` alone fails because `ssh.socket` controls port binding—you must also override `ListenStream=` in a `ssh.socket` drop-in, run `daemon-reload`, and restart `ssh.socket`. Second, OpenSSH applies **first-match-wins** across `/etc/ssh/sshd_config.d/*.conf`; a cloud-init `50-cloud-init.conf` setting `PasswordAuthentication yes` silently overrides `99-nexus-hardening.conf`! Always prefix hardening drop-ins earlier (`01-`) or clean conflicting files, and verify *effective* values with `sudo sshd -T`.
+
+**Q11. How do cgroups v2 and namespaces relate to Docker and Kubernetes?**  
+*Answer:* Containers are regular Linux processes wrapped in **namespaces** (isolating visibility of PIDs, network interfaces, mounts, IPC, UTS hostname, users, cgroups) and **cgroups v2** (unified `/sys/fs/cgroup` enforcing `cpu.max`, `memory.max`, `memory.high`, `io.max`, `pids.max`, and exposing Pressure Stall Information in `/proc/pressure/*`). `systemd` itself uses cgroups v2, which is why applying `MemoryMax=` and `CPUQuota=` in Phase 01 directly builds intuition for Kubernetes `resources.limits` in Phase 12.
+
+### Scenario-Based & Production Troubleshooting Questions
+
+**Q12. Scenario: A production Spring Boot server returns `No space left on device`, alerts fire, yet `df -h` shows `/` is only 58% full. Walk through your exact investigation.**  
+*Answer:* First, run `df -ih` to check **inode exhaustion** (millions of tiny temp/session/cache files); if near 100%, identify the top directory using `find / -xdev -printf '%h\n' | sort | uniq -c | sort -rn | head -n 10` and remove files with `find <dir> -type f -delete` (avoiding `rm *` which hits `ARG_MAX`). Second, if inodes are fine, check read-only remounts (`findmnt`), reserved ext4 root blocks (`tune2fs -l`), or quota limits (`repquota -a`), and check `/tmp` / separate mounts (`/var/lib`, `/var/log`) where the write actually occurred!
+
+**Q13. Scenario: Load average jumped from `1.2` to `32.0` on an 8-vCPU host running FastAPI + PostgreSQL, yet `top` shows CPU idle is `84%`. Explain and diagnose.**  
+*Answer:* On Linux, load average includes **both runnable (`R`) and uninterruptible I/O sleep (`D`)** processes. High load + high idle CPU points straight to **I/O blocking (disk/NFS saturation or stalled EBS volume)** or heavy lock/device waits. Confirm with `vmstat 1 5` (high `b` and `wa`), `ps -eo pid,stat,wchan,comm | awk '$2 ~ /D/'`, `iostat -xz 1 3` (high `await` / `%util`), and `dmesg -T` for NVMe/storage timeouts.
+
+**Q14. Scenario: A container running a Java 25 service with `-Xmx4g` inside a `4Gi` cgroup keeps disappearing every few hours with exit code `137` and no Java stack trace.**  
+*Answer:* Exit code `137` = `128 + 9` (`SIGKILL`), almost always the **cgroup v2 OOM killer** (`sudo journalctl -k -g "Memory cgroup out of memory"`). Setting `-Xmx4g` inside a `4Gi` limit leaves **zero room for non-heap JVM memory** (Metaspace, Direct ByteBuffers, thread stacks, GC structures, CodeCache, native libs). Fix by setting `-Xmx2800m` (~65–70% of limit) or raising `MemoryMax=` to `6Gi`, adding `-XX:+ExitOnOutOfMemoryError`, and inspecting native memory tracking (`-XX:NativeMemoryTracking=summary`).
+
+### Architecture Design Question
+
+**Q15. Design a standardized, secure Linux base-image and Day-2 host-operations blueprint for 50 cloud VMs running Spring Boot microservices and Python AI inference services.**  
+*Answer:* (1) **Golden OS baseline:** Ubuntu 26.04 LTS (consistent `glibc` for JVM + CUDA/PyTorch) with LVM or dedicated **XFS** data/log volumes mounted via UUID + `nofail` + `noatime`; pin kernel + NVIDIA driver versions on GPU nodes. (2) **Access & identity:** zero inbound port 22 via AWS SSM (or bastion + short-lived SSH CA certs / Ed25519 + `AllowGroups nexusops` + `01-` hardened `sshd_config.d`), non-login system accounts (`nexusapp`, `nexusops`), least-privilege `sudoers.d` aliases. (3) **Service isolation:** sandboxed `systemd` units (`NoNewPrivileges=true`, `ProtectSystem=strict`, `MemoryMax=`, `CPUQuota=`, `SuccessExitStatus=143`) with secret delivery via `0600` files populated from Secrets Manager/Vault. (4) **Observability & automation:** persistent capped `journald`, `chrony` with NTS, `syshealth.sh`/`disk_guard.sh` JSON probes on `systemd` timers (later scraped by Prometheus in Phase 14), redacted `bundle_diag.sh` for incidents, and configuration drift eliminated via Ansible (Phase 05) → Packer/Terraform (Phase 10) → Kubernetes (Phase 12).
+
+---
+
+<!-- SOURCE: chapters/phase_01_linux/08_phase01_summary_and_references.md -->
+
+# Phase 01 Summary, Checkpoints, and Handoff to Phase 02
+
+## Topics Covered (All 20 of 20 Completed)
+
+| # | Topic | Section |
+| :---: | :--- | :--- |
+| 1–2 | Introduction to Linux & Distributions (Ubuntu 26.04/24.04, Debian 13.8, RHEL 10.3, Alpine 3.25.1) | 1.1 |
+| 3–4 | Linux Architecture, Kernel vs. User Space, Syscalls, LSM Hooks | 1.2 |
+| 5 | Shell, Terminal, TTY/PTY, `/bin/sh` (`dash`) vs. `bash` | 1.3 |
+| 6 | Filesystem Hierarchy (FHS 3.0, `/usr`-merge, virtual `/proc`, `/sys`, `/dev`) | 1.4 |
+| 7 | File/Directory Operations, Inodes, Hard Links vs. Symlinks, Open-Deleted Files | 1.5 |
+| 8 | POSIX Permissions, `umask`, SUID/SGID/Sticky, ACLs, `chattr`, AppArmor/SELinux | 1.6 |
+| 9 | Users, Groups, `/etc/passwd` & `/etc/shadow`, Service Accounts, Scoped `sudoers.d` | 1.7 |
+| 10 | Process Management, `clone`/`execve`, States (`R/S/D/T/Z`), Signals, `/proc/<pid>` | 1.8 |
+| 11 | CPU (`EEVDF`, `sched_ext`), Memory (Page Cache, `MemAvailable`, Swap, OOM), cgroups v2, Namespaces | 1.9 |
+| 12 | Disk Management, Block Devices, GPT/MBR, `ext4`/`XFS`/`btrfs`, LVM, UUID `/etc/fstab` | 1.10 |
+| 13 | `systemd`, PID 1 Boot, Targets, Drop-in Overrides, Sandboxing, `systemd-analyze security` | 1.11 |
+| 14 | Package Management (`apt`/`dnf`/`apk`), Signed Repos, Version Locking | 1.12 |
+| 15 | OpenSSH 9.6/10.2 (`ssh.socket`, `sshd-auth`, DSA removal, `mlkem768x25519-sha256`, `ProxyJump`) | 1.13 |
+| 16 | Log Management, Persistent `journald`, `rsyslog`, `logrotate`, Chrony 4.8 NTS | 1.14 |
+| 17 | Cron Jobs (`flock`) vs. `systemd` Timers (`Persistent=true`, jitter) | 1.15 |
+| 18 | Environment Variables, Login vs. Non-Login Shells, Secret Hygiene | 1.16 |
+| 19 | Production Bash 5.2+/5.3+ Scripting (`set -Eeuo pipefail`, `trap`, arrays, `shellcheck`) | 1.17 |
+| 20 | Systematic Linux Troubleshooting (USE Method, 60-Second Triage, Top 10 Incidents) | 1.18 |
+
+## Teaching Standard Checklist (A–I)
+
+- [x] **A. Fundamentals** — internals, purpose, when to use / avoid across every core domain
+- [x] **B. Architecture** — 8+ Mermaid diagrams (kernel/syscall, FHS, inodes, process states, memory/OOM, storage/LVM, `systemd` boot, SSH 10+ handshake, logging pipeline, triage flowchart, Project 01 architecture)
+- [x] **C. Technical Implementation** — verified December 2026 commands, configs, hardened `systemd` unit, OpenSSH drop-in, runnable project
+- [x] **D. Industry-Level Application** — startups, SaaS, FinTech, product orgs, enterprises, cloud-native, AI/GPU nodes
+- [x] **E. Trade-Off Analysis** — distros, filesystems, remote access, init/scheduling, Bash vs. Python
+- [x] **F. Troubleshooting** — USE method, triage ladder, top 10 incident runbook, toolkit bug lessons
+- [x] **G. Production Best Practices** — security, reliability, HA, performance, cost checklist
+- [x] **H. Practical Exercises** — 12 graded drills (4 beginner, 4 intermediate, 4 advanced)
+- [x] **I. Interview Preparation** — 15 detailed Q&A (fundamental through scenario & architecture design)
+
+## Project Deliverables Summary
+
+- **Project:** *NexusOps Linux Server Administration & Automation Toolkit* (`projects/phase-01-linux-admin-toolkit/`)
+- **Artifacts:** 7 executable scripts, 2 shared libraries, 4 `systemd` units/overrides, OpenSSH drop-in, cron fallback, `logrotate` rule, `sudoers.d` template, `Makefile`, `README.md`, 3 test fixtures, automated offline test suite.
+- **Dependency Handoff to Phase 02:** `nexus-app-01` now has a hardened, self-monitoring OS baseline. In **Phase 02 (Computer Networking for Software and AI Engineers)**, we will layer TCP/IP, CIDR, DNS, TLS, firewalls (`ufw`/`nftables`), socket diagnostics (`ss`, `curl`, `dig`, `tcpdump`), and configure **Nginx as a TLS reverse proxy & load balancer** fronting multiple Spring Boot services on this Linux foundation!
+
+## Ready for Next Phase
+
+When you are ready to proceed, reply:
+
+```text
+CONTINUE TO PHASE 02
+```
+
+---
+
+<!-- SOURCE: chapters/phase_02_networking/01_part1_models_ip_cidr_dns_routing.md -->
+
+# Phase 02 — Computer Networking for Software and AI Engineers
+
+> **Verified Phase 02 Baseline (December 2026):**  
+> **OS & Firewall:** Ubuntu 26.04 LTS (`nftables` default, `systemd-resolved`, `iproute2`, WireGuard kernel module)  
+> **Edge & TLS:** **NGINX 1.30.x** stable (`1.30.9`; `1.28.x` EOL Apr 2026 — using modern `http2 on;` directive!), **OpenSSL 3.5 LTS** (TLS 1.3)  
+> **Application Backends:** **Java 25 LTS / Spring Boot 4.2.x** (`server.request.header.forwarded.strategy: web-server | framework`)  
+> **Phase Project:** `projects/phase-02-nginx-reverse-proxy/` — *NexusFlow Edge Gateway: Hardened Nginx Reverse Proxy & Load Balancer*
+
+---
+
+## 2.1 OSI Model and TCP/IP Model (Topics 1–2)
+
+### A. Fundamentals
+
+Every API call from a React browser to a Spring Boot microservice, every database query to PostgreSQL, and every streaming token returned by a vLLM server traverses a **layered protocol stack**. Layering lets each layer evolve independently (for example, swapping copper Ethernet for Wi-Fi or AWS ENI without rewriting HTTP or Spring Boot).
+
+- **OSI Model (7 layers):** Conceptual troubleshooting reference separating physical transmission from application semantics.
+- **TCP/IP Model (4 layers):** The practical implementation actually running inside the Linux kernel network stack and the Internet.
+
+### B. Layered Mapping & Encapsulation Architecture
+
+```mermaid
+flowchart TB
+    subgraph OSI["OSI 7-Layer Reference Model"]
+        O7["L7 Application (HTTP/2, HTTP/3, DNS, gRPC, SSH)"]
+        O6["L6 Presentation (TLS 1.3 Encryption, JSON/Protobuf)"]
+        O5["L5 Session (TLS/HTTP2 Streams, Dialog Mgmt)"]
+        O4["L4 Transport (TCP, UDP, QUIC — Ports)"]
+        O3["L3 Network (IPv4, IPv6, ICMP — Routing)"]
+        O2["L2 Data Link (Ethernet, Wi-Fi, ARP — MAC)"]
+        O1["L1 Physical (Fiber, Copper, Radio — Bits)"]
+        O7 --> O6 --> O5 --> O4 --> O3 --> O2 --> O1
+    end
+
+    subgraph TCPIP["TCP/IP 4-Layer Practical Model"]
+        T4["Application (HTTP, DNS, TLS, SSH, gRPC)"]
+        T3["Transport (TCP / UDP) -> Segment / Datagram"]
+        T2["Internet (IPv4 / IPv6 / ICMP) -> Packet"]
+        T1["Link / Network Access (Ethernet, ARP, NIC) -> Frame"]
+        T4 --> T3 --> T2 --> T1
+    end
+```
+
+**Encapsulation on the wire:** As your Spring Boot JSON payload descends the stack, each layer wraps the previous payload with its own **header** (and L2 adds a trailer checksum):
+
+`[Ethernet Header | IPv4/IPv6 Header | TCP Header | TLS Record | HTTP/2 Payload | FCS]`
+
+When a packet arrives at an AWS EC2 instance's virtual NIC, the Linux kernel peels headers off in reverse order (`L2 → L3 → L4 → socket buffer`) and wakes the waiting `nginx` or `java` process via `epoll_wait()`.
+
+> **DevOps / SRE Mental Model:** Always tag incidents with a layer:
+> - **L2/L3:** wrong VPC subnet route, missing Internet Gateway, SG/NACL IP block, MTU blackhole
+> - **L4:** port closed (`Connection refused` = TCP RST), firewall silent drop (timeout), `TIME_WAIT` exhaustion
+> - **L7:** HTTP `502 Bad Gateway` (upstream dead), `504 Gateway Timeout` (slow query/LLM inference), `404`/`401`, wrong `Host` header, CORS, expired TLS certificate
+
+---
+
+## 2.2 IPv4, IPv6, Subnetting, and CIDR (Topics 3–4)
+
+### A. IPv4 vs. IPv6
+
+| Property | **IPv4** | **IPv6** |
+| :--- | :--- | :--- |
+| **Address Width** | 32 bits (`4.3 billion` total; exhausted!) | 128 bits (`3.4 × 10³⁸`; eliminates NAT need) |
+| **Notation** | Dotted quad: `10.20.1.15` | Colon hex: `2001:db8:abcd::1` (zero-compressed) |
+| **Private / Docs Ranges** | RFC 1918: `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`; Docs: `192.0.2.0/24`, `198.51.100.0/24`, `203.0.113.0/24` | ULA: `fc00::/7`; Link-local: `fe80::/10`; Docs: `2001:db8::/32` |
+| **Loopback** | `127.0.0.1` (`127.0.0.0/8`) | `::1` |
+| **Neighbor Discovery** | ARP (broadcast) | NDP over ICMPv6 (multicast) |
+
+> **Cloud/Kubernetes Warning:** Never pick `172.17.0.0/16` (Docker default bridge) or overlapping RFC 1918 blocks for AWS VPCs you plan to peer or connect via VPN! Design non-overlapping ranges up front (e.g., `10.20.0.0/16` prod, `10.21.0.0/16` staging, `10.30.0.0/16` dev). Also remember: **blocking ALL ICMPv6 breaks IPv6 connectivity** (NDP + Path MTU Discovery!).
+
+### B. CIDR (Classless Inter-Domain Routing) Cheat Sheet
+
+CIDR notation `A.B.C.D/N` fixes the first **`N`** bits as the **network prefix** and leaves **`32 - N`** bits for **host addresses**. Total addresses = `2^(32-N)`.
+
+| Prefix | Netmask | Total IPs | Usable (Standard Linux) | Usable (**AWS VPC Subnet***) | Typical Enterprise Use |
+| :---: | :--- | ---: | ---: | ---: | :--- |
+| `/32` | `255.255.255.255` | 1 | 1 | N/A | Single-host firewall rule, Elastic IP, loopback route |
+| `/28` | `255.255.255.240` | 16 | 14 | 11 | Tiny dedicated endpoint/transit subnet |
+| `/24` | `255.255.255.0` | 256 | 254 | 251 | Standard app/DB tier subnet, office LAN |
+| `/22` | `255.255.252.0` | 1,024 | 1,022 | 1,019 | Medium Kubernetes worker-node subnet |
+| `/20` | `255.255.240.0` | 4,096 | 4,094 | 4,091 | Large EKS pod-density subnet (VPC CNI allocates 1 IP/pod!) |
+| `/16` | `255.255.0.0` | 65,536 | 65,534 | 65,531 | Entire AWS VPC or large cluster Pod CIDR |
+
+*\*AWS reserves **5** IPs per subnet: `.0` network, `.1` VPC router, `.2` DNS, `.3` future use, and last address broadcast.*
+
+**Worked Example — Splitting `10.20.0.0/16` for NexusFlow (Phase 11 VPC preview):**
+- Public Edge Subnets (ALB / NAT GW): `10.20.0.0/24` (AZ-a), `10.20.1.0/24` (AZ-b)
+- Private App / EKS Subnets: `10.20.16.0/20` (AZ-a: `10.20.16.0–10.20.31.255`), `10.20.32.0/20` (AZ-b: `10.20.32.0–10.20.47.255`)
+- Private Data Subnets (RDS / Redis / MSK): `10.20.64.0/24` (AZ-a), `10.20.65.0/24` (AZ-b)
+- Notice: zero overlap, clean room to add AZ-c or AI GPU subnets (`10.20.80.0/22`).
+
+---
+
+## 2.3 DNS — Domain Name System (Topic 5)
+
+### A. Resolution Sequence Diagram
+
+```mermaid
+sequenceDiagram
+    participant App as "Client / Browser / curl"
+    participant Stub as "systemd-resolved (127.0.0.53)"
+    participant Rec as "Recursive Resolver (VPC .2 / 1.1.1.1)"
+    participant Root as "Root Nameserver (.)"
+    participant TLD as "TLD Nameserver (.example / .com)"
+    participant Auth as "Authoritative NS (Route 53 / Cloudflare)"
+
+    App->>Stub: Query A api.nexusflow.example
+    Stub->>Rec: Cache miss -> forward recursive query (UDP/53)
+    Rec->>Root: Ask for api.nexusflow.example
+    Root-->>Rec: Referral -> TLD NS for .example
+    Rec->>TLD: Ask for api.nexusflow.example
+    TLD-->>Rec: Referral -> Auth NS for nexusflow.example
+    Rec->>Auth: Ask for api.nexusflow.example
+    Auth-->>Rec: Answer: A 203.0.113.20 (TTL=300s)
+    Rec-->>Stub: Cached Answer (TTL=300s)
+    Stub-->>App: 203.0.113.20
+```
+
+### B. Essential Record Types
+
+| Record | Purpose | Example / Production Gotcha |
+| :---: | :--- | :--- |
+| `A` / `AAAA` | Hostname → IPv4 / IPv6 | `api.nexusflow.example → 203.0.113.20` |
+| `CNAME` | Alias → another hostname | **Cannot exist at zone apex** (`nexusflow.example`) — violates RFC! Use cloud `ALIAS`/flattening |
+| `NS` / `SOA` | Zone delegation & zone authority/negative-TTL metadata | High negative cache TTL makes typo rollbacks painful |
+| `TXT` | Verification, SPF, DKIM, DMARC | Essential for email deliverability & ACME DNS-01 TLS certs |
+| `MX` | Mail server routing + priority | Lower number = higher priority |
+| `PTR` | Reverse DNS (IP → hostname) | Used by email reputation & audit logs |
+| `CAA` | Restricts which Certificate Authorities may issue TLS certs | `0 issue "letsencrypt.org"` — blocks rogue cert issuance! |
+| `SRV` | Service discovery (`host:port`) | Internal service registries, Kerberos, legacy Consul |
+
+**Linux Resolution Order (`/etc/nsswitch.conf`):**
+```text
+hosts: files dns
+```
+`files` checks `/etc/hosts` first, then `dns` consults `/etc/resolv.conf` (managed by `systemd-resolved` stub `127.0.0.53` on Ubuntu 24.04/26.04!). **DNS debugging rule:** check `resolvectl status` on Ubuntu—editing `/etc/resolv.conf` directly gets overwritten on reboot.
+
+> **Kubernetes `ndots:5` Gotcha (Preview for Phase 12):** Inside K8s pods, `/etc/resolv.conf` sets `ndots:5`, causing a call to `api.openai.com` (only 2 dots) to fire 4 extra search-domain lookups before trying the absolute domain—tripling latency and CoreDNS load! Append a trailing dot (`api.openai.com.`) or lower `ndots` when making high-QPS external API/LLM calls.
+
+---
+
+## 2.4 DHCP, ARP, and IP Routing (Topics 6–8)
+
+### A. DHCP (Dynamic Host Configuration Protocol — UDP 67/68)
+Assigns IP address, subnet mask, default gateway, DNS servers, and lease time via the 4-step **DORA** handshake:
+1. **D**iscover (client broadcasts `255.255.255.255:67`)
+2. **O**ffer (DHCP server offers candidate IP + lease)
+3. **R**equest (client formally requests that IP)
+4. **A**cknowledge (server commits lease; client binds IP)
+
+### B. ARP (Address Resolution Protocol — L2/L3 Bridge)
+Within a single broadcast subnet (`10.20.1.0/24`), Ethernet switches forward by **MAC address**, not IP. To send a frame to `10.20.1.1` (default gateway), the host checks its ARP/neighbor cache (`ip neigh`) and, if missing, broadcasts *"Who has 10.20.1.1? Tell 10.20.1.15"*. IPv6 replaces ARP with **NDP** (Neighbor Discovery Protocol) using ICMPv6 multicast.
+
+### C. Routing & Longest-Prefix Match
+
+When a Linux host transmits a packet, the kernel checks the routing table (`ip route show`) and selects the **most specific matching prefix** (**longest-prefix match**):
+- `10.20.1.0/24 dev eth0 proto kernel src 10.20.1.15` → direct L2 delivery (no router needed)
+- `10.30.0.0/16 via 10.20.1.254 dev wg0` → static VPN route (`/16` beats `/0`)
+- `default via 10.20.1.1 dev eth0` → `0.0.0.0/0` fallback gateway for the Internet
+
+```bash
+# Modern iproute2 commands (NEVER rely on deprecated net-tools: ifconfig, route, arp, netstat!)
+ip -br addr show                   # Concise interface + IPv4/IPv6 overview
+ip route show                      # Routing table
+ip route get 1.1.1.1               # Exact route, src IP, and egress interface kernel will pick!
+ip neigh show                      # ARP / IPv6 NDP neighbor cache
+resolvectl status                  # Ubuntu systemd-resolved active DNS servers
+```
+
+> **Legacy vs. Modern Shift:** Replace deprecated `ifconfig`, `route`, `arp`, and `netstat` (`net-tools`) with **`ip addr`**, **`ip route`**, **`ip neigh`**, and **`ss`** (`iproute2`), which talk directly to Linux Netlink sockets and handle IPv6, policy routing, and high connection counts accurately.
+
+---
+
+<!-- SOURCE: chapters/phase_02_networking/02_part2_transport_http_tls_sockets_nat.md -->
+
+# Phase 02 (Part 2) — TCP/UDP, HTTP/1.1–3, TLS 1.3, Sockets, and NAT
+
+## 2.5 TCP vs. UDP (Topic 9)
+
+### A. Fundamentals & Comparison
+
+| Feature | **TCP** (Transmission Control Protocol) | **UDP** (User Datagram Protocol) |
+| :--- | :--- | :--- |
+| **Connection** | Stateful (3-way handshake + teardown) | Connectionless (fire-and-forget datagrams) |
+| **Reliability & Order** | Retransmissions, ACKs, strict byte-stream ordering | No delivery or order guarantee (app handles it) |
+| **Overhead / Latency** | 20-byte header + handshake RTT + head-of-line blocking | 8-byte header, 0-RTT connection setup |
+| **Flow / Congestion Control** | Sliding window, CUBIC (default) or **BBR** | None at L4 (QUIC adds its own in L4.5!) |
+| **Production Uses** | HTTP/1.1, HTTP/2, PostgreSQL, Redis, Kafka, gRPC, SSH | DNS queries, NTP/Chrony, WireGuard VPN, WebRTC, **HTTP/3 (QUIC)** |
+
+### B. TCP Three-Way Handshake & Teardown
+
+```mermaid
+sequenceDiagram
+    participant C as "Client (curl / Browser)"
+    participant S as "Server (Nginx :443)"
+
+    Note over C,S: Connection Setup (1 RTT)
+    C->>S: SYN (seq=100, MSS=1460)
+    S-->>C: SYN-ACK (seq=500, ack=101)
+    C->>S: ACK (seq=101, ack=501)
+    Note over C,S: ESTABLISHED — Bidirectional byte stream
+
+    Note over C,S: Graceful Close
+    C->>S: FIN
+    S-->>C: ACK
+    S-->>C: FIN
+    C->>S: ACK (client enters TIME_WAIT for 2*MSL ~60s on Linux)
+```
+
+> **Production Gotcha — `TIME_WAIT` Exhaustion & `TCP RST`:**
+> - **Active closer holds `TIME_WAIT`** (preventing delayed duplicate packets from corrupting a recycled 4-tuple). If a proxy opens *new* backend TCP connections for every HTTP request instead of using **HTTP keep-alive connection pooling**, ephemeral ports (`32768–60999` ≈ 28k ports) exhaust under ~500 req/s! **Always configure `keepalive` in Nginx `upstream` blocks!**
+> - **`Connection refused` (`RST`)** = packet reached host OS, **nothing listening** on that port (or actively rejected).
+> - **`Connection timed out`** = packet **silently dropped** (firewall/Security Group/NACL/blackhole route).
+
+---
+
+## 2.6 HTTP, HTTPS, HTTP/2, and HTTP/3 (Topic 10)
+
+### A. Protocol Evolution
+
+| Generation | Transport | Multiplexing | Head-of-Line (HoL) Blocking | Key Nginx 1.30 Directive |
+| :--- | :--- | :--- | :--- | :--- |
+| **HTTP/1.1** | TCP | No (1 req/conn unless pipelined — rarely used) | Yes (browser opens 6 TCP conns/origin) | Default (`proxy_http_version 1.1;`) |
+| **HTTP/2** | TCP + TLS | Yes (binary frames, streams on 1 TCP conn) | L7 solved; **L4 TCP packet loss still stalls all streams** | **`http2 on;`** *(replaces deprecated `listen ... http2;`)* |
+| **HTTP/3** | **QUIC (UDP 443) + TLS 1.3** | Yes (independent encrypted streams) | **Eliminated** (loss on 1 stream never blocks others!) | `listen 443 quic reuseport; http3 on;` |
+
+**High-Signal HTTP Status Codes for DevOps & Microservices:**
+- `2xx`: `200 OK`, `201 Created`, `204 No Content`
+- `3xx`: `301 Moved Permanently` (cached aggressively!), `302/307 Found/Temp Redirect` (`307` preserves POST method!), `304 Not Modified`
+- `4xx` *(client/edge)*: `400 Bad Request`, `401 Unauthorized` (missing/bad auth), `403 Forbidden` (authenticated, denied!), `404 Not Found`, `413 Payload Too Large` (Nginx default `client_max_body_size 1m` breaks file/RAG PDF uploads!), `429 Too Many Requests` (rate limit)
+- `5xx` *(server/proxy)*: `500 Internal Server Error`, **`502 Bad Gateway`** (Nginx couldn't connect to upstream or invalid response), `503 Service Unavailable` (maintenance/overloaded), **`504 Gateway Timeout`** (upstream exceeded `proxy_read_timeout` — **classic LLM/RAG slow-response error!**)
+
+**Safe vs. Idempotent Methods (Critical for Nginx Retries & Microservices!):**  
+`GET`, `HEAD`, `OPTIONS` are safe & idempotent (safe to retry). `PUT` & `DELETE` are idempotent. **`POST` is NOT idempotent** — never blindly retry timed-out `POST /orders` inside Nginx (`proxy_next_upstream`), or you will double-charge customers unless you implement an idempotency key!
+
+---
+
+## 2.7 TLS/SSL and Public Key Infrastructure (Topic 11)
+
+### A. TLS 1.3 Handshake (OpenSSL 3.5 LTS Baseline)
+
+Modern HTTPS uses **TLS 1.3** (RFC 8446); SSLv2/v3, TLS 1.0, and TLS 1.1 are **obsolete and disabled**. TLS 1.3 cuts handshake latency from 2-RTT (TLS 1.2) to **1-RTT**, mandates Perfect Forward Secrecy (ephemeral ECDHE), and drops weak ciphers (RC4, CBC, SHA-1, static RSA).
+
+```mermaid
+sequenceDiagram
+    participant C as "Client"
+    participant S as "Nginx 1.30 (OpenSSL 3.5 LTS)"
+
+    C->>S: ClientHello (TLS 1.3, ciphers, SNI="api.nexusflow.example", ALPN=["h2","http/1.1"], key_share)
+    S-->>C: ServerHello (selected cipher AES_256_GCM / CHACHA20, server key_share)
+    Note over C,S: Handshake traffic now encrypted!
+    S-->>C: EncryptedExtensions + X.509 Certificate Chain + CertificateVerify + Finished
+    C->>C: Verify SAN matches hostname, expiry, CA trust chain, signature
+    C-->>S: Finished + Encrypted HTTP/2 Request (1-RTT complete!)
+```
+
+**Core Concepts Every Engineer Must Know:**
+- **SNI (Server Name Indication):** Sends the hostname in `ClientHello` so one IP (`443`) can host dozens of distinct TLS certificates.
+- **SAN (Subject Alternative Name):** Modern browsers/Java/Python check **SAN**, *never* legacy `CN` (Common Name). Self-signed certs without SAN fail verification!
+- **ALPN:** Negotiates `h2` vs `http/1.1` inside the TLS handshake (zero extra round-trip).
+- **Certificate Chain:** Leaf cert → Intermediate CA cert(s) (`fullchain.pem`) → Root CA in OS trust store (`/etc/ssl/certs/ca-certificates.crt`). Missing intermediate certs cause `curl` to succeed on Mac/Windows browsers (which cache intermediates) while **crashing Java/Python/Linux clients**!
+- **mTLS (Mutual TLS):** Both server *and* client present certificates—standard in FinTech service-to-service traffic and Kubernetes service meshes (Phases 12 & 15).
+- **Automated Rotation:** Use **ACME / Let's Encrypt** (`certbot` or cloud ACM in Phase 11) for 90-day certs (and prepare for shorter industry lifetimes!). Expired certs remain one of the most preventable Sev-1 outages.
+
+```bash
+# Inspect live server TLS version, cipher, chain, SANs, and expiry date
+echo | openssl s_client -connect api.nexusflow.example:443 -servername api.nexusflow.example 2>/dev/null \
+  | openssl x509 -noout -subject -issuer -dates -ext subjectAltName
+```
+
+---
+
+## 2.8 Ports, Sockets, `epoll`, and NAT (Topics 12–13)
+
+### A. Ports & Socket Tuples
+
+A TCP connection is uniquely identified by a **5-tuple**: `(protocol, src_ip, src_port, dst_ip, dst_port)`.
+- **Well-known ports (`0–1023`):** Require `root` or `CAP_NET_BIND_SERVICE` (`22` SSH, `53` DNS, `80` HTTP, `443` HTTPS).
+- **Registered ports (`1024–49151`):** Apps & DBs (`5432` PostgreSQL, `6379` Redis, `8080` Spring Boot, `8000` FastAPI/vLLM, `9092` Kafka).
+- **Ephemeral ports (`32768–60999` Linux default):** Source ports assigned automatically for outbound connections (`cat /proc/sys/net/ipv4/ip_local_port_range`).
+- **Unix Domain Sockets (`unix:/run/app.sock`):** Bypass TCP/IP loopback framing entirely—lower latency and file-permission access control for same-host proxies.
+
+### B. Linux Socket Architecture & High Concurrency (`epoll`)
+
+Nginx serves tens of thousands of concurrent connections using a small pool of event-driven worker processes (`worker_processes auto;`) powered by Linux **`epoll`** (O(1) readiness notification) instead of spawning one OS thread per connection. When accepting traffic, tune/understand:
+- `net.core.somaxconn`: kernel listen queue ceiling (default `4096` on modern kernels).
+- `ulimit -n` / `worker_rlimit_nofile`: every proxied connection consumes **2 file descriptors** (client socket + upstream socket!).
+
+### C. NAT — Network Address Translation (Topic 13)
+
+NAT rewrites IP headers (and usually ports) inside the Linux kernel connection-tracking table (**`conntrack`**):
+
+| NAT Type | Rewrites | Classic DevOps / Cloud Example |
+| :--- | :--- | :--- |
+| **SNAT / Masquerade** | **Source IP/port** of outbound traffic | Private EC2/EKS nodes reaching the Internet via an **AWS NAT Gateway** (Phase 11); outbound Docker bridge traffic |
+| **DNAT (Port Forwarding)** | **Destination IP/port** of inbound traffic | Load balancer or `docker run -p 8080:8080` forwarding host port into container namespace; Kubernetes `Service` ClusterIP routing (`kube-proxy`) |
+| **PAT** | Many private IPs → 1 public IP via unique source ports | Office Wi-Fi & NAT Gateways (~64k ports per destination IP — high-QPS API callers can hit NAT port exhaustion!) |
+
+```bash
+# Inspect active sockets, TCP state distribution, and ephemeral port range
+ss -s
+ss -tlnp
+cat /proc/sys/net/ipv4/ip_local_port_range
+sysctl net.core.somaxconn net.ipv4.tcp_congestion_control
+```
+
+---
+
+<!-- SOURCE: chapters/phase_02_networking/03_part3_firewalls_proxies_lb_vpn_troubleshoot.md -->
+
+# Phase 02 (Part 3) — Firewalls, Reverse Proxies, Load Balancing, VPNs, and Diagnostics
+
+## 2.9 Firewalls: `nftables` and `ufw` (Topic 14)
+
+### A. Modern Linux Packet Filtering Architecture
+
+> **Legacy vs. Modern Shift — `nftables` Replaces `iptables`:**  
+> Ubuntu 24.04/26.04, Debian 13, and RHEL 9/10 run **`nftables`** inside the kernel Netfilter framework (replacing legacy `iptables`, `ip6tables`, `arptables`, and `ebtables` with one unified atomic API). `ufw` (Uncomplicated Firewall) on Ubuntu is a friendly frontend that writes `nftables` rules underneath (via `iptables-nft`).
+
+```mermaid
+flowchart LR
+    NIC["NIC Ingress"] --> PREROUTE["prerouting (DNAT)"]
+    PREROUTE --> ROUTE{"Routing Decision"}
+    ROUTE -- "For this host" --> INPUT["input hook (policy drop!)"]
+    INPUT --> APP["Socket: Nginx :443 / SSH :22"]
+    ROUTE -- "Pass-through (VPN/Docker)" --> FWD["forward hook"]
+    APP --> OUTPUT["output hook"]
+    OUTPUT --> POSTROUTE["postrouting (SNAT/Masquerade)"]
+    FWD --> POSTROUTE
+    POSTROUTE --> NICOUT["NIC Egress"]
+```
+
+**Production Principle — Defense in Depth:**
+1. **Default-deny inbound (`policy drop`)**; accept loopback (`iif lo`) and **`ct state established,related`** first!
+2. **Never expose Spring Boot (`8081/8082`), PostgreSQL (`5432`), Redis (`6379`), or `/actuator` directly** to the public interface—bind apps to `127.0.0.1` (same host) *and* drop direct ports in `nftables`/Cloud Security Groups.
+3. **Open both TCP/443 and UDP/443** if enabling HTTP/3 (QUIC).
+4. **Prevent SSH Lockout:** Always allow SSH (`tcp dport 22`) *before* activating `policy drop`, and use `nft -c -f /etc/nftables.conf` syntax-check first!
+
+```bash
+# Ubuntu UFW quick baseline (good for single-host startups)
+sudo ufw default deny incoming
+sudo ufw default allow outgoing
+sudo ufw allow OpenSSH
+sudo ufw allow 80/tcp
+sudo ufw allow 443/tcp
+sudo ufw status verbose
+
+# Direct nftables atomic inspection & syntax validation (preferred for IaC/enterprises!)
+sudo nft list ruleset
+sudo nft -c -f /etc/nftables.conf
+```
+
+---
+
+## 2.10 Reverse Proxies and Load Balancing (Topics 15–16)
+
+### A. Forward Proxy vs. Reverse Proxy
+
+- **Forward Proxy** sits in front of **clients** (outbound control, corporate filtering, egress allow-listing).
+- **Reverse Proxy** sits in front of **servers** (TLS termination, routing, buffering, rate limiting, header sanitization, hiding backend topology, zero-downtime blue/green swaps).
+
+### B. Load Balancing Algorithms & Health Checks
+
+| Algorithm | How It Works | Best For | Pitfall |
+| :--- | :--- | :--- | :--- |
+| **Round Robin** | Cycles sequentially (supports `weight=`) | Homogeneous stateless REST APIs | Can overload a slow node hit by heavy queries |
+| **Least Connections** (`least_conn`) | Sends to backend with fewest active requests | Variable latency APIs, **LLM/RAG inference**, mixed queries | Slight state bookkeeping |
+| **IP Hash** (`ip_hash`) | Hashes client IP to sticky backend | Legacy stateful sessions | Uneven skew behind corporate NAT / mobile carriers |
+| **Consistent Hash** (`hash $key consistent`) | Minimal remapping when nodes join/leave | Caching layers, prompt-prefix/KV-cache locality in LLMs! | Requires good key cardinality |
+
+- **Passive health checks** (Nginx OSS): `max_fails=3 fail_timeout=30s` marks a backend down after 3 errors. *(Active probing requires Nginx Plus, HAProxy, Envoy, or Kubernetes readiness probes in Phase 12.)*
+- **L4 vs. L7 Load Balancing:**
+  - **L4 (TCP/UDP — NLB, HAProxy TCP, IPVS):** forwards raw packets without terminating TLS; ultra-low latency, massive throughput.
+  - **L7 (HTTP/gRPC — Nginx, ALB, Envoy, Traefik):** inspects URLs, headers, cookies, terminates TLS, routes `/api/v1/orders` vs `/api/v1/ai/chat`, applies rate limits.
+
+> **AI / LLM Streaming Gotcha (SSE & Token Streaming):**  
+> Default Nginx **`proxy_buffering on;`** buffers upstream responses until a chunk fills—**freezing ChatGPT-style token streaming** so users see nothing for 10 seconds and then everything at once! On Server-Sent Events (`text/event-stream`) or streaming LLM routes, explicitly configure:
+> `proxy_buffering off; proxy_cache off; proxy_read_timeout 300s; proxy_set_header Connection "";`
+
+---
+
+## 2.11 VPNs: WireGuard, OpenVPN, and IPsec (Topic 17)
+
+A **VPN** encapsulates encrypted packets inside an outer IP/UDP tunnel so private admin surfaces (SSH, `/actuator`, PostgreSQL, Kubernetes API) stay completely off the public Internet.
+
+| Dimension | **WireGuard** | **OpenVPN** | **IPsec (IKEv2)** |
+| :--- | :--- | :--- | :--- |
+| **Implementation** | **In-kernel Linux** (~4k lines of code!) | User-space daemon (TLS/OpenSSL) | Kernel + daemon (`strongSwan`) |
+| **Crypto** | Modern fixed suite (Noise, Curve25519, ChaCha20-Poly1305) | Configurable TLS 1.3 / X.509 | Configurable (IKEv2/AES-GCM) |
+| **Throughput & Latency** | **Fastest** (zero-copy kernel path, fast roaming!) | Moderate | High (hardware offload) |
+| **Port / Firewall** | **UDP** (`51820`) — easily blocked by strict corporate Wi-Fi | UDP or **TCP/443** fallback | UDP 500/4500 (NAT traversal) |
+| **Enterprise Fit** | DevOps admin VPNs, mesh overlays (Tailscale/Netbird) | Legacy corporate TCP/443 fallback | Site-to-site router/AWS VPC tunnels |
+
+---
+
+## 2.12 Network Troubleshooting & Essential CLI Toolkit (Topics 18–20)
+
+### B. Layered Network Triage Flowchart
+
+```mermaid
+flowchart TD
+    ERR["Network Failure: App Unreachable / Slow / 502 / 504"] --> DNS["L7 DNS: dig +short host & resolvectl"]
+    DNS -- "NXDOMAIN / Wrong IP" --> FIXDNS["Fix DNS record, TTL, search domain, or /etc/hosts"]
+    DNS -- "IP Correct" --> REACH["L3 Route/ICMP: ip route get IP & ping / mtr -rn"]
+    REACH -- "100% loss" --> FIXL3["Note: ICMP may be blocked! Check TCP next; check SG/NACL/route table"]
+    REACH -- "OK or ICMP blocked" --> PORT["L4 Socket: ss -tlnp (server) & curl -v / nc -vz IP PORT (client)"]
+    PORT -- "Connection refused" --> FIXPROC["Nothing listening on that IP:port (bound to 127.0.0.1 vs 0.0.0.0?)"]
+    PORT -- "Timeout" --> FIXFW["Firewall/SG/NACL silent drop or asymmetric routing! Check nft list ruleset"]
+    PORT -- "Connected" --> TLS["L6 TLS: openssl s_client -servername HOST (chain, SAN, expiry)"]
+    TLS -- "Cert/Chain error" --> FIXTLS["Install fullchain.pem, fix SAN/clock skew (chrony)"]
+    TLS -- "TLS OK" --> HTTP["L7 HTTP: curl -svo /dev/null -w timing breakdown"]
+    HTTP -- "Still mystery" --> PCAP["Capture wire truth: sudo tcpdump -ni any port 443 -w cap.pcap -> Wireshark"]
+```
+
+### C. High-Signal CLI Commands (Topics 19–20)
+
+#### 1. `curl` Timing Breakdown (pinpoints DNS vs. TCP vs. TLS vs. slow backend TTFB!)
+```bash
+curl -sS -o /dev/null -w \
+  "code=%{http_code} dns=%{time_namelookup}s tcp=%{time_connect}s tls=%{time_appconnect}s ttfb=%{time_starttransfer}s total=%{time_total}s\n" \
+  https://api.nexusflow.example/healthz
+
+# Test a new Nginx vhost BEFORE DNS points to it (preserves SNI + Host header!):
+curl -vk --resolve api.nexusflow.example:443:127.0.0.1 https://api.nexusflow.example/api/v1/orders
+```
+
+#### 2. `dig` DNS Investigation
+```bash
+dig +short api.nexusflow.example A
+dig +trace api.nexusflow.example A              # Full root -> TLD -> auth delegation chain
+dig @1.1.1.1 api.nexusflow.example +noall +answer +ttlid
+```
+
+#### 3. `ping`, `traceroute`, and `mtr`
+```bash
+ping -c 4 1.1.1.1
+traceroute -n -T -p 443 api.nexusflow.example   # TCP traceroute works when ICMP is filtered!
+mtr -rn -c 20 203.0.113.20                      # Combined ping + traceroute packet-loss stats
+```
+
+#### 4. `tcpdump` & Wireshark Analysis (Topic 20)
+```bash
+# Capture SYN/RST/FIN flags live on port 8081 (no DNS resolution -n, no truncation -s0)
+sudo tcpdump -ni lo 'tcp port 8081 and (tcp[tcpflags] & (tcp-syn|tcp-rst|tcp-fin) != 0)'
+
+# Capture HTTP/TLS traffic to a .pcap file for Wireshark GUI inspection
+sudo tcpdump -ni eth0 host 203.0.113.10 and port 443 -s0 -c 500 -w /tmp/edge_443.pcap
+
+# Quick Wireshark display filters (GUI or tshark CLI):
+#   tcp.analysis.retransmission        -> Packet loss / congestion
+#   tcp.flags.reset == 1               -> Service crash / refused / firewall RST
+#   tls.handshake.type == 1            -> ClientHello (inspect SNI & ciphers)
+#   http.response.code >= 500          -> Backend 5xx failures (unencrypted legs)
+```
+
+> **Security Warning:** Packet captures (`.pcap`) on unencrypted internal legs (`127.0.0.1:8081`) capture **full request headers, cookies, JWTs, and PII** in plaintext! Restrict captures with `umask 0077`, limit packet count (`-c`), and delete `.pcap` files immediately after triage.
+
+---
+
+<!-- SOURCE: chapters/phase_02_networking/04_industry_tradeoffs_best_practices.md -->
+
+# Phase 02 (Part 4) — Industry Application, Trade-Offs, and Production Best Practices
+
+## 2.13 Industry-Level Application (Section D)
+
+| Organization / Workload | Networking Architecture | Primary Edge Pattern |
+| :--- | :--- | :--- |
+| **Startups** | Single VPC/VM, UFW/Security Groups, Let's Encrypt auto-TLS | Nginx / Caddy reverse proxy on 1–2 hosts fronting monolith/Spring Boot |
+| **B2B SaaS** | Multi-AZ VPC, private subnets for app/DB, NAT GW, CDN | AWS ALB / Cloudflare edge → Ingress/Nginx → microservices |
+| **FinTech / Regulated** | Strict egress allow-lists, private VPC links, **mTLS**, WAF, IPsec site-to-site | Dedicated HAProxy/Envoy/Nginx + zero-trust internal identity + full packet/flow logs |
+| **Product Engineering** | Dual-stack IPv4/IPv6 edge, HTTP/2 & HTTP/3 QUIC, regional CDNs | Managed L7 CDN + regional L7 LB + gRPC internal east-west |
+| **Cloud-Native / K8s** | Overlay/VPC CNI (1 IP per pod!), NetworkPolicies, Gateway API | Envoy/Nginx Gateway API controller (graduating from Ingress in Phase 12!) |
+| **AI / LLM & RAG** | Long-lived **SSE streaming** (`proxy_buffering off`), large uploads (PDFs/images), high egress throughput | Dedicated AI API gateway (rate limit by **tokens/min**, not just req/s — Phase 18!) + prefix-aware routing for KV-cache reuse |
+
+---
+
+## 2.14 Comprehensive Trade-Off Analyses (Section E)
+
+### E.1 Reverse Proxy / Edge Selection: Nginx vs. HAProxy vs. Envoy vs. Caddy
+
+| Criterion | **NGINX 1.30 (OSS)** | **HAProxy** | **Envoy Proxy** | **Caddy** |
+| :--- | :--- | :--- | :--- | :--- |
+| **Static files & general HTTP** | **Best-in-class** | Not designed for static files | Moderate | Very good |
+| **Active health checks / L4 LB** | Passive only (active is Plus!) | **Best-in-class** | **Best-in-class** | Basic |
+| **Dynamic xDS / K8s / gRPC** | Reload-based | Runtime API + reload | **Native xDS / zero-reload** | Admin JSON API |
+| **Auto TLS (ACME)** | Needs `certbot` | External/lua | External (cert-manager) | **Built-in automatic!** |
+| **Ops complexity** | **Low** (ubiquitous!) | Medium | High (built for control planes!) | **Very low** |
+
+**Decision Rule:** Choose **Nginx 1.30** for rock-solid VMs, static assets, and multi-Spring-Boot reverse proxying (Phase 02). Choose **HAProxy** for ultra-high-throughput L4/L7 TCP+active-check clusters. Choose **Envoy** behind Kubernetes Gateway API / Istio / modern AI gateways (Phases 12 & 18). Choose **Caddy** for rapid small-team deployments wanting zero-config HTTPS.
+
+### E.2 Edge TLS Termination vs. End-to-End TLS / mTLS
+
+- **TLS Termination at Proxy (HTTP to `127.0.0.1`):** Lowest CPU/cert overhead, enables L7 caching/inspection/WAF. Safe **only** on localhost or strictly isolated private networks.
+- **End-to-End TLS (Re-encryption) / mTLS:** Mandatory for FinTech, PCI-DSS, HIPAA, and zero-trust multi-host clusters where east-west sniffing is a threat. Higher certificate lifecycle complexity (solved by cert-manager/service mesh in Phases 12 & 15).
+
+### E.3 Firewalling: `nftables` vs. `ufw` vs. Cloud Security Groups
+
+- **`ufw`:** fastest human syntax for single Ubuntu nodes; limited expressive power for complex NAT/Docker/Kubernetes interactions.
+- **`nftables`:** atomic ruleset reloads (`nft -f`), native sets/maps, IPv4+IPv6 unified `inet` tables, zero legacy bloat—best for IaC and Ansible fleets (Phase 05).
+- **Cloud Security Groups (Phase 11):** stateful virtual firewalls outside the VM OS (even a misconfigured host won't drop packets prematurely or accidentally leak ports). **Best practice:** pair Cloud SGs (outer perimeter) **with** host `nftables` / `127.0.0.1` bindings (inner defense-in-depth)!
+
+### E.4 HTTP/2 vs. HTTP/3 (QUIC)
+
+- Enable **HTTP/2** (`http2 on;`) unconditionally over TLS 1.3—universal client support, dramatic multiplexing gains.
+- Add **HTTP/3 (QUIC)** for mobile/high-loss public web users—**but verify UDP/443 firewall rules, cloud LB support, and fallback TCP/443** (some corporate networks still block UDP/443!).
+
+---
+
+## 2.15 Production Best Practices Checklist (Section G)
+
+### Security
+- [ ] **TLS 1.3 + TLS 1.2 only** (modern AEAD ciphers); disable TLS 1.0/1.1, `server_tokens off;`, weak DH params.
+- [ ] **Anti-spoofing:** Overwrite `X-Forwarded-Proto`, `X-Forwarded-Host`, `X-Forwarded-Port`, and `X-Real-IP` at the public edge—never blindly trust client-supplied values!
+- [ ] **Spring Boot 4.2+:** Set `server.request.header.forwarded.strategy: web-server` (or `framework` if rewriting path prefixes via `X-Forwarded-Prefix`), **and restrict exposure** to trusted proxy peers only.
+- [ ] **Block internal endpoints publicly:** Explicitly `deny all;` on `/actuator` (except maybe `/actuator/health/readiness` if needed behind ACL) and `/metrics` at the Nginx edge.
+- [ ] **Bind internal backends to `127.0.0.1`** (or private VLAN) and verify via `ss -tlnp` + `nftables`.
+- [ ] **Automate certificate renewal** (`certbot renew --dry-run` via `systemd` timer) + alert **< 21 days before expiry**.
+- [ ] Set HSTS (`Strict-Transport-Security`), `X-Content-Type-Options: nosniff`, `Referrer-Policy`, and `client_max_body_size` deliberately per route.
+
+### Performance, Reliability & Cost
+- [ ] Always enable **`proxy_http_version 1.1;`** + **`proxy_set_header Connection "";`** + **`keepalive 32;`** inside `upstream` blocks to eliminate `TIME_WAIT` port exhaustion!
+- [ ] Explicitly tune `proxy_connect_timeout` (fast, e.g., `3s–5s`), `proxy_send_timeout`, and `proxy_read_timeout` (short for REST `15s–30s`, long `300s` + `proxy_buffering off;` for SSE/AI streaming!).
+- [ ] **Do NOT retry non-idempotent `POST` requests** blindly (`proxy_next_upstream` safe only for `GET`/`HEAD`/idempotent endpoints).
+- [ ] Emit **JSON access logs** including `$request_time` (total client time) AND `$upstream_response_time` (backend time) — instantly separates slow network clients from slow Spring Boot/DB/LLM code!
+- [ ] **Test before reload:** Always run **`sudo nginx -t && sudo systemctl reload nginx`** (graceful zero-downtime worker reload—never `restart` in production!).
+- [ ] Enable `gzip` / Brotli for JSON/JS/CSS (never compress already-compressed images/PDFs or sensitive reflected payloads—BREACH risk on CSRF tokens!).
+- [ ] Track NAT Gateway data-processing fees and cross-AZ traffic costs in cloud deployments (Phase 11 FinOps — e.g., use VPC Endpoints for S3/ECR!).
+
+---
+
+<!-- SOURCE: chapters/phase_02_networking/05_project_02_nginx_reverse_proxy.md -->
+
+# Phase 02 (Part 5) — Industry Project 02: NexusFlow Edge Gateway (Nginx 1.30 + Spring Boot 4.2)
+
+> **Project Directory:** `projects/phase-02-nginx-reverse-proxy/`  
+> **Builds On:** Phase 01 hardened Ubuntu 26.04 / 24.04 node (`systemd` sandboxing, `nexusops`, `syshealth.sh`, OpenSSH hardening)  
+> **Verified Baseline:** **NGINX 1.30.x** (`http2 on;`), **OpenSSL 3.5 LTS** (TLS 1.3), **Java 25 LTS / Spring Boot 4.2.1**, **`nftables`**, **WireGuard**
+
+---
+
+## 1. Business Scenario
+
+**NexusFlow** now runs two distinct Spring Boot microservices—**`order-service`** (2 replicas for redundancy on `127.0.0.1:8081` & `8082`) and **`catalog-service`** (`127.0.0.1:8083`)—plus an upcoming FastAPI/vLLM streaming AI endpoint (`127.0.0.1:8000`). Exposing raw JVM ports over plaintext HTTP is unacceptable for production customers, browsers, and compliance audits.
+
+## 2. Business Problem
+
+1. Clients cannot reach multiple services cleanly over a single canonical HTTPS domain (`api.nexusflow.example:443`).
+2. Plain HTTP exposes tokens, payloads, and credentials on the wire.
+3. Without a reverse proxy, Spring Boot `/actuator` endpoints risk public exposure, non-idempotent requests suffer poor failover, and spoofed `X-Forwarded-For` headers bypass IP rate limits and audit logs.
+4. Opening new TCP connections per request risks `TIME_WAIT` port exhaustion under burst traffic.
+5. Future LLM token streaming breaks if default proxy response buffering stays enabled.
+
+## 3. Project Objectives
+
+Deploy a production-grade **NGINX 1.30** L7 edge gateway that:
+- Terminates **TLS 1.3 / TLS 1.2** with modern **HTTP/2** (`http2 on;`) and optional **HTTP/3 QUIC** readiness.
+- Routes `/api/v1/orders`, `/api/v1/catalog`, `/api/v1/ai/stream`, and `/healthz` cleanly while returning `403` on `/actuator` and `/metrics`, `404` on unknown routes, and `444` on unknown `Host` headers.
+- Sanitizes `X-Forwarded-*` and RFC 7239 `Forwarded` headers at the edge and integrates with **Spring Boot 4.2 `server.request.header.forwarded.strategy: web-server`**.
+- Reuses upstream TCP sockets via `keepalive` + `least_conn` load balancing.
+- Protects backend ports via **`127.0.0.1` loopback binding** + **`nftables` default-drop firewall** + **WireGuard admin VPN template**.
+
+## 4. Functional Requirements
+
+| ID | Requirement | Component |
+| :--- | :--- | :--- |
+| FR-01 | Canonical HTTP→HTTPS `301` redirect preserving `/.well-known/acme-challenge/` | `nginx/conf.d/nexusflow.conf` |
+| FR-02 | Modern TLS 1.3/1.2 + `http2 on;` + HSTS/security headers | `nginx/snippets/tls-params.conf`, `security-headers.conf` |
+| FR-03 | `least_conn` + `keepalive` upstreams across `order-service` ×2 & `catalog-service` | `nginx/conf.d/nexusflow.conf` |
+| FR-04 | Anti-spoofing `X-Forwarded-*` & `X-Request-ID` propagation | `nginx/snippets/proxy-common.conf` |
+| FR-05 | Unbuffered SSE/LLM streaming route (`proxy_buffering off; proxy_read_timeout 300s;`) | `nginx/conf.d/nexusflow.conf` |
+| FR-06 | Structured JSON access log (`$request_time` vs `$upstream_response_time`) | `nginx/nginx.conf` |
+| FR-07 | Spring Boot 4.2 microservices honoring `X-Forwarded-Proto` safely | `spring-boot/order-service`, `catalog-service` |
+| FR-08 | Offline config/security validator + zero-dependency mock cluster + unit tests | `scripts/`, `tests/` |
+
+## 5. Non-Functional Requirements
+
+- **Security:** `server_tokens off;`, TLS 1.0/1.1 disabled, `/actuator` & `/metrics` denied externally, `nftables` `policy drop`, `systemd` sandboxing override on `nginx.service`, `0600` private keys.
+- **Performance:** `worker_processes auto;`, `worker_connections 4096;`, `keepalive 32;`, gzip for JSON/text, `epoll` event loop.
+- **Availability:** Zero-downtime reloads (`nginx -t && systemctl reload nginx`), passive upstream failover (`max_fails=3 fail_timeout=15s`).
+- **Observability:** Correlation ID (`$nexus_req_id`) echoed to clients, forwarded to Spring Boot, and written into JSON access logs.
+
+## 6. Technology Selection
+
+- **NGINX 1.30.x stable** (over HAProxy/Envoy here for simplicity, static/HTTP excellence, and ubiquitous ops familiarity; Envoy introduced in Phases 12/18).
+- **OpenSSL 3.5 LTS** (modern TLS 1.3 AEAD ciphers, ECDSA P-256 lab certs).
+- **Java 25 LTS / Spring Boot 4.2.1** (recurring **NexusFlow** stack using unified `server.request.header.forwarded`).
+- **`nftables`** (default Linux firewall on Ubuntu 26.04) + **WireGuard** (admin-only VPN template).
+
+## 7. Architecture Diagram
+
+```mermaid
+flowchart LR
+    C["Browser / curl / Mobile Client"] -- "HTTPS :443 (TLS 1.3 + HTTP/2)" --> NFT["nftables Edge Firewall (policy drop; allow 80/443/22/51820)"]
+    ADM["SRE Laptop (WireGuard wg0 :51820)"] -- "Encrypted Tunnel 10.99.0.0/24" --> NFT
+    NFT --> NGX["NGINX 1.30 Reverse Proxy (systemd sandboxed, json_edge logs)"]
+
+    NGX -- "/healthz (200 JSON)" --> NGX
+    NGX -- "/actuator or /metrics" --> DENY["403 Forbidden"]
+    NGX -- "/api/v1/orders (least_conn + keepalive 32)" --> ORD1["order-01 (127.0.0.1:8081)"]
+    NGX -- "/api/v1/orders" --> ORD2["order-02 (127.0.0.1:8082)"]
+    NGX -- "/api/v1/catalog (keepalive 16)" --> CAT1["catalog-01 (127.0.0.1:8083)"]
+    NGX -. "/api/v1/ai/stream (proxy_buffering off)" .-> AI["FastAPI / vLLM Stub (127.0.0.1:8000, Phase 17-18)"]
+```
+
+#### Request Correlation & Header-Sanitization Flow
+
+```mermaid
+sequenceDiagram
+    participant Client as "Client (Spoof attempt: X-Forwarded-For: 1.2.3.4)"
+    participant Edge as "NGINX 1.30"
+    participant SB as "Spring Boot 4.2 (order-01 :8081)"
+
+    Client->>Edge: GET /api/v1/orders (TLS 1.3, spoofed XFF)
+    Edge->>Edge: Overwrite X-Forwarded-For=$remote_addr, X-Forwarded-Proto=https, clear Forwarded=""
+    Edge->>Edge: Generate/pass X-Request-ID ($nexus_req_id)
+    Edge->>SB: HTTP/1.1 keep-alive GET /api/v1/orders
+    SB->>SB: web-server strategy parses trusted X-Forwarded-Proto -> isSecure()=true
+    SB-->>Edge: 200 OK JSON (instance=order-01, scheme=https, req_id)
+    Edge-->>Client: 200 OK + HSTS + nosniff + X-Request-ID
+```
+
+## 8. Architecture Explanation
+
+- **Public port discipline:** Only ports `80` (redirect + ACME), `443` (HTTPS), `22` (SSH — later moved strictly behind `wg0` or SSM), and `51820/udp` (WireGuard) are open. Direct TCP probes to `8000` and `8081–8083` are both unreachable (loopback bind) *and* dropped at `nftables`.
+- **`add_header` gotcha prevented:** Notice `nexusflow.conf` keeps all shared headers in `security-headers.conf` at the `server` block (locations never introduce ad-hoc `add_header` calls without re-including the snippet!).
+- **Spring Boot 4.2 compatibility:** Using `server.request.header.forwarded.strategy: web-server` (Tomcat `RemoteIpValve`) avoids setting the deprecated `server.forward-headers-strategy` alongside it (which fails startup!).
+
+## 9. Infrastructure Requirements
+
+- **Local offline validation:** Python 3.12+ and GNU Bash 5.2+ (no root, no Maven required if using `scripts/mock_backends.py`).
+- **Lab VM (`nexus-app-01`):** Ubuntu 26.04 LTS (or 24.04), 2 vCPU, 4 GB RAM, 25 GB disk, Nginx 1.30 (or distro package — check `nginx -v`!), OpenSSL 3.5+, JDK 25 & Maven 3.9+ for full Spring Boot execution.
+
+## 10. Complete Folder Structure
+
+```text
+projects/phase-02-nginx-reverse-proxy/
+├── README.md
+├── Makefile
+├── nginx/
+│   ├── nginx.conf
+│   ├── conf.d/
+│   │   └── nexusflow.conf
+│   └── snippets/
+│       ├── tls-params.conf
+│       ├── security-headers.conf
+│       └── proxy-common.conf
+├── firewall/
+│   └── nftables-edge.conf
+├── vpn/
+│   └── wg0.conf.example
+├── systemd/
+│   └── nginx-override.conf
+├── spring-boot/
+│   ├── order-service/     (pom.xml, application.yml, OrderServiceApplication.java)
+│   └── catalog-service/   (pom.xml, application.yml, CatalogServiceApplication.java)
+├── scripts/
+│   ├── generate_dev_certs.sh
+│   ├── net_diag.sh
+│   ├── test_nginx_config.py
+│   └── mock_backends.py
+└── tests/
+    └── test_proxy_config.py
+```
+
+## 11. Installation Instructions (Ubuntu 26.04 / 24.04 Lab VM)
+
+```bash
+# 1. Install Nginx, OpenSSL, nftables (check nginx -v >= 1.25.1 for `http2 on;`)
+sudo apt-get update && sudo apt-get install -y nginx openssl nftables wireguard-tools jq curl dnsutils mtr-tiny tcpdump
+
+# 2. Copy configs & snippets (back up original /etc/nginx/nginx.conf first!)
+sudo cp /etc/nginx/nginx.conf /etc/nginx/nginx.conf.orig
+sudo cp nginx/nginx.conf /etc/nginx/nginx.conf
+sudo cp nginx/snippets/*.conf /etc/nginx/snippets/
+sudo cp nginx/conf.d/nexusflow.conf /etc/nginx/conf.d/
+sudo rm -f /etc/nginx/sites-enabled/default
+
+# 3. Generate lab ECDSA P-256 SAN cert (production uses certbot / Let's Encrypt!)
+sudo bash scripts/generate_dev_certs.sh api.nexusflow.example /etc/nginx/ssl
+
+# 4. Apply systemd override & validate BEFORE reload
+sudo mkdir -p /etc/systemd/system/nginx.service.d
+sudo cp systemd/nginx-override.conf /etc/systemd/system/nginx.service.d/override.conf
+sudo systemctl daemon-reload
+sudo nginx -t && sudo systemctl enable --now nginx && sudo systemctl reload nginx
+
+# 5. Validate firewall syntax (DO NOT apply until SSH port is confirmed!)
+sudo nft -c -f firewall/nftables-edge.conf
+```
+
+## 12. Complete Source Code & 13. Configuration Files
+
+All complete, executable files live under `projects/phase-02-nginx-reverse-proxy/`:
+- **Nginx:** `nginx/nginx.conf`, `nginx/conf.d/nexusflow.conf`, `nginx/snippets/{tls-params,security-headers,proxy-common}.conf`
+- **Firewall & VPN & `systemd`:** `firewall/nftables-edge.conf`, `vpn/wg0.conf.example`, `systemd/nginx-override.conf`
+- **Spring Boot 4.2.1 / Java 25:** `spring-boot/order-service/` & `spring-boot/catalog-service/` (`pom.xml`, `application.yml`, controllers returning `scheme_seen_by_spring`, `is_secure`, `instance`, `request_id`)
+- **Automation & Testing:** `scripts/{generate_dev_certs.sh,net_diag.sh,test_nginx_config.py,mock_backends.py}`, `tests/test_proxy_config.py`
+
+## 14. Step-by-Step Implementation & 15. Execution Commands
+
+```bash
+# Option A: Run zero-dependency Python mock backends locally (simulates 8081, 8082, 8083)
+python3 projects/phase-02-nginx-reverse-proxy/scripts/mock_backends.py
+
+# Option B: Build & launch actual Spring Boot 4.2 services (JDK 25 + Maven installed)
+#   Terminal 1: SERVER_PORT=8081 INSTANCE_ID=order-01 mvn -f spring-boot/order-service/pom.xml spring-boot:run
+#   Terminal 2: SERVER_PORT=8082 INSTANCE_ID=order-02 mvn -f spring-boot/order-service/pom.xml spring-boot:run
+#   Terminal 3: SERVER_PORT=8083 INSTANCE_ID=catalog-01 mvn -f spring-boot/catalog-service/pom.xml spring-boot:run
+
+# Verify TLS 1.3, HTTP/2, load balancing across order-01/order-02, anti-spoofing, and /actuator block:
+curl -vk --http2 --resolve api.nexusflow.example:443:127.0.0.1 \
+  -H "X-Forwarded-For: 1.2.3.4" -H "X-Forwarded-Proto: http" \
+  https://api.nexusflow.example/api/v1/orders
+curl -sk -o /dev/null -w "%{http_code}\n" --resolve api.nexusflow.example:443:127.0.0.1 \
+  https://api.nexusflow.example/actuator/health    # Expect: 403!
+curl -sk --resolve api.nexusflow.example:443:127.0.0.1 \
+  https://api.nexusflow.example/healthz            # Expect: 200 JSON!
+```
+
+## 16. Testing and Validation
+
+Verified offline execution against Python 3.12.10 & GNU Bash 5.3.20:
+
+```text
+OK: All Nginx 1.30, TLS, anti-spoofing, upstream, and Spring Boot 4.2 checks passed.
+test_balanced_braces_checker ... ok
+test_mock_backends_round_trip_and_forwarded_headers ... ok
+test_nexusflow_vpc_cidr_non_overlapping ... ok
+test_nftables_rules_present ... ok
+test_static_nginx_and_spring_config ... ok
+Ran 5 tests in 1.829s — OK
+BASH_SYNTAX=0,0 (generate_dev_certs.sh, net_diag.sh)
+```
+
+*(Note: During development, our validator regex accidentally matched `TLSv1` inside `TLSv1.3` because `.` creates a `\b` word boundary; fixed via exact token matching against `{"SSLv2","SSLv3","TLSv1","TLSv1.0","TLSv1.1"}`. Live `nginx -t`, `nft -c`, `openssl req`, and `mvn spring-boot:run` run on your Ubuntu lab VM.)*
+
+## 17. Failure Simulation Drills
+
+1. **Single-Replica Failover:** Kill `order-01` (`8081`) and send 10 consecutive requests to `/api/v1/orders` → confirm `order-02` handles 100% after `proxy_next_upstream` retry (check `$upstream_addr` in `/var/log/nginx/access.log`!).
+2. **All-Backends-Down (`502`):** Stop both `8081` & `8082` → confirm Nginx returns **`502 Bad Gateway`** while `/healthz` continues returning **`200`** (decoupled edge liveness!).
+3. **Header-Spoofing Test:** Send `-H "X-Forwarded-Proto: http" -H "X-Forwarded-For: 198.51.100.99"` → confirm Spring Boot still reports `"scheme_seen_by_spring": "https"` and `"client_ip": "127.0.0.1"` (edge overwrote both!).
+4. **Rate-Limit Trigger (`429`):** Fire 80 rapid requests (`seq 80 | xargs -P20 ...`) → confirm excess requests return `429 Too Many Requests`.
+
+## 18. Troubleshooting
+
+- **`502 Bad Gateway`:** Check `sudo tail -n 30 /var/log/nginx/error.log` for `Connection refused` (backend down or wrong port) or `Permission denied` (SELinux `httpd_can_network_connect` boolean on RHEL!).
+- **`504 Gateway Timeout`:** Slow backend query or LLM inference exceeding `proxy_read_timeout`; inspect `$upstream_response_time` in JSON access logs.
+- **Wrong redirect loop (`http://` → `https://` → `http://`):** Missing `X-Forwarded-Proto $scheme;` or missing Spring Boot `forwarded.strategy: web-server`.
+- **`nginx: [warn] protocol options redefined` or deprecated `http2`:** Migrate to `http2 on;` directive (Nginx 1.25.1+/1.30).
+- **Unknown host still hits site:** Verify `default_server` block returning `444` is loaded.
+
+## 19. Security Implementation
+
+- TLS 1.3/1.2 AEAD ciphers, `ssl_session_tickets off`, HSTS, `nosniff`, `DENY` framing, `server_tokens off`.
+- Public `/actuator` and `/metrics` denied; unknown hosts dropped (`444`).
+- Anti-spoofing overwrite on `X-Forwarded-*` + cleared RFC 7239 `Forwarded`.
+- Loopback binding + `nftables` `policy drop` + rate-limited SSH + WireGuard admin VPN template.
+- `systemd` drop-in (`NoNewPrivileges=true`, `PrivateTmp=true`, `ProtectHome=true`, `MemoryMax=768M`).
+
+## 20. Performance Optimization
+
+- Upstream `keepalive 32;` + `proxy_http_version 1.1;` + `Connection "";` eliminates per-request TCP handshakes and `TIME_WAIT` exhaustion.
+- `least_conn` handles variable Spring Boot / AI query latencies better than naive round-robin.
+- `gzip` reduces JSON payloads by ~65–80%; `worker_rlimit_nofile 65535` supports high concurrency.
+
+## 21. Cost Analysis
+
+- **Software license cost:** **$0** (NGINX 1.30 OSS, OpenSSL 3.5, `nftables`, WireGuard, Spring Boot).
+- **Compute footprint:** Nginx handles several thousand RPS on **1 vCPU / < 100 MiB RAM**—runs comfortably co-located in labs or on minimal edge instances (`t3.small`/`t4g.small` equivalents in Phase 11) before scaling to managed ALB/NLB + EKS Ingress.
+
+## 22. Production Deployment Strategy
+
+1. Validate configs via `scripts/test_nginx_config.py` and `nginx -t` in CI (Phases 07–08).
+2. Manage templates + TLS cert rotation via Ansible (Phase 05) or containers/K8s Ingress/Gateway API (Phases 09 & 12).
+3. Replace self-signed lab certs with Let's Encrypt ACME / AWS ACM (Phase 11).
+4. Ship JSON access logs (`json_edge`) to Loki/ELK and scrape metrics into Prometheus/Grafana (Phase 14).
+
+## 23. Final Deliverables
+
+- Complete Nginx 1.30 config suite, `nftables` edge ruleset, WireGuard admin template, `systemd` drop-in, two Spring Boot 4.2.1 / Java 25 services, SAN cert generator, `net_diag.sh`, static security linter, mock backend simulator, and passing automated unittest suite under `projects/phase-02-nginx-reverse-proxy/`.
+
+## 24. Interview Discussion
+
+Highlight: (1) modern Nginx 1.30 `http2 on;` + HTTP/3 readiness, (2) preventing `TIME_WAIT` exhaustion via upstream `keepalive`, (3) defense against `X-Forwarded-*` spoofing paired with Spring Boot 4.2 `server.request.header.forwarded.strategy`, (4) why `proxy_buffering off;` matters for LLM SSE streaming, and (5) `nftables` + `127.0.0.1` defense-in-depth plus WireGuard for private admin endpoints.
+
+---
+
+<!-- SOURCE: chapters/phase_02_networking/06_exercises_and_interviews.md -->
+
+# Phase 02 (Part 6) — Practical Exercises and Interview Preparation
+
+## 2.16 Hands-On Practical Exercises (Section H)
+
+### Beginner Exercises
+1. **CIDR Subnetting Drill:** Divide `10.50.0.0/20` into four equal subnets, list network address, broadcast address, first/last usable IP, and AWS usable IP count (subtract 5 reserved!). Verify using Python's `ipaddress` module.
+2. **`curl` Latency Decomposition:** Run `curl -w` against three public HTTPS sites and record `dns`, `tcp`, `tls`, `ttfb`, and `total`. Run a second time against a warm host and observe keep-alive / cache impact.
+3. **DNS Hierarchy Trace:** Run `dig +trace` on a public domain and annotate the exact Root → TLD → Authoritative NS delegation chain plus TTL values.
+4. **OSI Incident Tagging:** Classify five real errors into OSI/TCP-IP layers: `NXDOMAIN`, `Connection refused`, `Connection timed out`, `SSL_ERROR_BAD_CERT_DOMAIN`, and `HTTP 504 Gateway Timeout`.
+
+### Intermediate Exercises
+5. **Deploy Project 02 Locally or on Ubuntu VM:** Run `mock_backends.py` (or both Maven Spring Boot services), configure Nginx with `generate_dev_certs.sh`, test load balancing across `order-01`/`order-02`, verify `/actuator/health` returns `403`, and confirm `/healthz` returns `200`.
+6. **Header-Spoofing Proof:** Send forged `X-Forwarded-For` and `X-Forwarded-Proto: http` headers directly to backend port `8081` (observe spoof succeeds!) vs. through Nginx `443` (observe edge overwrites them!).
+7. **`tcpdump` Loopback Inspection:** Capture traffic on `lo` port `8081` while issuing 5 `curl` requests through Nginx **with** vs. **without** `keepalive 32;`. Count `SYN` packets—prove how keep-alive eliminates connection churn!
+8. **`nftables` Safe Lab Ruleset:** Load `firewall/nftables-edge.conf` inside a snapshot-backed disposable VM (after verifying SSH rule!). Run `nmap` / `nc -vz` from another VM against ports `22`, `80`, `443`, `8081`, and `8083` and verify only `22`, `80`, `443` respond.
+
+### Advanced Exercises
+9. **Enable HTTP/3 (QUIC) on Nginx:** Uncomment `listen 443 quic reuseport; http3 on;` + `Alt-Svc: h3=":443"; ma=86400`, open `UDP/443` in `nftables`, and confirm both TCP HTTP/2 and UDP HTTP/3 negotiate cleanly (note: check `nginx -V` includes `--with-http_v3_module`).
+10. **Simulate Streaming SSE Through Nginx:** Add a tiny FastAPI or Python SSE endpoint emitting 1 chunk/sec for 10 seconds on `127.0.0.1:8000/api/v1/ai/stream`. Compare client receipt timings with `proxy_buffering on;` (stalls!) vs. `proxy_buffering off;` (real-time tokens!).
+11. **WireGuard Two-Node Private Admin Mesh:** Pair two lab VMs over WireGuard (`10.99.0.1/24` ↔ `10.99.0.2/24`), move SSH / `/actuator` access strictly to `iifname "wg0"`, verify zero public exposure, and measure latency with `ping` + `iperf3`.
+12. **MTLS (Mutual TLS) Proof of Concept:** Create a lab CA, sign both server and client certs with SAN/EKU extensions, add `ssl_client_certificate` + `ssl_verify_client on;` on an internal `/admin` location, and verify unauthenticated clients fail handshake while valid client-cert requests succeed.
+
+---
+
+## 2.17 Interview Preparation (Section I)
+
+### Fundamental Questions
+
+**Q1. Walk through what happens from typing `https://api.nexusflow.example` in a browser until the JSON response renders.**  
+*Answer:* (1) Browser checks local/OS DNS cache → `systemd-resolved` → recursive resolver → Root → TLD → Authoritative NS returns `A`/`AAAA` record (TTL). (2) Routing table (`ip route get`) selects egress interface; ARP/NDP resolves gateway MAC. (3) TCP 3-way handshake (`SYN`/`SYN-ACK`/`ACK`) on port `443` (or QUIC/UDP for HTTP/3). (4) **TLS 1.3 1-RTT handshake** sends SNI + ALPN (`h2`), verifies X.509 chain/SAN/expiry, derives symmetric AEAD keys. (5) Encrypted HTTP/2 `GET` reaches Nginx, which sanitizes headers, selects upstream (`least_conn`), forwards over pooled HTTP/1.1 keep-alive to Spring Boot, returns JSON response with security headers, and browser renders.
+
+**Q2. What is the difference between `Connection refused` and `Connection timed out`?**  
+*Answer:* `Connection refused` means packets reached the target OS and the kernel actively returned a **TCP `RST`**—no process is listening on that IP:port (or firewall uses `REJECT`). `Connection timed out` means packets vanished with **zero reply**—almost always a stateful firewall, Security Group, NACL, or blackhole route silently dropping traffic.
+
+**Q3. How many usable IPs exist in a `/24` vs `/20` subnet on standard Linux vs. inside an AWS VPC?**  
+*Answer:* A `/24` has `2^8 = 256` addresses (`254` usable normally, **`251` usable in AWS** because AWS reserves `.0`, `.1` router, `.2` DNS, `.3` future, `.255` broadcast). A `/20` has `2^12 = 4,096` addresses (`4,094` usable normally, **`4,091` in AWS**—great for EKS VPC CNI pod density!).
+
+### Intermediate Questions
+
+**Q4. Why is HTTP/3 (QUIC) faster than HTTP/2 on lossy mobile networks?**  
+*Answer:* HTTP/2 eliminated *application-layer* head-of-line blocking by multiplexing streams, but all streams still share **one TCP connection**. If a single packet drops, the kernel holds *every* stream until retransmission arrives (**TCP HoL blocking**). HTTP/3 runs **QUIC over UDP** with independent encrypted streams and built-in TLS 1.3—losing a packet in stream A never stalls stream B, and connection IDs survive Wi-Fi→5G IP roaming!
+
+**Q5. Why did Nginx deprecate `listen 443 ssl http2;`?**  
+*Answer:* Starting with Nginx 1.25.1 (and standard in 1.30.x), HTTP/2 moved to a standalone directive (**`http2 on;`**) so HTTP/2 settings apply consistently across virtual servers instead of being coupled per-socket on the `listen` line (matching `http3 on;`).
+
+**Q6. What is SNI, and why do multi-tenant HTTPS gateways fail without it?**  
+*Answer:* *Server Name Indication* transmits the target hostname inside the plaintext TLS `ClientHello` **before** encryption starts. Without SNI, a server hosting 50 domains on one IP (`443`) cannot tell which TLS certificate to present, breaking verification.
+
+**Q7. Explain `proxy_buffering off;` and why AI/LLM engineers care deeply about it.**  
+*Answer:* Nginx buffers backend responses into memory/disk by default so fast backends finish quickly and free worker threads from slow mobile clients. However, for **Server-Sent Events (SSE)** or streaming LLM token output, buffering holds back tokens until the buffer fills or response finishes—making time-to-first-token (TTFT) feel frozen! Setting `proxy_buffering off; proxy_cache off; proxy_read_timeout 300s;` streams every token immediately.
+
+### Advanced & Security Questions
+
+**Q8. Why does a certificate work in Chrome/macOS yet fail with `PKIX path building failed` in Java or `CERTIFICATE_VERIFY_FAILED` in Python?**  
+*Answer:* Almost always an **incomplete certificate chain** (server served only the leaf cert without intermediate CA cert(s), i.e., `cert.pem` instead of `fullchain.pem`). Browsers often fetch missing intermediates via AIA chasing or cache them; Java, Python, Go, and `curl` reject incomplete chains strictly! Also check SAN matching and host clock skew (`chrony`).
+
+**Q9. Explain `X-Forwarded-*` spoofing and how Spring Boot 4.2 handles forwarded headers safely.**  
+*Answer:* Clients can send arbitrary `X-Forwarded-For: 10.0.0.1` or `X-Forwarded-Proto: https` headers. If an app trusts them blindly, attackers spoof client IPs (bypassing rate limits/audit logs) or protocol checks. At the **public edge**, Nginx must **overwrite** `X-Forwarded-For`, `X-Real-IP`, `X-Forwarded-Proto`, `X-Forwarded-Host`, and clear RFC 7239 `Forwarded`. On **Spring Boot 4.2+**, configure `server.request.header.forwarded.strategy: web-server` (or `framework` when `X-Forwarded-Prefix` rewriting is needed)—never mix it with deprecated `server.forward-headers-strategy`—and restrict backend access strictly to the trusted proxy!
+
+**Q10. Why does `TIME_WAIT` accumulate on reverse proxies under load, and how do you eliminate it?**  
+*Answer:* The side that initiates TCP `FIN` holds `TIME_WAIT` for `2×MSL` (~60s on Linux) to prevent stale packets from corrupting recycled 5-tuples. Without pooling, Nginx opens and closes a fresh ephemeral port to Spring Boot on every HTTP request, exhausting `32768–60999` (~28k ports) at ~450–500 req/s! Enabling **`upstream { keepalive 32; }`** + **`proxy_http_version 1.1;`** + **`proxy_set_header Connection "";`** reuses persistent backend sockets and cuts `TIME_WAIT` near zero.
+
+**Q11. Why must you NEVER block all ICMPv6 traffic in `nftables` or Security Groups?**  
+*Answer:* IPv6 relies on **ICMPv6** for **Neighbor Discovery Protocol (NDP)** (replacing ARP) and **Path MTU Discovery** (*Packet Too Big* messages). Dropping all ICMPv6 breaks basic neighbor resolution and silently stalls large TLS/data transfers (PMTU blackholes!).
+
+### Scenario-Based & Troubleshooting Questions
+
+**Q12. Scenario: Users suddenly report `502 Bad Gateway` on `/api/v1/orders`, while `/healthz` returns `200 OK` and `curl http://127.0.0.1:8081/api/v1/orders` works locally on RHEL.**  
+*Answer:* Because `/healthz` is served locally by Nginx and direct loopback `curl` succeeds, the JVM is healthy—so the block sits **between Nginx and loopback**. On **RHEL 9/10**, suspect **SELinux** blocking Nginx outbound connects (`getsebool httpd_can_network_connect` → `off`, confirmed via `ausearch -m avc -ts recent` and fixed with `sudo setsebool -P httpd_can_network_connect 1`)! Also check Nginx `error.log` for exact error (`Permission denied` vs `Connection refused`).
+
+**Q13. Scenario: Large PDF uploads for a RAG ingestion API return `413 Payload Too Large` immediately, without ever hitting FastAPI logs.**  
+*Answer:* Nginx defaults to **`client_max_body_size 1m;`**. Raise `client_max_body_size` deliberately *only* on the upload location (e.g., `25m;`), increase `client_body_timeout`, and consider **presigned S3 direct uploads** (Phase 11/19) so multi-hundred-MB files never tie up edge proxy workers!
+
+**Q14. Scenario: `curl` to an external API takes 5.2 seconds consistently inside Kubernetes, while `curl` with a trailing dot (`api.example.com.`) takes 180 ms.**  
+*Answer:* Classic **`ndots:5`** DNS search-domain amplification! With fewer than 5 dots, glibc tries appending every search domain in `/etc/resolv.conf` before resolving the absolute name; if one search-domain lookup times out (~5s UDP retry), every call stalls. Fix by tuning `dnsConfig.options: [{name: ndots, value: "2"}]`, fixing slow CoreDNS upstream, or using FQDN trailing dots where appropriate.
+
+### Architecture Design Question
+
+**Q15. Design the network architecture for a multi-tenant SaaS + AI platform serving global browsers, Spring Boot microservices, PostgreSQL, Kafka, and GPU-hosted LLM streaming endpoints.**  
+*Answer:* (1) **Addressing:** Non-overlapping RFC 1918 VPC CIDR (`10.20.0.0/16`) split into public edge `/24`s, large `/20` private app/EKS subnets (for pod IP headroom), `/24` data subnets, and `/22` GPU subnets, dual-stack IPv6 ready. (2) **Edge:** Global CDN/WAF + TLS 1.3 + HTTP/2 (HTTP/3 optional) terminating at L7 ALB/Envoy gateway, enforcing rate limits (req/s on REST, **tokens/min** on LLM routes!), anti-spoofing headers, and separate **unbuffered SSE route** (`proxy_buffering off;`, longer read timeouts). (3) **East-West & Security:** Default-deny Security Groups + `nftables` / K8s NetworkPolicies, private VPC endpoints (avoiding NAT GW data fees!), **mTLS** inside the cluster, zero public `/actuator` or DB ports, **WireGuard / AWS SSM** for admin ops, and structured JSON edge logs (`$request_time` vs `$upstream_response_time`) shipped to Loki/ELK with correlation IDs.
+
+---
+
+<!-- SOURCE: chapters/phase_02_networking/07_phase02_summary_and_references.md -->
+
+# Phase 02 Summary, Checkpoints, and Handoff to Phase 03
+
+## Topics Covered (All 20 of 20 Completed)
+
+| # | Topic | Section |
+| :---: | :--- | :---: |
+| 1–2 | OSI 7-Layer & TCP/IP 4-Layer Models, Encapsulation | 2.1 |
+| 3–4 | IPv4, IPv6, Private/Docs Ranges, Subnetting & CIDR (incl. AWS 5-IP rule) | 2.2 |
+| 5 | DNS Resolution Sequence, Record Types, `systemd-resolved`, `ndots:5` preview | 2.3 |
+| 6–8 | DHCP (DORA), ARP/NDP, Routing & Longest-Prefix Match (`iproute2`) | 2.4 |
+| 9 | TCP vs UDP, 3-Way Handshake, `TIME_WAIT`, CUBIC/BBR, RST vs Timeout | 2.5 |
+| 10 | HTTP/1.1, HTTP/2 (`http2 on;`), HTTP/3 QUIC, Status Codes & Idempotency | 2.6 |
+| 11 | TLS 1.3 Handshake (OpenSSL 3.5 LTS), SNI, SAN, ALPN, Cert Chains, mTLS | 2.7 |
+| 12–13 | Ports, Sockets, `epoll`, Unix Domain Sockets, NAT (SNAT/DNAT/PAT) | 2.8 |
+| 14 | Firewalls (`nftables` replacing `iptables` on Ubuntu 26.04, `ufw`, ICMPv6 rule) | 2.9 |
+| 15–16 | Reverse Proxies, L4 vs L7 LB, Algorithms, Health Checks, SSE Buffering | 2.10 |
+| 17 | VPNs: WireGuard vs OpenVPN vs IPsec | 2.11 |
+| 18–20 | Layered Troubleshooting, `curl`, `ping`, `dig`, `traceroute`/`mtr`, `tcpdump`, Wireshark | 2.12 |
+
+## Teaching Standard Checklist (A–I)
+
+- [x] **A. Fundamentals** — layered models, protocol internals, packet headers, state machines
+- [x] **B. Architecture** — 7 Mermaid diagrams (OSI/TCP-IP, DNS sequence, TCP handshake, TLS 1.3 handshake, Netfilter hooks, L3→L7 triage flowchart, Project 02 gateway & anti-spoofing sequence)
+- [x] **C. Technical Implementation** — verified Dec 2026 configs (NGINX 1.30 `http2 on;`, OpenSSL 3.5, Spring Boot 4.2.1 `server.request.header.forwarded`, `nftables`, WireGuard, `curl`/`dig`/`tcpdump` labs)
+- [x] **D. Industry-Level Application** — startup → SaaS → FinTech → AI/SSE streaming patterns
+- [x] **E. Trade-Off Analysis** — Nginx vs HAProxy vs Envoy vs Caddy, edge vs mTLS, `nftables` vs `ufw` vs SGs, HTTP/2 vs HTTP/3, WireGuard vs OpenVPN vs IPsec
+- [x] **F. Troubleshooting** — layered flowchart, `TIME_WAIT`, `502`/`504`/`413`/`ndots:5`, SELinux `httpd_can_network_connect`, packet capture hygiene
+- [x] **G. Production Best Practices** — TLS, anti-spoofing, keep-alive pooling, SSE tuning, JSON access logs, FinOps NAT note
+- [x] **H. Practical Exercises** — 12 graded drills (4 beginner, 4 intermediate, 4 advanced)
+- [x] **I. Interview Preparation** — 15 detailed Q&A (fundamental through architecture design)
+
+## Project 02 Deliverables
+
+- **Project:** *NexusFlow Edge Gateway* (`projects/phase-02-nginx-reverse-proxy/`)
+- **Artifacts:** NGINX 1.30 config + 3 reusable snippets, `nftables` edge ruleset, WireGuard template, `systemd` drop-in, two Java 25 / Spring Boot 4.2.1 microservices, SAN cert generator, `net_diag.sh`, static validator (`test_nginx_config.py`), Python mock cluster (`mock_backends.py`), and passing automated tests (`5/5 OK`).
+- **Dependency Handoff to Phase 03:** With Linux (Phase 01) and Networking/Nginx (Phase 02) established, **Phase 03 (Git, GitHub and Professional Development Workflows)** puts all NexusFlow application code, Nginx configs, and Phase 01 toolkit scripts under disciplined version control, branching, PR reviews, branch protection, Git hooks, semantic versioning, and GitHub Actions foundations!
+
+## Ready for Next Phase
+
+When you are ready to proceed, reply:
+
+```text
+CONTINUE TO PHASE 03
+```
+
+---
+
+<!-- SOURCE: appendices/01_glossary.md -->
+
+# Appendix A — Glossary of Terms
+
+*(Maintained progressively across all 20 phases. Entries below cover Front Matter through Phase 02.)*
+
+| Term | Definition | Phase |
+| :--- | :--- | :---: |
+| **AppArmor** | Path-based Linux Security Module (LSM) providing Mandatory Access Control (MAC) on Ubuntu and Debian. | 01 |
+| **cgroups v2** | Unified Linux kernel resource-control hierarchy (`/sys/fs/cgroup`) enforcing CPU, memory, I/O, PID limits, and Pressure Stall Information (PSI). | 01 |
+| **Chrony** | NTP/NTS time-synchronization daemon; default on Ubuntu 26.04 LTS (replacing `systemd-timesyncd`) and RHEL. | 01 |
+| **DAC (Discretionary Access Control)** | Standard POSIX owner/group/other (`rwx`) permission model controlled by resource owners. | 01 |
+| **D-State (Uninterruptible Sleep)** | Process state blocked in kernel I/O; contributes to Linux load average and cannot be terminated by `SIGKILL` until I/O resolves. | 01 |
+| **Ed25519** | Modern, fast, side-channel-resistant elliptic-curve SSH signature algorithm replacing RSA-2048 and removed DSA. | 01 |
+| **EEVDF** | *Earliest Eligible Virtual Deadline First* CPU scheduler that replaced CFS as the Linux default `SCHED_NORMAL` scheduler in kernel 6.6. | 01 |
+| **FHS (Filesystem Hierarchy Standard)** | Convention defining Linux directory roles (`/etc`, `/var`, `/opt`, `/usr`, `/run`, etc.). Modern distros merge `/bin`, `/sbin`, and `/lib` into `/usr/*`. | 01 |
+| **Hard Link** | Additional directory entry pointing to the same inode number within a single filesystem. | 01 |
+| **Inode** | Kernel filesystem metadata record storing permissions, ownership, timestamps, link count, size, and block pointers (excluding filename). | 01 |
+| **Inode Exhaustion** | Outage where millions of tiny files consume 100% of filesystem inodes (`df -i`), causing `No space left on device` even with free bytes remaining. | 01 |
+| **LSM (Linux Security Module)** | Kernel hook framework supporting Mandatory Access Control engines like SELinux and AppArmor. | 01 |
+| **LVM (Logical Volume Manager)** | Abstraction stacking Physical Volumes (PV) → Volume Groups (VG) → Logical Volumes (LV) enabling online storage expansion and snapshots. | 01 |
+| **`mlkem768x25519-sha256`** | Hybrid post-quantum key exchange algorithm enabled by default in OpenSSH 10.0+ (combining ML-KEM-768 with X25519). | 01 |
+| **Namespaces** | Kernel isolation primitives (`pid`, `net`, `mnt`, `ipc`, `uts`, `user`, `cgroup`, `time`) scoping what a process can observe. | 01 |
+| **NTS (Network Time Security)** | Cryptographically authenticated extension to NTP preventing clock-spoofing attacks. | 01 |
+| **OOM Killer** | Kernel mechanism terminating processes (`SIGKILL`, exit `137`) when host or cgroup v2 memory (+ swap) is exhausted. | 01 |
+| **Page Cache** | Reclaimable RAM buffer caching disk file contents to accelerate reads and writes. | 01 |
+| **PID 1** | First user-space process launched by the kernel (typically `systemd` on server VMs); starts services and reaps orphan processes. | 01 |
+| **PSI (Pressure Stall Information)** | Kernel telemetry (`/proc/pressure/{cpu,memory,io}`) quantifying time tasks wait on contended resources. | 01 |
+| **PTY / TTY** | Pseudo-terminal / teletype device mediating terminal line discipline, signals, and interactive sessions. | 01 |
+| **`sched_ext`** | Linux 6.12+ extensible scheduler class allowing custom BPF CPU schedulers with EEVDF as safe fallback. | 01 |
+| **SELinux** | Label/type-based Linux Security Module enforcing Mandatory Access Control on RHEL, Rocky, Alma, and Fedora. | 01 |
+| **SGID / SUID / Sticky** | Special POSIX bits: `2000` (group inheritance/EGID), `4000` (run as owner EUID), `1000` (restrict deletion in shared dirs like `/tmp`). | 01 |
+| **`ssh.socket`** | `systemd` socket-activation unit managing OpenSSH port binding by default on Ubuntu 24.04/26.04 LTS. | 01 |
+| **`sshd-auth` / `sshd-session`** | Privilege-separated OpenSSH binaries (`sshd-session` in 9.8+, `sshd-auth` in 10.0+) isolating pre-auth parsing from authenticated sessions. | 01 |
+| **Symbolic Link (Symlink)** | Special file storing a pathname pointer to another file or directory across filesystems. | 01 |
+| **USE Method** | Troubleshooting framework inspecting **U**tilization, **S**aturation, and **E**rrors for every system resource. | 01 |
+| **Zombie Process (`Z`)** | Terminated process retaining a PID table entry until its parent reads its exit status via `wait()`. | 01 |
+| **ALPN** | Application-Layer Protocol Negotiation TLS extension selecting `h2` vs `http/1.1` during handshake with zero extra round-trip. | 02 |
+| **ARP / NDP** | Protocols resolving IPv4 (ARP broadcast) and IPv6 (NDP ICMPv6 multicast) addresses to L2 MAC addresses on a local link. | 02 |
+| **CIDR** | Classless Inter-Domain Routing (`A.B.C.D/N`), specifying network prefix length and host address pool size (`2^(32-N)`). | 02 |
+| **`conntrack`** | Linux kernel connection-tracking table powering stateful firewalls (`nftables`) and NAT translation. | 02 |
+| **DORA** | Four-step DHCP lease exchange: **D**iscover, **O**ffer, **R**equest, **A**cknowledge. | 02 |
+| **`epoll`** | Linux O(1) I/O readiness notification API allowing event-driven servers like Nginx to handle massive concurrency on few workers. | 02 |
+| **HTTP/3 (QUIC)** | HTTP over encrypted UDP streams with built-in TLS 1.3, eliminating TCP head-of-line blocking on lossy networks. | 02 |
+| **mTLS (Mutual TLS)** | TLS where both server and client present and verify X.509 certificates for strong bidirectional identity. | 02 |
+| **NAT (SNAT/DNAT/PAT)** | Rewriting source/destination IPs and ports across private/public boundaries via `conntrack`. | 02 |
+| **`nftables`** | Unified modern Linux packet-filtering framework replacing legacy `iptables`/`ip6tables`/`arptables`/`ebtables`. | 02 |
+| **Reverse Proxy** | Server-side intermediary handling TLS termination, routing, load balancing, header sanitization, rate limiting, and buffering. | 02 |
+| **SAN (Subject Alternative Name)** | X.509 certificate extension specifying valid DNS names and IPs (replaces legacy `CN`). | 02 |
+| **SNI (Server Name Indication)** | TLS `ClientHello` field identifying target hostname so one IP:443 can serve multiple certificates. | 02 |
+| **SSE (Server-Sent Events)** | Long-lived HTTP response stream (`text/event-stream`) widely used for real-time LLM token streaming; requires `proxy_buffering off`. | 02 |
+| **`TIME_WAIT`** | TCP post-close state (`2*MSL`, ~60s on Linux) held by the active closer to prevent stale packet collision; mitigated on proxies via upstream `keepalive`. | 02 |
+| **WireGuard** | High-speed, minimal in-kernel Linux VPN protocol using Noise/Curve25519/ChaCha20-Poly1305. | 02 |
+
+---
+
+<!-- SOURCE: appendices/02_references.md -->
+
+# Appendix B — Official Documentation and References
+
+*(Verified and updated progressively per phase. Last checked: December 23, 2026.)*
+
+## Phase 01 — Linux Administration & OS Fundamentals
+
+- **Ubuntu 26.04 LTS (*Resolute Raccoon*) Release Notes:** https://documentation.ubuntu.com/ (Canonical official release docs — Kernel 7.0, `systemd` 259, OpenSSH 10.2p1, Chrony 4.8 default)
+- **Ubuntu 24.04 LTS (*Noble Numbat*) Release Notes:** https://discourse.ubuntu.com/ (Kernel 6.8 GA, `systemd` 255.4, OpenSSH 9.6p1, `ssh.socket` activation)
+- **Debian 13 (*Trixie*) Release Notes:** https://www.debian.org/releases/trixie/releasenotes
+- **Red Hat Enterprise Linux 10 Documentation:** https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10
+- **Alpine Linux Releases & Wiki:** https://alpinelinux.org/
+- **Linux Kernel Documentation (EEVDF, `sched_ext`, cgroups v2, PSI):** https://docs.kernel.org/
+- **`systemd` Manual Pages (`systemd.unit`, `systemd.service`, `systemd.exec`, `systemd.timer`, `journalctl`):** https://www.freedesktop.org/software/systemd/man/
+- **OpenSSH Release Notes (9.8, 10.0, 10.2, 10.6):** https://www.openssh.com/releasenotes.html
+- **GNU Bash Reference Manual (5.3):** https://www.gnu.org/software/bash/manual/
+- **ShellCheck (Bash static analyzer):** https://www.shellcheck.net/
+- **Filesystem Hierarchy Standard (FHS 3.0):** https://refspecs.linuxfoundation.org/FHS_3.0/fhs/index.html
+- **Brendan Gregg — *USE Method* & *Linux Performance*:** https://www.brendangregg.com/usemethod.html
+- **Java 25 LTS & Spring Boot 4.x Reference Docs:** https://docs.spring.io/spring-boot/
+- **Python 3.14 Documentation & FastAPI Docs:** https://docs.python.org/3/ | https://fastapi.tiangolo.com/
+
+## Phase 02 — Computer Networking & Reverse Proxies
+
+- **NGINX Documentation (`http2`, `http3`, `ngx_http_upstream_module`, `ngx_http_proxy_module`):** https://nginx.org/en/docs/
+- **NGINX Downloads & Branch Lifecycle (`1.30.x` stable; `1.28.x` EOL Apr 2026):** https://nginx.org/en/download.html | https://endoflife.date/nginx
+- **OpenSSL 3.5 LTS Official Releases:** https://openssl-library.org/source/
+- **Spring Boot 4.2 Forwarded Headers (`server.request.header.forwarded`):** https://docs.spring.io/spring-boot/how-to/webserver.html
+- **`nftables` Wiki (Linux Netfilter):** https://wiki.nftables.org/
+- **WireGuard Documentation:** https://www.wireguard.com/
+- **RFC 8446 (TLS 1.3), RFC 9114 (HTTP/3), RFC 9113 (HTTP/2):** https://www.rfc-editor.org/
+- **Wireshark & `tcpdump` Documentation:** https://www.wireshark.org/docs/ | https://www.tcpdump.org/manpages/tcpdump.1.html

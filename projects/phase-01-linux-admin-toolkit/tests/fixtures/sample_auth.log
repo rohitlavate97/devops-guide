@@ -1,0 +1,5 @@
+2026-12-23T08:01:02Z nexus-01 sshd[101]: Failed password for invalid user admin from 203.0.113.55 port 51002 ssh2
+2026-12-23T08:01:03Z nexus-01 sshd[102]: Invalid user deploy from 203.0.113.55 port 51004
+2026-12-23T08:01:10Z nexus-01 sudo[204]: bob : user NOT in sudoers ; TTY=pts/0 ; COMMAND=/usr/bin/cat /etc/shadow
+2026-12-23T08:02:11Z nexus-01 kernel: Out of memory: Killed process 8842 (java) total-vm:4194304kB, anon-rss:2097152kB
+2026-12-23T08:02:12Z nexus-01 systemd[1]: nexus-app.service: Failed with result 'oom-kill'.

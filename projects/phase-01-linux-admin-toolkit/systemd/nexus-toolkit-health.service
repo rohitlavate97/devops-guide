@@ -1,0 +1,34 @@
+[Unit]
+Description=NexusOps Host Health Probe (Oneshot)
+Documentation=https://nexusflow.example/docs/phase-01-toolkit
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=nexusops
+Group=nexusops
+EnvironmentFile=-/etc/nexus-toolkit/thresholds.env
+ExecStart=/opt/nexus-toolkit/bin/syshealth.sh --json --config /etc/nexus-toolkit/toolkit.conf
+# Exit 1 (WARN) and 2 (CRIT) are meaningful probe results, logged to journald
+SuccessExitStatus=0 1 2
+SyslogIdentifier=nexus-health
+StandardOutput=journal
+StandardError=journal
+
+# Cgroup v2 resource caps
+MemoryMax=128M
+CPUQuota=25%
+TasksMax=32
+
+# Hardening & sandboxing
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+CapabilityBoundingSet=

@@ -1,0 +1,31 @@
+# NexusOps Linux Admin Toolkit — Main Configuration (KEY=VALUE only; no shell code)
+# Copy to /etc/nexus-toolkit/toolkit.conf and set mode 0640 (root:nexusops)
+
+# Comma-separated systemd units checked by svc_watchdog.sh
+WATCH_SERVICES="ssh.socket,chronyd,systemd-journald"
+MAX_RESTARTS=2
+RESTART_COOLDOWN_SEC=5
+
+# Health check thresholds (percent used unless noted)
+MEM_WARN_PCT=80
+MEM_CRIT_PCT=90
+SWAP_WARN_PCT=50
+SWAP_CRIT_PCT=80
+DISK_WARN_PCT=80
+DISK_CRIT_PCT=90
+INODE_WARN_PCT=80
+INODE_CRIT_PCT=90
+
+# Load-per-vCPU threshold multiplied by 100 (e.g., 150 = 1.50 load per core)
+LOAD_PER_CORE_WARN_X100=150
+LOAD_PER_CORE_CRIT_X100=250
+
+# Journald max acceptable disk usage (MiB)
+JOURNAL_WARN_MIB=1536
+JOURNAL_CRIT_MIB=2048
+
+# Diagnostic bundle output directory
+DIAG_OUT_DIR="/var/lib/nexus-toolkit/diag"
+
+# Audit lookback window for log_audit.sh
+LOG_AUDIT_SINCE="1 hour ago"

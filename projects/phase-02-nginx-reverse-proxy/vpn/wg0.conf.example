@@ -1,0 +1,14 @@
+# /etc/wireguard/wg0.conf — Admin-Only WireGuard VPN Template (mode 0600, root:root)
+# Generate keys: wg genkey | tee privatekey | wg pubkey > publickey
+# DO NOT commit real private keys to Git!
+
+[Interface]
+Address = 10.99.0.1/24
+ListenPort = 51820
+PrivateKey = <REPLACE_WITH_SERVER_PRIVATE_KEY_FROM_VAULT_OR_HOST_GEN>
+SaveConfig = false
+
+# Peer: SRE Laptop (Alice)
+[Peer]
+PublicKey = <REPLACE_WITH_ALICE_PUBLIC_KEY>
+AllowedIPs = 10.99.0.10/32

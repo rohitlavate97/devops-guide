@@ -1,0 +1,11 @@
+# Install via: sudo visudo -f /etc/sudoers.d/20-nexus-ops
+# Verify with: sudo visudo -cf /etc/sudoers.d/20-nexus-ops
+# Least privilege: NO NOPASSWD: ALL, NO shell-escaping binaries (vim, less, find, python, awk)!
+
+Cmnd_Alias NEXUS_STATUS = /usr/bin/systemctl status nexus-*, \
+                          /usr/bin/systemctl restart nexus-toolkit-health.service, \
+                          /usr/bin/journalctl -u nexus-*
+Cmnd_Alias NEXUS_AUDIT  = /opt/nexus-toolkit/bin/ssh_hardening_check.sh *, \
+                          /opt/nexus-toolkit/bin/disk_guard.sh *
+
+%nexusops ALL=(root) NEXUS_STATUS, NEXUS_AUDIT

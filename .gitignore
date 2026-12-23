@@ -1,0 +1,22 @@
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Build artifacts & local renders
+target/
+book/master/book_render.html
+book/master/DRAFT_Preview.pdf
+
+# Secrets & local certificates (never commit private keys)
+.env
+*.key
+*.pem
+*.crt
+*.p12
+*.jks
+
+# Diagnostic bundles & temp files
+*.tar.gz
+*.pcap
+.DS_Store
+Thumbs.db

@@ -1,0 +1,32 @@
+# Order Service — bind ONLY to loopback when co-located with Nginx reverse proxy!
+server:
+  address: ${SERVER_ADDRESS:127.0.0.1}
+  port: ${SERVER_PORT:8081}
+  shutdown: graceful
+  # Spring Boot 4.2+ unified forwarded-headers property (replaces deprecated server.forward-headers-strategy)
+  # Note: Do NOT set both server.request.header.forwarded.* and server.forward-headers-strategy!
+  request:
+    header:
+      forwarded:
+        strategy: web-server
+        naming: x-forwarded
+        use-prefix: false
+
+spring:
+  application:
+    name: order-service
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+nexus:
+  instance-id: ${INSTANCE_ID:order-01}

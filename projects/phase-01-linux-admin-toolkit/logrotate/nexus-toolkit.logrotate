@@ -1,0 +1,12 @@
+# Install to: /etc/logrotate.d/nexus-toolkit (mode 0644, root:root)
+/var/log/nexus-toolkit/*.log {
+    daily
+    rotate 14
+    size 50M
+    missingok
+    notifempty
+    compress
+    delaycompress
+    create 0640 nexusops nexusops
+    sharedscripts
+}
