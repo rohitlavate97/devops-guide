@@ -1,10 +1,10 @@
 {
   "title": "Modern DevOps Engineering: Complete Industry-Level Guide for Software Developers and AI Engineers",
-  "edition": "1.0-draft (In Progress — Phase 03 of 20)",
+  "edition": "1.0-draft (In Progress — Phase 04 of 20)",
   "last_updated": "2026-12-23",
   "final_pdf_filename": "Modern_DevOps_Software_AI_Engineering_Complete_Guide.pdf",
   "final_pdf_ready": false,
-  "completed_phases": ["phase_01", "phase_02", "phase_03"],
+  "completed_phases": ["phase_01", "phase_02", "phase_03", "phase_04"],
   "in_progress_phase": null,
   "reference_platform": {
     "name": "NexusFlow",
@@ -22,6 +22,7 @@
       "openssl_lts": "3.5 LTS (TLS 1.3; supported through April 2030)",
       "git_upstream": "2.98.0 (Git 3.0 prep: SHA-256 + reftable; local 2.56.1)",
       "actions_checkout": "v7 (Node 24 + fork-PR hardening)",
+      "python_tooling": "uv 0.13.x, ruff 0.17.8, stdlib tomllib (local Python 3.12.10)",
       "python_target": "Python 3.14.x (3.13 fallback where ML wheels lag) with FastAPI 0.168.x and uv",
       "bash_local_validator": "GNU bash 5.3.20 (Git for Windows)"
     }
@@ -30,7 +31,7 @@
     {"id": "phase_01", "number": 1, "title": "Linux Administration and Operating System Fundamentals", "status": "completed", "project": "projects/phase-01-linux-admin-toolkit"},
     {"id": "phase_02", "number": 2, "title": "Computer Networking for Software and AI Engineers", "status": "completed", "project": "projects/phase-02-nginx-reverse-proxy"},
     {"id": "phase_03", "number": 3, "title": "Git, GitHub and Professional Development Workflows", "status": "completed", "project": "projects/phase-03-github-team-workflow"},
-    {"id": "phase_04", "number": 4, "title": "Bash, Python and Infrastructure Automation", "status": "pending", "project": null},
+    {"id": "phase_04", "number": 4, "title": "Bash, Python and Infrastructure Automation", "status": "completed", "project": "projects/phase-04-automation-toolkit"},
     {"id": "phase_05", "number": 5, "title": "Ansible and Configuration Management", "status": "pending", "project": null},
     {"id": "phase_06", "number": 6, "title": "Build Automation and Application Testing Infrastructure", "status": "pending", "project": null},
     {"id": "phase_07", "number": 7, "title": "GitHub Actions — Complete CI/CD Engineering", "status": "pending", "project": null},
@@ -76,6 +77,13 @@
     "chapters/phase_03_git_github/05_project_03_github_team_workflow.md",
     "chapters/phase_03_git_github/06_exercises_and_interviews.md",
     "chapters/phase_03_git_github/07_phase03_summary_and_references.md",
+    "chapters/phase_04_automation/01_part1_bash_deep_dive.md",
+    "chapters/phase_04_automation/02_part2_process_logs_cron_automation.md",
+    "chapters/phase_04_automation/03_part3_python_api_json_yaml_ops.md",
+    "chapters/phase_04_automation/04_industry_tradeoffs_best_practices.md",
+    "chapters/phase_04_automation/05_project_04_automation_toolkit.md",
+    "chapters/phase_04_automation/06_exercises_and_interviews.md",
+    "chapters/phase_04_automation/07_phase04_summary_and_references.md",
     "appendices/01_glossary.md",
     "appendices/02_references.md"
   ]

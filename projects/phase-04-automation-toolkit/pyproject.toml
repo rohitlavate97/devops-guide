@@ -1,0 +1,24 @@
+[project]
+name = "nexus-maint-toolkit"
+version = "0.1.0"
+description = "NexusFlow Phase 04 Automated Server Maintenance, Backup & API Probe Toolkit"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.optional-dependencies]
+yaml = ["PyYAML>=6.0.2"]
+http = ["httpx>=0.28"]
+
+[dependency-groups]
+dev = [
+  "pytest>=8.3",
+  "ruff>=0.17.0",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "S", "B", "UP"]
+ignore = ["S101"]

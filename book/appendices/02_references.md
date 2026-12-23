@@ -39,3 +39,12 @@
 - **Conventional Commits 1.0.0:** https://www.conventionalcommits.org/en/v1.0.0/
 - **Semantic Versioning 2.0.0:** https://semver.org/
 - **DORA Research Program:** https://dora.dev/
+
+## Phase 04 — Bash, Python & Infrastructure Automation
+
+- **Astral `uv` Documentation:** https://docs.astral.sh/uv/
+- **Astral `ruff` Documentation:** https://docs.astral.sh/ruff/
+- **Python `tomllib`, `tarfile` (`filter="data"`), `subprocess` Docs:** https://docs.python.org/3/library/
+- **GNU Bash Reference Manual (Parameter Expansion & Traps):** https://www.gnu.org/software/bash/manual/
+- **PyYAML (`safe_load`):** https://pyyaml.org/wiki/PyYAMLDocumentation
+- **HTTPX Documentation:** https://www.python-httpx.org/

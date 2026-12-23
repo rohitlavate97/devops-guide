@@ -152,7 +152,7 @@ flowchart LR
 | **01** | Linux Administration & OS Fundamentals | Kernel, FHS, permissions, processes, EEVDF, cgroups v2, LVM, `systemd`, OpenSSH 10.x/9.6, logs, cron/timers, Bash 5.3 | Hardened single Linux compute node + **NexusOps Admin & Automation Toolkit** | **Completed** |
 | **02** | Computer Networking for Software & AI Engineers | OSI/TCP-IP, CIDR, DNS, TLS, NAT, firewalls, proxies, `tcpdump` | Nginx TLS reverse proxy & LB fronting multiple Spring Boot services | **Completed** |
 | **03** | Git, GitHub & Professional Workflows | Internals, branching, trunk-based vs GitFlow, PRs, hooks, SemVer | Team GitHub governance, branch protection, and release workflow | **Completed** |
-| **04** | Bash, Python & Infrastructure Automation | Robust scripting, APIs, JSON/YAML, backups, health checks | Automated server maintenance & backup toolkit (Bash + Python) | Pending |
+| **04** | Bash, Python & Infrastructure Automation | Robust scripting, APIs, JSON/YAML, backups, health checks | Automated server maintenance & backup toolkit (Bash + Python) | **Completed** |
 | **05** | Ansible & Configuration Management | Agentless SSH automation, roles, Jinja2, Vault, dynamic inventory, Molecule | Multi-node Linux fleet provisioning matching Phase 01–02 baseline | Pending |
 | **06** | Build Automation & Application Testing | Maven/Gradle, JUnit/TestNG, integration/API tests, SonarQube, SCA | Spring Boot 4.2 multi-module CI build & quality gate system | Pending |
 | **07** | GitHub Actions — Complete CI/CD Engineering | Deep dive: triggers, matrices, reusable workflows, Docker, OIDC/AWS, K8s, security, vs Jenkins | 8 CI/CD pipelines spanning Java, Python, Frontend, AI, Docker, AWS, K8s, Terraform | Pending |
@@ -259,8 +259,8 @@ Mastering Phase 01 converts infrastructure from a black box into a transparent, 
 
 # Table of Contents
 
-> **Edition:** 1.0-draft (In Progress — Phase 03 of 20)  
-> **Completed Phases:** 3 / 20  
+> **Edition:** 1.0-draft (In Progress — Phase 04 of 20)  
+> **Completed Phases:** 4 / 20  
 > **Last Updated:** 2026-12-23  
 > **Final Consolidated PDF Target:** `Modern_DevOps_Software_AI_Engineering_Complete_Guide.pdf` (NOT YET BUILT — pending Phase 20)
 
@@ -555,11 +555,70 @@ Mastering Phase 01 converts infrastructure from a black box into a transparent, 
   - [Teaching Standard Checklist (A–I)](#teaching-standard-checklist-ai-2)
   - [Project 03 Deliverables](#project-03-deliverables)
   - [Ready for Next Phase](#ready-for-next-phase-2)
+- [Phase 04 — Bash, Python and Infrastructure Automation](#phase-04-bash-python-and-infrastructure-automation)
+  - [4.1 Bash Scripting Deep Dive (Topics 1–10)](#41-bash-scripting-deep-dive-topics-110)
+    - [A. Fundamentals](#a-fundamentals-10)
+    - [B. Variables, Parameter Expansion, Operators, and Conditions (Topics 2–4)](#b-variables-parameter-expansion-operators-and-conditions-topics-24)
+    - [C. Loops, Functions, Arrays, and File Operations (Topics 5–8)](#c-loops-functions-arrays-and-file-operations-topics-58)
+    - [D. Error Handling, Traps, and Exit Codes (Topics 9–10)](#d-error-handling-traps-and-exit-codes-topics-910)
+- [Phase 04 (Part 2) — Process Automation, Log Management, and Scheduled Execution](#phase-04-part-2-process-automation-log-management-and-scheduled-execution)
+  - [4.2 Process Automation (Topic 11)](#42-process-automation-topic-11)
+  - [4.3 Log Management & Structured Automation Logs (Topic 12)](#43-log-management-structured-automation-logs-topic-12)
+  - [4.4 Cron & `systemd` Timer Automation + Dead-Man's Switch (Topic 13)](#44-cron-systemd-timer-automation-dead-mans-switch-topic-13)
+- [Phase 04 (Part 3) — Python for DevOps, REST APIs, JSON/YAML, Backups, and Monitoring](#phase-04-part-3-python-for-devops-rest-apis-jsonyaml-backups-and-monitoring)
+  - [4.5 Python Scripting for DevOps (Topic 14)](#45-python-scripting-for-devops-topic-14)
+    - [A. Modern Python Ecosystem (`uv` `0.13.x`, `ruff` `0.17.8`, Python `3.14` / `3.13`)](#a-modern-python-ecosystem-uv-013x-ruff-0178-python-314-313)
+  - [4.6 REST API Automation with Retries & Backoff (Topic 15)](#46-rest-api-automation-with-retries-backoff-topic-15)
+  - [4.7 JSON, TOML, and YAML Processing (Topic 16)](#47-json-toml-and-yaml-processing-topic-16)
+  - [4.8 System Health Checks, Backup Automation, and Monitoring Scripts (Topics 17–19)](#48-system-health-checks-backup-automation-and-monitoring-scripts-topics-1719)
+    - [The 3-2-1-1-0 Backup Rule (Industry Gold Standard)](#the-3-2-1-1-0-backup-rule-industry-gold-standard)
+- [Phase 04 (Part 4) — Automation Best Practices, Industry Context, and Trade-Offs](#phase-04-part-4-automation-best-practices-industry-context-and-trade-offs)
+  - [4.9 Automation Best Practices (Topic 20)](#49-automation-best-practices-topic-20)
+  - [4.10 Industry-Level Application (Section D)](#410-industry-level-application-section-d)
+  - [4.11 Trade-Off Analyses (Section E)](#411-trade-off-analyses-section-e)
+    - [E.1 Bash vs. Python vs. Go vs. Ansible](#e1-bash-vs-python-vs-go-vs-ansible)
+    - [E.2 `uv` vs. `pip`/`venv` vs. `Poetry`](#e2-uv-vs-pipvenv-vs-poetry)
+  - [4.12 Production Best Practices Checklist (Section G)](#412-production-best-practices-checklist-section-g)
+- [Phase 04 (Part 5) — Industry Project 04: NexusFlow Automated Server Maintenance & Backup Toolkit](#phase-04-part-5-industry-project-04-nexusflow-automated-server-maintenance-backup-toolkit)
+  - [1. Business Scenario](#1-business-scenario-3)
+  - [2. Business Problem](#2-business-problem-3)
+  - [3. Project Objectives](#3-project-objectives-3)
+  - [4. Functional Requirements](#4-functional-requirements-3)
+  - [5. Non-Functional Requirements](#5-non-functional-requirements-3)
+  - [6. Technology Selection](#6-technology-selection-3)
+  - [7. Architecture Diagram](#7-architecture-diagram-3)
+  - [8. Architecture Explanation](#8-architecture-explanation-3)
+  - [9. Infrastructure Requirements](#9-infrastructure-requirements-3)
+  - [10. Complete Folder Structure](#10-complete-folder-structure-3)
+  - [11. Installation & 12–13. Source/Config Summary](#11-installation-1213-sourceconfig-summary)
+  - [14. Step-by-Step Implementation & 15. Execution Commands](#14-step-by-step-implementation-15-execution-commands-2)
+  - [16. Testing and Validation](#16-testing-and-validation-3)
+  - [17. Failure Simulation Drills](#17-failure-simulation-drills-3)
+  - [18. Troubleshooting](#18-troubleshooting-2)
+  - [19. Security Implementation](#19-security-implementation-2)
+  - [20. Performance Optimization](#20-performance-optimization-3)
+  - [21. Cost Analysis](#21-cost-analysis-2)
+  - [22. Production Deployment Strategy](#22-production-deployment-strategy-3)
+  - [23. Final Deliverables & 24. Interview Discussion](#23-final-deliverables-24-interview-discussion)
+- [Phase 04 (Part 6) — Practical Exercises and Interview Preparation](#phase-04-part-6-practical-exercises-and-interview-preparation)
+  - [4.13 Hands-On Practical Exercises (Section H)](#413-hands-on-practical-exercises-section-h)
+    - [Beginner Exercises](#beginner-exercises-3)
+    - [Intermediate Exercises](#intermediate-exercises-3)
+    - [Advanced Exercises](#advanced-exercises-3)
+  - [4.14 Interview Preparation (Section I)](#414-interview-preparation-section-i)
+    - [Fundamental Questions](#fundamental-questions-3)
+    - [Intermediate Questions](#intermediate-questions-3)
+    - [Advanced & Scenario-Based Questions](#advanced-scenario-based-questions)
+- [Phase 04 Summary, Checkpoints, and Handoff to Phase 05](#phase-04-summary-checkpoints-and-handoff-to-phase-05)
+  - [Topics Covered (All 20 of 20 Completed)](#topics-covered-all-20-of-20-completed-3)
+  - [Project 04 Deliverables](#project-04-deliverables)
+  - [Ready for Next Phase](#ready-for-next-phase-3)
 - [Appendix A — Glossary of Terms](#appendix-a-glossary-of-terms)
 - [Appendix B — Official Documentation and References](#appendix-b-official-documentation-and-references)
   - [Phase 01 — Linux Administration & OS Fundamentals](#phase-01-linux-administration-os-fundamentals)
   - [Phase 02 — Computer Networking & Reverse Proxies](#phase-02-computer-networking-reverse-proxies)
   - [Phase 03 — Git, GitHub & Professional Workflows](#phase-03-git-github-professional-workflows)
+  - [Phase 04 — Bash, Python & Infrastructure Automation](#phase-04-bash-python-infrastructure-automation)
 
 
 ---
@@ -3894,11 +3953,577 @@ CONTINUE TO PHASE 04
 
 ---
 
+<!-- SOURCE: chapters/phase_04_automation/01_part1_bash_deep_dive.md -->
+
+# Phase 04 — Bash, Python and Infrastructure Automation
+
+> **Verified Phase 04 Baseline (December 2026):**  
+> **GNU Bash:** `5.3.x` (Ubuntu 26.04 ships `5.3.9`; local validator `5.3.20`) / `5.2.x` portable subset  
+> **Python & Tooling:** **Python 3.14.x / 3.13.x** (local validator `3.12.10` stdlib-compatible), **`uv` `0.13.x`**, **`ruff` `0.17.8`**, `pytest`, `httpx`, `PyYAML`  
+> **Phase Project:** `projects/phase-04-automation-toolkit/` — *NexusFlow Automated Server Maintenance & Backup Toolkit*
+
+---
+
+## 4.1 Bash Scripting Deep Dive (Topics 1–10)
+
+### A. Fundamentals
+
+Phase 01 introduced the safe Bash starter template. Here we master the full **production Bash automation toolkit**—focusing on *reliability under adversarial input* (spaces, missing vars, partial failures, signals, and retries).
+
+```mermaid
+flowchart LR
+    IN["CLI Flags / Env / Config"] --> PARSE["Validation & Defaults (${var:?}, regex)"]
+    PARSE --> LOCK["Single-Instance Lock (flock)"]
+    LOCK --> EXEC["Core Ops (functions, arrays, subprocesses)"]
+    EXEC -- "success" --> ATOM["Atomic Write (mktemp -> mv)"]
+    EXEC -- "error / signal" --> TRAP["ERR / EXIT Trap (cleanup + structured log)"]
+    ATOM --> EXIT["Deterministic Exit Code (0/1/2/3)"]
+    TRAP --> EXIT
+```
+
+### B. Variables, Parameter Expansion, Operators, and Conditions (Topics 2–4)
+
+| Expression | Meaning | Production Example |
+| :--- | :--- | :--- |
+| `${VAR:-default}` | Use `default` if unset or empty | `ENV="${APP_ENV:-staging}"` |
+| `${VAR:?err msg}` | **Abort immediately** with message if unset/empty | `: "${BACKUP_DIR:?BACKUP_DIR must be set}"` |
+| `${VAR#prefix}` / `${VAR##*/}` | Strip shortest / longest prefix | `name="${path##*/}"` (faster than `basename`!) |
+| `${VAR%suffix}` / `${VAR%.*}` | Strip shortest / longest suffix | `stem="${file%.tar.gz}"` |
+| `${VAR//old/new}` | Replace all occurrences | `safe="${raw// /_}"` |
+| `${#ARR[@]}` | Element count of array | `(( ${#items[@]} == 0 )) && exit 0` |
+
+**Operators & Conditions:**
+- **Strings / files:** always use **`[[ ... ]]`** (no word splitting, supports `==` glob and `=~` ERE regex!):
+  - `[[ -f "${p}" && -r "${p}" ]]` (regular readable file), `[[ -d "${p}" ]]` (directory), `[[ -s "${p}" ]]` (non-empty file), `[[ -L "${p}" ]]` (symlink).
+- **Integer math & comparisons:** always use **`(( ... ))`** (`==`, `!=`, `<`, `<=`, `>`, `>=`): `(( retries >= max_retries ))`. *Remember: `(( 0 ))` returns exit status `1`, which triggers `set -e` if unguarded!*
+
+### C. Loops, Functions, Arrays, and File Operations (Topics 5–8)
+
+```bash
+#!/usr/bin/env bash
+set -Eeuo pipefail
+IFS=$'\n\t'
+
+# Indexed & associative arrays
+readonly -a TARGETS=("order-service" "catalog-service" "nginx")
+declare -A PORTS=( [order-service]=8081 [catalog-service]=8083 [nginx]=443 )
+
+# Function using `local` + nameref (Bash 4.3+) to avoid global side effects
+add_unique() {
+  local -n _arr="$1"
+  local val="$2" item
+  for item in "${_arr[@]+"${_arr[@]}"}"; do
+    [[ "${item}" == "${val}" ]] && return 0
+  done
+  _arr+=("${val}")
+}
+
+# Safe line-by-line file read (preserves spaces & trailing line without newline!)
+read_targets_file() {
+  local file="$1" line
+  while IFS= read -r line || [[ -n "${line}" ]]; do
+    [[ "${line}" =~ ^[[:space:]]*(#|$) ]] && continue
+    printf 'target=%s\n' "${line}"
+  done < "${file}"
+}
+
+# Atomic config write (readers NEVER see a half-written truncated file!)
+atomic_write() {
+  local dest="$1" content="$2" tmp
+  tmp="$(mktemp "${dest}.XXXXXX")"
+  printf '%s\n' "${content}" > "${tmp}"
+  chmod 0644 "${tmp}"
+  mv -f -- "${tmp}" "${dest}"
+}
+
+for svc in "${TARGETS[@]}"; do
+  printf 'service=%s port=%d\n' "${svc}" "${PORTS[${svc}]}"
+done
+```
+
+> **Bash 5.3 Performance Feature:** On Ubuntu 26.04 (`Bash 5.3+`), `${ cmd; }` executes `cmd` inside the **current shell** instead of forking a subshell—dramatically faster inside tight loops. Keep `$(cmd)` when targeting mixed `5.2`/RHEL/Ubuntu 24.04 fleets.
+
+### D. Error Handling, Traps, and Exit Codes (Topics 9–10)
+
+| Exit Code | Meaning | Convention |
+| :---: | :--- | :--- |
+| `0` | Success / OK | Probe passed, backup verified |
+| `1` | Warning / General error | Nagios `WARN`, transient failure |
+| `2` | Critical / Misuse | Nagios `CRIT`, invalid CLI flags |
+| `126` / `127` | Not executable / Command not found | Missing `chmod +x` or wrong `PATH` (classic cron bug!) |
+| `130` | `SIGINT` (`128 + 2`, `Ctrl+C`) | Operator cancelled |
+| `137` | `SIGKILL` (`128 + 9`) | **OOM killer** or `kill -9` |
+| `143` | `SIGTERM` (`128 + 15`) | Graceful `systemctl stop` |
+
+**Remember the Phase 01 Trap Rule:** Always declare temporary paths referenced inside `trap cleanup EXIT` at **global scope** (`TMP_FILE=""`), *never* as `local` inside `main()`.
+
+---
+
+<!-- SOURCE: chapters/phase_04_automation/02_part2_process_logs_cron_automation.md -->
+
+# Phase 04 (Part 2) — Process Automation, Log Management, and Scheduled Execution
+
+## 4.2 Process Automation (Topic 11)
+
+Reliable automation controls **concurrency, timeouts, and zombies**:
+- **Single-instance locking (`flock`):** Prevents overlapping cron/manual executions from corrupting backups or exhausting CPU.
+- **Bounded timeouts (`timeout`):** Wrap hung `curl`, `rsync`, or SSH calls (`timeout --signal=TERM --kill-after=10s 120s rsync ...`) so one wedged server never blocks a fleet job forever.
+- **Safe parallel fan-out (`xargs -P`):** Run independent read-only checks across hosts concurrently without writing brittle background-PID logic.
+
+```bash
+#!/usr/bin/env bash
+# Single-instance backup wrapper with timeout and bounded retention cleanup
+set -Eeuo pipefail
+
+LOCK_FILE="/run/lock/nexus-backup.lock"
+exec 9>"${LOCK_FILE}"
+if ! flock -n 9; then
+  printf 'Another backup instance is already running — exiting cleanly.\n' >&2
+  exit 0
+fi
+
+# Bounded execution timeout (SIGTERM at 300s, SIGKILL 15s later if stuck)
+timeout --signal=TERM --kill-after=15s 300s \
+  rsync -a --delete /srv/nexus-data/ /var/backups/nexus-stage/
+```
+
+## 4.3 Log Management & Structured Automation Logs (Topic 12)
+
+Automation that runs unattended at 03:00 must emit **machine-parseable, correlated, secret-safe logs**:
+- **Log to `stderr`, data to `stdout`:** Allows downstream pipes (`tool --json | jq '.status'`) to never choke on `[INFO]` messages.
+- **Structured JSON lines (`ts`, `level`, `job`, `run_id`, `duration_ms`, `msg`):** Directly queryable in Loki/CloudWatch/Elasticsearch (Phase 14!).
+- **Syslog/journald integration:** Use `logger -t nexus-maint -p local0.info` or `systemd` `StandardOutput=journal`.
+- **Redact secrets before logging:** Never dump full HTTP headers (`Authorization:`), DB DSNs, or API tokens into logs!
+
+## 4.4 Cron & `systemd` Timer Automation + Dead-Man's Switch (Topic 13)
+
+```mermaid
+flowchart LR
+    T["systemd Timer (02:00 UTC + 10m Jitter, Persistent=true)"] --> RUN["Maintenance Wrapper (flock + timeout)"]
+    RUN -- "Backup + SHA-256 + Restore Test" --> OK{"Exit 0?"}
+    OK -- "Yes" --> PING["Heartbeat URL (Dead-Man's Switch / Healthchecks)"]
+    OK -- "No" --> ALERT["Webhook Alert (Slack/PagerDuty, deduplicated)"]
+    PING -. "Missed ping > 26h!" .-> PAGE["Alert: Backup SILENTLY Stopped!"]
+```
+
+> **Enterprise SRE Lesson — The "Silent Cron Death":**  
+> Monitoring only *error alerts* misses the worst failure: **a backup job that stopped running entirely** (deleted crontab, disabled timer, dead host, expired disk mount!). Always pair critical backups with a **Dead-Man's Switch** heartbeat—alert when the *expected success ping does NOT arrive*!
+
+**Cron Hygiene Checklist (when `systemd` timers aren't available):**
+1. Define `SHELL=/bin/bash`, explicit `PATH=...`, and `MAILTO=""`.
+2. Wrap with **`flock -n`**.
+3. Log `stdout`/`stderr` to `logger -t <job>` (or a `logrotate`-managed file).
+4. **Always run UTC** across all servers to avoid Daylight Saving Time double-runs or skipped 02:30 backups!
+
+---
+
+<!-- SOURCE: chapters/phase_04_automation/03_part3_python_api_json_yaml_ops.md -->
+
+# Phase 04 (Part 3) — Python for DevOps, REST APIs, JSON/YAML, Backups, and Monitoring
+
+## 4.5 Python Scripting for DevOps (Topic 14)
+
+### A. Modern Python Ecosystem (`uv` `0.13.x`, `ruff` `0.17.8`, Python `3.14` / `3.13`)
+
+Once automation involves **nested JSON/YAML, REST APIs, retries, checksums, concurrency, or unit tests**, **Python** replaces Bash decisively. Use **`uv`** (Astral) for reproducible, lightning-fast environments and lockfiles (`uv.lock`), plus **`ruff`** for sub-second linting and formatting:
+
+```bash
+uv init nexus-ops-cli && uv python pin 3.13
+uv add httpx PyYAML
+uv add --dev pytest ruff
+uv run ruff check . && uv run pytest
+```
+
+**DevOps Python Golden Rules:**
+1. **`subprocess.run([...], shell=False, check=True, timeout=60)`** — **NEVER** pass untrusted strings with `shell=True` (command injection!).
+2. **`pathlib.Path`** over brittle string path concatenation.
+3. **Explicit timeouts** on every network, socket, and subprocess call (Python's default HTTP timeout is **`None` — hangs forever!**).
+4. **Structured `logging`** (never raw `print` for diagnostics; keep `stdout` strictly for `--json` data).
+5. **Type hints + `argparse` + `--dry-run`** + clean exit codes (`0/1/2/3`).
+
+## 4.6 REST API Automation with Retries & Backoff (Topic 15)
+
+Distributed networks fail transiently (`502`, `503`, `504`, `429 Too Many Requests`, socket resets). Production API automation **never** retries blindly in a tight loop—it uses **exponential backoff with jitter**, honors **`Retry-After`**, and retries **only idempotent operations** (or calls carrying an `Idempotency-Key`!):
+
+```python
+# Production retry pattern (works with httpx or urllib; stdlib shown in Project 04!)
+import random, time
+import httpx
+
+RETRYABLE_STATUSES = {429, 502, 503, 504}
+
+def fetch_json_with_retry(url: str, *, retries: int = 3, timeout_s: float = 5.0) -> dict:
+    with httpx.Client(timeout=timeout_s, follow_redirects=True) as client:
+        for attempt in range(retries + 1):
+            try:
+                resp = client.get(url)
+                if resp.status_code not in RETRYABLE_STATUSES:
+                    resp.raise_for_status()
+                    return resp.json()
+                retry_after = float(resp.headers.get("Retry-After", 0) or 0)
+            except (httpx.TimeoutException, httpx.TransportError):
+                retry_after = 0.0
+                if attempt == retries:
+                    raise
+            if attempt == retries:
+                raise RuntimeError(f"Exhausted retries for {url}")
+            delay = max(retry_after, (0.5 * (2 ** attempt)) + random.uniform(0.0, 0.25))
+            time.sleep(delay)
+```
+
+## 4.7 JSON, TOML, and YAML Processing (Topic 16)
+
+- **Shell JSON:** **`jq`** (`jq -er '.checks.memory.used_pct' health.json` — `-e` exits non-zero on `false`/`null`!).
+- **Python TOML (stdlib since 3.11!):** `tomllib.loads(path.read_text("utf-8"))` — zero third-party dependency!
+- **Python YAML:** **ALWAYS `yaml.safe_load()`** — **NEVER `yaml.load()`** (arbitrary Python object deserialization RCE!). Note also the **YAML 1.1 "Norway Problem"**: unquoted `NO`, `OFF`, `ON`, `YES` parse as booleans in PyYAML—always quote strings like `"no"`, `"1.10"`, `"on"`!
+
+```bash
+# Quick jq recipes every DevOps/AI engineer uses daily
+jq -r '.findings[] | "\(.severity)\t\(.key)\t\(.detail)"' ssh_audit.json
+jq 'select(.status >= 500) | {ts, uri, upstream, upstream_time}' /var/log/nginx/access.log
+```
+
+## 4.8 System Health Checks, Backup Automation, and Monitoring Scripts (Topics 17–19)
+
+### The 3-2-1-1-0 Backup Rule (Industry Gold Standard)
+- **3** copies of data (1 primary + 2 backups)
+- **2** different storage media/tiers (e.g., local NVMe/LVM + S3 Object Storage)
+- **1** off-site / cross-region copy
+- **1** immutable / air-gapped copy (S3 Object Lock WORM — ransomware defense!)
+- **0** errors on **automated restore verification** (**an untested backup is NOT a backup!**)
+
+**Every Backup Artifact Must Have:**
+1. Compressed archive (`.tar.gz` or `pg_dump -Fc` for databases — never tar live DB data files!).
+2. Companion **SHA-256 checksum manifest** (`.sha256`).
+3. **Retention policy** (e.g., keep 7 daily, 4 weekly, 6 monthly — pruned safely *only after* the new backup passes verification!).
+4. **Automated dry-restore check** into a temp dir comparing file counts and SHA-256 digests!
+
+**Monitoring Script Hygiene:** Emit Nagios/Icinga exit codes (`0/1/2/3`), deduplicate noisy alerts (suppress repeat alerts for a cooldown window), check **TLS certificate expiry days** (`< 21` warn, `< 7` crit), and include exact remediation hint links in every alert payload.
+
+---
+
+<!-- SOURCE: chapters/phase_04_automation/04_industry_tradeoffs_best_practices.md -->
+
+# Phase 04 (Part 4) — Automation Best Practices, Industry Context, and Trade-Offs
+
+## 4.9 Automation Best Practices (Topic 20)
+
+1. **Idempotency:** Running a script 1 time or 10 times produces the **same final state** with zero duplicates or failures.
+2. **`--dry-run` by default for destructive ops:** Show what *would* be deleted, restarted, or rotated before executing.
+3. **Blast-radius caps:** Refuse to delete `> 50%` of backups or restart all replicas simultaneously; never run unchecked `rm -rf "${DIR}/"` (guard with `${DIR:?}`!).
+4. **Secretless/externalized auth:** Read tokens from env vars or `0600` files (later AWS IAM/OIDC/Vault — Phases 07, 11, 15).
+5. **Fail closed & loud:** Never swallow errors with `2>/dev/null || true` on critical steps.
+6. **Test offline with fixtures & mocks:** Every automation repo deserves CI checks (`bash -n`, `shellcheck`, `ruff`, `pytest`/`unittest`).
+7. **Automate the proven manual runbook** — *"automating a broken process just produces broken systems faster."*
+
+## 4.10 Industry-Level Application (Section D)
+
+| Org / Context | Typical Bash/Python Automation |
+| :--- | :--- |
+| **Startups** | Hybrid Bash + Python `systemd` timers: health probes, backups to S3, TLS expiry alerts, Slack webhooks |
+| **SaaS** | Python CLI tools (`typer`/`argparse` + `httpx`) automating tenant provisioning, DB snapshots, incident bundles |
+| **FinTech** | Signed, peer-reviewed, immutable audit-logged automation with dual-control approvals & WORM backup verification |
+| **Cloud-Native** | Container entrypoints (short Bash), Kubernetes init/CronJob scripts (Python), graduating fleet config to Ansible (Phase 05) & Terraform (Phase 10) |
+| **AI / ML Teams** | Python dataset validation, nightly eval runners, token/cost budget watchdogs, automated prompt-regression API probes |
+
+## 4.11 Trade-Off Analyses (Section E)
+
+### E.1 Bash vs. Python vs. Go vs. Ansible
+
+| Dimension | **Bash 5.3** | **Python 3.13/3.14** | **Go** | **Ansible (Phase 05)** |
+| :--- | :--- | :--- | :--- | :--- |
+| **CLI orchestration** | **Best** | Good | Good | Best for multi-host idempotent state |
+| **JSON/YAML & REST APIs** | Painful (`jq`/`curl` soup) | **Best** | Excellent | Good via modules |
+| **Testing & types** | Hard | **Very strong** (`pytest`/`ruff`) | **Best** (compile-time!) | Molecule |
+| **Distribution** | Pre-installed on Linux | Needs Python/venv/`uv` | **Single static binary** | Control node only (SSH agentless) |
+| **Max comfortable size** | ~150 lines | Thousands of lines | Very large systems | Large multi-node fleets |
+
+**Rule of Thumb:** Use **Bash** for thin OS glue (< ~150 lines); **Python** for APIs, backups, JSON/YAML, data, and testable CLIs; **Go** for high-concurrency shipped binaries/K8s operators; **Ansible** whenever configuring > 3 Linux servers consistently!
+
+### E.2 `uv` vs. `pip`/`venv` vs. `Poetry`
+- **`uv` (0.13.x):** 10–100× faster installs, unified Python version pinning + lockfile + venv + script runner (`uv run`). Default recommendation for new 2026 Python DevOps & AI projects.
+- **`pip` + `venv`:** Zero extra install; fine inside ultra-minimal containers or legacy CI.
+- **`Poetry`:** Mature lockfiles/publishing; slower than `uv`, still common in existing repos.
+
+## 4.12 Production Best Practices Checklist (Section G)
+
+- [ ] Scripts start with `#!/usr/bin/env bash` + `set -Eeuo pipefail` (Bash) or `argparse` + timeouts + `shell=False` (Python).
+- [ ] All config loaded safely (`KEY=VALUE` / `json` / `tomllib` / `yaml.safe_load()` — zero `source`/`eval`/`yaml.load`).
+- [ ] `flock` + `timeout` wrap every scheduled maintenance job; UTC timezone everywhere.
+- [ ] **3-2-1-1-0 backup rule** enforced with SHA-256 manifest + **automated restore verification** before pruning old backups!
+- [ ] Dead-Man's Switch heartbeat monitors silent job death.
+- [ ] Alert payloads deduplicated with cooldowns and redacted logs.
+
+---
+
+<!-- SOURCE: chapters/phase_04_automation/05_project_04_automation_toolkit.md -->
+
+# Phase 04 (Part 5) — Industry Project 04: NexusFlow Automated Server Maintenance & Backup Toolkit
+
+> **Project Directory:** `projects/phase-04-automation-toolkit/`  
+> **Builds On:** Phase 01 (`systemd` timers, `syshealth.sh`, `flock`, `nexusops`), Phase 02 (`api.nexusflow.example` health endpoints), Phase 03 (hooks, PR quality gates)  
+> **Verified Baseline:** GNU Bash `5.3.20`, Python `3.12+`–`3.14` (`tomllib` stdlib, zero mandatory deps), `uv 0.13.x`, `ruff 0.17.8`
+
+---
+
+## 1. Business Scenario
+
+**NexusFlow** now stores growing configuration sets, Nginx rulesets, and microservice states across compute nodes. Phase 01 checks host health, but **backups, SHA-256 verification, REST endpoint retries, TLS-expiry tracking, and alert deduplication** still depend on fragile ad-hoc scripts.
+
+## 2. Business Problem
+
+1. Untested backups silently corrupt or stop running altogether without raising an alert.
+2. Pruning old backups *before* verifying the newest archive destroys the only recoverable copy.
+3. Flaky HTTP `503`/`429` responses page engineers unnecessarily due to zero retry/backoff logic.
+4. Repeating alert storms flood Slack during outages (no deduplication cooldown).
+5. `yaml.load()` or `subprocess(..., shell=True)` creates RCE vulnerabilities inside ops scripts.
+
+## 3. Project Objectives
+
+Deliver a **hybrid Bash + Python** maintenance platform implementing:
+- Safe multi-format config loading (`.toml` stdlib `tomllib`, `.json`, optional `.yaml` via `yaml.safe_load()`).
+- Atomic `.tar.gz` backups with `.sha256` manifest, **tar-slip-safe dry-restore verification** (`filter="data"`), and **post-verify retention pruning**.
+- REST endpoint probes with **exponential backoff + jitter + `Retry-After`**, plus TLS leaf certificate expiry calculation.
+- File-backed **alert deduplication cooldown**.
+- `flock` + `timeout` Bash orchestration wrapper firing a **Dead-Man's Switch heartbeat** only when all tasks succeed.
+
+## 4. Functional Requirements
+
+| ID | Requirement | Module |
+| :--- | :--- | :--- |
+| FR-01 | Parse TOML/JSON/YAML safely without code execution | `nexus_maint/config.py` |
+| FR-02 | Atomic backup + `.sha256` + dry-restore + safe post-verify prune + `--dry-run` | `nexus_maint/backup.py` |
+| FR-03 | HTTP probe with `429`/`502`/`503`/`504` retry/backoff + TLS days remaining | `nexus_maint/api_probe.py` |
+| FR-04 | Alert cooldown deduplication + webhook sender (`--dry-run`) | `nexus_maint/alerting.py` |
+| FR-05 | Unified JSON CLI (`backup`, `verify-backup`, `probe`) | `nexus_maint/cli.py` |
+| FR-06 | `flock` + `timeout` wrapper + Dead-Man's Switch ping | `bin/run_maintenance.sh` |
+| FR-07 | Daily `02:00 UTC` jittered `systemd` timer + sandboxed unit | `systemd/nexus-maintenance.*` |
+
+## 5. Non-Functional Requirements
+
+- **Security:** `shell=False`, `yaml.safe_load()`, tar-slip path-traversal defense (`filter="data"` + resolved-prefix check), `ProtectSystem=strict`, zero secrets in TOML.
+- **Reliability:** Atomic temp-file rename (`replace()`), bounded execution timeouts (`300s`/`120s`), `flock -n` overlap prevention, Dead-Man's Switch heartbeat.
+- **Maintainability:** Zero mandatory external deps for instant CI/local runs; full `pyproject.toml` ready for `uv`, `ruff`, and `pytest`.
+
+## 6. Technology Selection
+
+- **Bash** handles outer OS locking (`flock`), `timeout`, and heartbeat `curl` (glue layer, < 40 lines!).
+- **Python** handles nested TOML/JSON/YAML, HTTP retries, SHA-256 hashing, safe tar extraction, JSON output, and `unittest`/`pytest` coverage.
+
+## 7. Architecture Diagram
+
+```mermaid
+flowchart LR
+    TMR["systemd Timer (02:00 UTC + 10m jitter, Persistent=true)"] --> SH["bin/run_maintenance.sh (flock -n + timeout)"]
+    SH --> CLI["python -m nexus_maint.cli"]
+    CFG["config/maintenance.toml (tomllib)"] --> CLI
+    CLI --> BAK["backup.py: tar.gz.tmp -> atomic rename -> sha256 -> dry-restore -> prune"]
+    CLI --> PRB["api_probe.py: backoff + jitter + Retry-After + TLS expiry"]
+    CLI --> ALT["alerting.py: cooldown dedup -> webhook"]
+    BAK & PRB -- "exit 0 ONLY" --> HB["Dead-Man's Switch Heartbeat Ping"]
+    CLI --> JSON["stdout JSON / stderr JSON logs -> journald"]
+```
+
+## 8. Architecture Explanation
+
+- **Atomic Write-Then-Verify-Then-Prune:** Backups write to `.tmp` first, rename atomically to `.tar.gz`, write `.sha256`, extract into a disposable temp directory via `_safe_extract()`, and **only then** prune archives beyond `retention_keep`.
+- **Stderr vs. Stdout Discipline:** `logging.basicConfig(stream=sys.stderr)` keeps structured logs off `stdout`, so `python -m nexus_maint.cli probe ... | jq` never breaks.
+
+## 9. Infrastructure Requirements
+
+- Python `3.12+` (targeted for `3.13`/`3.14`), GNU Bash `5.2+`, `flock`/`timeout` (`util-linux`/`coreutils` on Linux), optional `uv 0.13.x` + `ruff 0.17.8` + `PyYAML` + `httpx`.
+
+## 10. Complete Folder Structure
+
+```text
+projects/phase-04-automation-toolkit/
+├── README.md
+├── pyproject.toml
+├── config/maintenance.toml
+├── bin/run_maintenance.sh
+├── nexus_maint/
+│   ├── __init__.py
+│   ├── config.py
+│   ├── backup.py
+│   ├── api_probe.py
+│   ├── alerting.py
+│   └── cli.py
+├── systemd/
+│   ├── nexus-maintenance.service
+│   └── nexus-maintenance.timer
+└── tests/
+    └── test_maint_toolkit.py
+```
+
+## 11. Installation & 12–13. Source/Config Summary
+
+```bash
+# Zero-dependency run
+cd projects/phase-04-automation-toolkit
+python3 -m unittest discover -s tests -v
+bash -n bin/run_maintenance.sh
+
+# Modern uv workflow
+uv sync --extra yaml --extra http
+uv run ruff check . && uv run pytest
+```
+Full source and config files reside verbatim under `projects/phase-04-automation-toolkit/`.
+
+## 14. Step-by-Step Implementation & 15. Execution Commands
+
+```bash
+python3 -m nexus_maint.cli backup --config config/maintenance.toml --dry-run
+python3 -m nexus_maint.cli verify-backup --archive /var/backups/nexus/nexus-backup-20261223T020000Z.tar.gz
+python3 -m nexus_maint.cli probe --config config/maintenance.toml
+DRY_RUN=1 bash bin/run_maintenance.sh config/maintenance.toml
+```
+
+## 16. Testing and Validation
+
+Verified offline against **Python 3.12.10** and **GNU Bash 5.3.20**:
+
+```text
+test_alert_deduplication_cooldown ... ok
+test_api_probe_retries_transient_503_then_succeeds ... ok
+test_backup_verify_tamper_detection_and_retention ... ok
+test_config_loads_toml_and_json ... ok
+Ran 4 tests in 3.006s — OK
+BASH_SYNTAX_RC=0 (bin/run_maintenance.sh)
+```
+
+## 17. Failure Simulation Drills
+
+1. **Checksum Tamper Test:** Flip 1 character in `.sha256` → `verify-backup` exits `2` (`verified: false`).
+2. **Transient 503 Recovery:** Flaky server returns `503` on attempt 1, `200` on attempt 2 → probe succeeds (`attempts: 2`).
+3. **Alert Storm Suppression:** Two alerts for same key within 600s → second suppressed cleanly.
+4. **Silent Job Death Simulation:** Disable `nexus-maintenance.timer` → Dead-Man's Switch triggers alert after missed window.
+
+## 18. Troubleshooting
+
+- **`Backup verification FAILED — aborting prune!`:** Check disk space (`df -h`), I/O errors (`dmesg -T`), and source permissions—old backups remain intact!
+- **`PyYAML is required`:** Install optional extra (`uv add PyYAML`) or switch config to `.toml`/`.json`.
+- **Skipped overlapping run:** Inspect stale lock/hung `rsync` process holding `/run/lock/nexus-maint.lock` (`sudo lsof /run/lock/nexus-maint.lock`).
+
+## 19. Security Implementation
+
+- `yaml.safe_load()`, `subprocess(..., shell=False)`, tar-slip defense (`filter="data"` + resolved-path guard), `ProtectSystem=strict` `systemd` unit, zero secrets stored in `maintenance.toml`.
+
+## 20. Performance Optimization
+
+- Streaming 64 KiB SHA-256 reads (`iter(lambda: fh.read(65536), b"")`) handle multi-GB backups with constant RAM.
+- Timer jitter (`RandomizedDelaySec=600`) eliminates fleet-wide 02:00 UTC disk/network spikes.
+
+## 21. Cost Analysis
+
+- **Tooling cost:** **$0**. Off-site backup storage cost depends on compressed size & S3 tier (e.g., S3 Standard-IA / Glacier Instant Retrieval — modeled in Phase 11 FinOps).
+
+## 22. Production Deployment Strategy
+
+Deploy across fleets with **Ansible (Phase 05)**, add off-site encrypted upload (`aws s3 cp` + **S3 Object Lock WORM** in Phase 11), and forward JSON logs/metrics to **Prometheus/Loki (Phase 14)**.
+
+## 23. Final Deliverables & 24. Interview Discussion
+
+Deliverables: complete Python package `nexus_maint`, Bash `flock`+`timeout` runner, `pyproject.toml`, `maintenance.toml`, `systemd` unit/timer, and passing unit tests (`4/4 OK`). Highlight in interviews: **3-2-1-1-0 backups**, **verify-before-prune**, **Dead-Man's Switch**, **tar-slip defense**, **exponential backoff + jitter**, and **why Bash wraps Python instead of doing JSON/HTTP itself**.
+
+---
+
+<!-- SOURCE: chapters/phase_04_automation/06_exercises_and_interviews.md -->
+
+# Phase 04 (Part 6) — Practical Exercises and Interview Preparation
+
+## 4.13 Hands-On Practical Exercises (Section H)
+
+### Beginner Exercises
+1. **Parameter Expansion Lab:** Rewrite a Bash script replacing `basename`, `dirname`, and `sed` suffix stripping with pure `${var##*/}`, `${var%/*}`, and `${var%.tar.gz}` expansions.
+2. **Exit-Code Contracts:** Write a Bash script checking if a file exists and contains `"READY"`; return `0` (ready), `1` (missing keyword), `2` (usage error), and `3` (file missing).
+3. **TOML vs. JSON Querying:** Use `jq` on `syshealth.sh --json` output and Python `tomllib` on `maintenance.toml` to extract nested keys without string splitting.
+4. **Safe Subprocess Refactor:** Convert an unsafe `subprocess.run(f"ls {user_input}", shell=True)` snippet into `shell=False` list form and verify `; echo PWNED` is treated as a literal filename, not executed!
+
+### Intermediate Exercises
+5. **Add `Retry-After` Unit Test:** Extend `test_maint_toolkit.py` with a mock server returning HTTP `429` + `Retry-After: 0` before `200`, asserting retry succeeds on attempt 2.
+6. **Check TLS Expiry Against Real HTTPS:** Call `api_probe.check_tls_days_remaining("https://example.com")` and print WARN (`< 21d`) or CRIT (`< 7d`).
+7. **Implement Atomic Write Helper in Python:** Write a helper using `tempfile.NamedTemporaryFile(dir=dest.parent, delete=False)` + `os.replace()` guaranteeing readers never observe partial JSON state files.
+8. **`flock` Overlap Drill:** Run two concurrent executions of a `sleep 10` job wrapped in `flock -n /tmp/test.lock` and prove the second exits cleanly immediately without running in parallel.
+
+### Advanced Exercises
+9. **Backup Restore Automation Drill:** Extend `backup.py` to support optional AES/GPG encryption before off-site upload, verify decryption + SHA-256 + file-by-file content hash match in a clean temp directory.
+10. **Dead-Man's Switch Integration:** Wire `bin/run_maintenance.sh` to a local HTTP heartbeat collector that alerts if no ping arrives within 15 seconds when a backup intentionally fails.
+11. **Tar-Slip Negative Security Test:** Craft an in-memory `tarfile` containing `../../evil.txt` and prove `_safe_extract()` raises `ValueError` instead of writing outside `dest`!
+12. **CI Workflow Bridge:** Add a `ruff check` + `pytest` job running `projects/phase-04-automation-toolkit` inside a PR workflow copy using `actions/checkout@v7` and `uv`.
+
+---
+
+## 4.14 Interview Preparation (Section I)
+
+### Fundamental Questions
+**Q1. What is the difference between `${VAR:-default}` and `${VAR:?message}` in Bash?**  
+*Answer:* `${VAR:-default}` substitutes a fallback value when `VAR` is unset or empty. `${VAR:?message}` immediately prints `message` to `stderr` and aborts the script—essential before destructive commands like `rm -rf "${BUILD_DIR:?}"/*`.
+
+**Q2. Why should you NEVER use `yaml.load()` in Python or `subprocess.run(..., shell=True)` with dynamic input?**  
+*Answer:* Unsafely configured `yaml.load()` can instantiate arbitrary Python objects (Remote Code Execution). `shell=True` invokes `/bin/sh -c`, turning characters like `;`, `|`, or `$(...)` inside inputs into shell command injection. Always use **`yaml.safe_load()`** and **`shell=False`** with an argument list.
+
+**Q3. Why is `stdout` vs. `stderr` separation critical in DevOps CLI tools?**  
+*Answer:* Keeping structured machine output (`--json`) on `stdout` and human/diagnostic logs on `stderr` lets tools compose safely in Unix pipelines (`tool --json | jq '.ok'`) without log lines corrupting JSON parsing.
+
+### Intermediate Questions
+**Q4. Explain the `3-2-1-1-0` backup strategy.**  
+*Answer:* **3** copies, **2** distinct media/storage tiers, **1** off-site/off-region copy, **1** immutable/air-gapped copy (ransomware WORM protection), and **0** errors verified by automated restore tests.
+
+**Q5. Why must API retries use exponential backoff with jitter instead of immediate fixed retries?**  
+*Answer:* During partial outages, synchronized immediate retries amplify load into a **thundering herd / retry storm**, knocking recovering backends straight back down. Exponential backoff doubles delay per attempt, **jitter** randomizes clients apart, and honoring **`Retry-After`** respects server rate limits (`429`/`503`).
+
+**Q6. What is a "tar-slip" vulnerability, and how do you prevent it in Python?**  
+*Answer:* Malicious archives containing `../../etc/cron.d/pwn` entries overwrite files outside the extraction target. Prevent it by passing **`filter="data"`** (Python 3.12+) AND verifying every member's resolved destination path stays inside `dest.resolve()`.
+
+### Advanced & Scenario-Based Questions
+**Q7. Scenario: A critical nightly DB backup cron job failed silently for 3 weeks because someone deleted its entry during a server rebuild. How do you prevent this class of failure permanently?**  
+*Answer:* Pair every critical periodic job with a **Dead-Man's Switch** heartbeat monitor (expected success ping every 24h; page immediately on *absence* of ping!), version-control schedules via Ansible/IaC (Phases 05 & 10) instead of manual `crontab -e`, and require automated restore drills on a schedule!
+
+**Q8. Scenario: Your Python monitoring script hung for 14 hours on a single stalled endpoint, blocking all remaining checks. Root cause and fix?**  
+*Answer:* Python HTTP libraries (`urllib`, `requests`) default to **no timeout (`None`)**! Always pass explicit connect/read timeouts, wrap outer batch jobs in OS `timeout --kill-after=10s`, and isolate independent endpoint probes with bounded concurrency (`ThreadPoolExecutor` / `asyncio`).
+
+**Q9. Scenario: A Bash backup script runs `tar ... && prune_old`, and fills disk halfway through archiving, leaving a truncated `.tar.gz` with a matching filename. How do you harden it?**  
+*Answer:* Write to a staging `.tmp` file, atomically rename (`mv`/`replace`) only after `tar` exits `0`, write `.sha256`, verify checksum + dry-restore extraction, and **prune oldest archives only after verification succeeds** (plus refuse to delete below `retention_keep`!).
+
+**Q10. When do you switch from Bash to Python, and when from Python to Go or Ansible?**  
+*Answer:* **Bash** for thin OS CLI glue (< ~150 lines); **Python (`uv`/`ruff`/`pytest`)** for APIs, JSON/YAML, retries, backup logic, and AI/ML pipelines; **Go** for fast single-binary distributed tools/K8s operators; **Ansible** for convergent, idempotent configuration across > 3 hosts (Phase 05!).
+
+---
+
+<!-- SOURCE: chapters/phase_04_automation/07_phase04_summary_and_references.md -->
+
+# Phase 04 Summary, Checkpoints, and Handoff to Phase 05
+
+## Topics Covered (All 20 of 20 Completed)
+
+| # | Topic | Section |
+| :---: | :--- | :---: |
+| 1–10 | Bash 5.3 deep dive: variables, parameter expansion, operators, conditions, loops, functions/`local -n`, arrays, atomic file ops, traps, exit codes | 4.1 |
+| 11–13 | Process automation (`flock`, `timeout`, `xargs -P`), structured logging, cron/`systemd` timers + Dead-Man's Switch | 4.2–4.4 |
+| 14–16 | Python 3.13/3.14 (`uv 0.13`, `ruff 0.17.8`), REST API retry/backoff/`Retry-After`, JSON/`tomllib`/`yaml.safe_load()` | 4.5–4.7 |
+| 17–19 | Health checks & TLS expiry, **3-2-1-1-0** verified backups, deduplicated monitoring/alerting | 4.8 |
+| 20 | Automation best practices, industry patterns, Bash vs Python vs Go vs Ansible | 4.9–4.12 |
+
+## Project 04 Deliverables
+- **Project:** *NexusFlow Automated Server Maintenance & Backup Toolkit* (`projects/phase-04-automation-toolkit/`)
+- **Artifacts:** `pyproject.toml`, `config/maintenance.toml`, `nexus_maint/{config,backup,api_probe,alerting,cli}.py`, `bin/run_maintenance.sh`, `systemd/nexus-maintenance.{service,timer}`, `tests/test_maint_toolkit.py` (`4/4 OK`, `bash -n` clean).
+- **Handoff to Phase 05:** Manual per-host execution breaks down past 3 servers. **Phase 05 (Ansible and Configuration Management)** automates provisioning and converging *all* Phases 01–04 baselines across multi-node Linux fleets idempotently over SSH!
+
+## Ready for Next Phase
+
+Reply:
+
+```text
+CONTINUE TO PHASE 05
+```
+
+---
+
 <!-- SOURCE: appendices/01_glossary.md -->
 
 # Appendix A — Glossary of Terms
 
-*(Maintained progressively across all 20 phases. Entries below cover Front Matter through Phase 03.)*
+*(Maintained progressively across all 20 phases. Entries below cover Front Matter through Phase 04.)*
 
 | Term | Definition | Phase |
 | :--- | :--- | :---: |
@@ -3960,6 +4585,14 @@ CONTINUE TO PHASE 04
 | **SemVer 2.0.0** | `MAJOR.MINOR.PATCH` versioning contract communicating breaking changes, compatible features, and fixes. | 03 |
 | **Trunk-Based Development** | Branching strategy integrating tiny short-lived branches continuously into an always-deployable `main` trunk behind feature flags. | 03 |
 | **`zdiff3`** | Git conflict marker style showing `ours`, common ancestor `base`, and `theirs` for accurate 3-way resolution. | 03 |
+| **3-2-1-1-0 Backup Rule** | 3 copies, 2 media types, 1 off-site, 1 immutable/WORM copy, 0 errors on automated restore tests. | 04 |
+| **Atomic Write** | Writing data to a temp file and renaming (`mv`/`os.replace`) on the same filesystem so readers never observe truncated content. | 04 |
+| **Dead-Man's Switch** | Heartbeat monitoring alerting when an expected periodic job success ping *fails to arrive* (catches silent cron/timer death). | 04 |
+| **Exponential Backoff + Jitter** | Retry delay doubling per attempt plus random spread, preventing thundering-herd retry storms against recovering APIs. | 04 |
+| **`flock`** | Advisory file-locking utility preventing overlapping executions of scheduled maintenance/cron scripts. | 04 |
+| **Idempotency** | Property where executing an operation 1× or N× yields the identical final state with no duplicate side effects. | 04 |
+| **Tar-Slip** | Archive extraction vulnerability where `../` member paths escape the destination directory; mitigated by `filter="data"` + resolved-prefix validation. | 04 |
+| **`uv` / `ruff`** | Fast Rust-based Python package/project manager (`uv 0.13.x`) and linter/formatter (`ruff 0.17.8`) from Astral. | 04 |
 
 ---
 
@@ -4006,3 +4639,12 @@ CONTINUE TO PHASE 04
 - **Conventional Commits 1.0.0:** https://www.conventionalcommits.org/en/v1.0.0/
 - **Semantic Versioning 2.0.0:** https://semver.org/
 - **DORA Research Program:** https://dora.dev/
+
+## Phase 04 — Bash, Python & Infrastructure Automation
+
+- **Astral `uv` Documentation:** https://docs.astral.sh/uv/
+- **Astral `ruff` Documentation:** https://docs.astral.sh/ruff/
+- **Python `tomllib`, `tarfile` (`filter="data"`), `subprocess` Docs:** https://docs.python.org/3/library/
+- **GNU Bash Reference Manual (Parameter Expansion & Traps):** https://www.gnu.org/software/bash/manual/
+- **PyYAML (`safe_load`):** https://pyyaml.org/wiki/PyYAMLDocumentation
+- **HTTPX Documentation:** https://www.python-httpx.org/

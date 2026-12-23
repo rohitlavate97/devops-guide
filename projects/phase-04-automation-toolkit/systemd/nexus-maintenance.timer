@@ -1,0 +1,10 @@
+[Unit]
+Description=Run NexusFlow Verified Backup Daily at 02:00 UTC (with Jitter)
+
+[Timer]
+OnCalendar=*-*-* 02:00:00 UTC
+RandomizedDelaySec=600
+Persistent=true
+
+[Install]
+WantedBy=timers.target

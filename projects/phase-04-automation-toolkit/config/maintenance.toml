@@ -1,0 +1,18 @@
+# NexusFlow Server Maintenance Configuration (TOML — parsed via Python stdlib tomllib!)
+[backup]
+source_dirs = ["/opt/nexus/config", "/etc/nginx/conf.d"]
+backup_dir = "/var/backups/nexus"
+retention_keep = 7
+verify_restore = true
+
+[monitoring]
+timeout_seconds = 5.0
+max_retries = 2
+tls_warn_days = 21
+tls_crit_days = 7
+alert_cooldown_seconds = 1800
+
+[[monitoring.endpoints]]
+name = "edge-health"
+url = "http://127.0.0.1:8081/healthz"
+expected_status = 200
