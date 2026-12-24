@@ -1,7 +1,7 @@
 # Table of Contents
 
-> **Edition:** 1.0-draft (In Progress — Phase 15 of 20)  
-> **Completed Phases:** 15 / 20  
+> **Edition:** 1.0-draft (In Progress — Phase 16 of 20)  
+> **Completed Phases:** 16 / 20  
 > **Last Updated:** 2026-12-23  
 > **Final Consolidated PDF Target:** `Modern_DevOps_Software_AI_Engineering_Complete_Guide.pdf` (NOT YET BUILT — pending Phase 20)
 
@@ -526,6 +526,13 @@
   - [15.3 Enterprise DevSecOps Pipeline (`projects/phase-15-devsecops/`)](#153-enterprise-devsecops-pipeline-projectsphase-15-devsecops)
   - [15.4 Exercises & Interview Prep (Sections H & I)](#154-exercises-interview-prep-sections-h-i)
 - [Phase 15 Summary & Handoff to Stage 5 (Phase 16: MLOps!)](#phase-15-summary-handoff-to-stage-5-phase-16-mlops)
+- [Phase 16 — MLOps Fundamentals and Machine Learning Infrastructure](#phase-16-mlops-fundamentals-and-machine-learning-infrastructure)
+  - [16.1 MLOps Lifecycle: Why ML Differs from Traditional Software (Topics 1–10)](#161-mlops-lifecycle-why-ml-differs-from-traditional-software-topics-110)
+  - [16.2 Training, Tuning, Evaluation, Airflow 3 & Kubeflow (Topics 11–20)](#162-training-tuning-evaluation-airflow-3-kubeflow-topics-1120)
+- [Phase 16 (Part 2) — Project 16, Exercises & Interview Prep](#phase-16-part-2-project-16-exercises-interview-prep)
+  - [16.3 Project 16: Automated Training & Registry Pipeline (`projects/phase-16-mlops-training/`)](#163-project-16-automated-training-registry-pipeline-projectsphase-16-mlops-training)
+  - [16.4 Exercises & Interview Prep (Sections H & I)](#164-exercises-interview-prep-sections-h-i)
+- [Phase 16 Summary & Handoff to Phase 17](#phase-16-summary-handoff-to-phase-17)
 - [Appendix A — Glossary of Terms](#appendix-a-glossary-of-terms)
 - [Appendix B — Official Documentation and References](#appendix-b-official-documentation-and-references)
   - [Phase 01 — Linux Administration & OS Fundamentals](#phase-01-linux-administration-os-fundamentals)
@@ -543,3 +550,4 @@
   - [Phase 13 — GitOps & Argo CD](#phase-13-gitops-argo-cd)
   - [Phase 14 — Observability & SRE](#phase-14-observability-sre)
   - [Phase 15 — DevSecOps & Supply Chain Security](#phase-15-devsecops-supply-chain-security)
+  - [Phase 16 — MLOps Training & Infrastructure](#phase-16-mlops-training-infrastructure)

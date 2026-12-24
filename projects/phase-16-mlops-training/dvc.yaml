@@ -1,0 +1,15 @@
+stages:
+  train_and_evaluate:
+    cmd: python3 src/train_pipeline.py --min-f1 0.80 --out-dir artifacts
+    deps:
+      - src/train_pipeline.py
+    params:
+      - params.yaml:
+          - learning_rate
+          - epochs
+          - seed
+    outs:
+      - artifacts/model_registry.json
+    metrics:
+      - artifacts/metrics.json:
+          cache: false

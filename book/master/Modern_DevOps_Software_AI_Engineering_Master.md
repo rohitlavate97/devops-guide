@@ -164,7 +164,7 @@ flowchart LR
 | **13** | GitOps & Modern Deployment Engineering | Desired state, Argo CD, Kustomize/Helm, progressive delivery, rollbacks | GitHub + Argo CD multi-environment Kubernetes delivery loop | **Completed** |
 | **14** | Monitoring, Logging & Observability | Prometheus/PromQL, Grafana, Alertmanager, ELK, Loki, OTel, Jaeger, SLIs/SLOs | Unified metrics, logs, tracing, and SLO alerting platform | **Completed** |
 | **15** | DevSecOps & Supply Chain Security | SAST/DAST/SCA, Trivy, Checkov, Vault, SBOM, Cosign, Policy as Code | Hardened end-to-end DevSecOps pipeline & runtime security gates | **Completed** |
-| **16** | MLOps Fundamentals & ML Infrastructure | DVC, MLflow, feature engineering, Airflow/Kubeflow, PyTorch/Scikit-learn | Automated ML training & experiment tracking pipeline (fraud/churn) | Pending |
+| **16** | MLOps Fundamentals & ML Infrastructure | DVC, MLflow, feature engineering, Airflow/Kubeflow, PyTorch/Scikit-learn | Automated ML training & experiment tracking pipeline (fraud/churn) | **Completed** |
 | **17** | ML Model Serving, Inference & Monitoring | FastAPI, BentoML, KServe, TorchServe, GPU serving, drift, Evidently AI | Production ML inference API with drift detection & retraining hooks | Pending |
 | **18** | LLMOps & Generative AI Infrastructure | Ollama, Hugging Face, vLLM, quantization, KV cache, routing, rate limits, FinOps | Scalable multi-model LLM gateway with GPU monitoring & token cost tracking | Pending |
 | **19** | RAG Systems, AI Agents & AgentOps | Qdrant/pgvector, hybrid search, reranking, LangGraph, Spring AI, Temporal, Langfuse | Production multi-agent RAG platform with tracing, guardrails & prompt-injection defense | Pending |
@@ -259,8 +259,8 @@ Mastering Phase 01 converts infrastructure from a black box into a transparent, 
 
 # Table of Contents
 
-> **Edition:** 1.0-draft (In Progress — Phase 15 of 20)  
-> **Completed Phases:** 15 / 20  
+> **Edition:** 1.0-draft (In Progress — Phase 16 of 20)  
+> **Completed Phases:** 16 / 20  
 > **Last Updated:** 2026-12-23  
 > **Final Consolidated PDF Target:** `Modern_DevOps_Software_AI_Engineering_Complete_Guide.pdf` (NOT YET BUILT — pending Phase 20)
 
@@ -785,6 +785,13 @@ Mastering Phase 01 converts infrastructure from a black box into a transparent, 
   - [15.3 Enterprise DevSecOps Pipeline (`projects/phase-15-devsecops/`)](#153-enterprise-devsecops-pipeline-projectsphase-15-devsecops)
   - [15.4 Exercises & Interview Prep (Sections H & I)](#154-exercises-interview-prep-sections-h-i)
 - [Phase 15 Summary & Handoff to Stage 5 (Phase 16: MLOps!)](#phase-15-summary-handoff-to-stage-5-phase-16-mlops)
+- [Phase 16 — MLOps Fundamentals and Machine Learning Infrastructure](#phase-16-mlops-fundamentals-and-machine-learning-infrastructure)
+  - [16.1 MLOps Lifecycle: Why ML Differs from Traditional Software (Topics 1–10)](#161-mlops-lifecycle-why-ml-differs-from-traditional-software-topics-110)
+  - [16.2 Training, Tuning, Evaluation, Airflow 3 & Kubeflow (Topics 11–20)](#162-training-tuning-evaluation-airflow-3-kubeflow-topics-1120)
+- [Phase 16 (Part 2) — Project 16, Exercises & Interview Prep](#phase-16-part-2-project-16-exercises-interview-prep)
+  - [16.3 Project 16: Automated Training & Registry Pipeline (`projects/phase-16-mlops-training/`)](#163-project-16-automated-training-registry-pipeline-projectsphase-16-mlops-training)
+  - [16.4 Exercises & Interview Prep (Sections H & I)](#164-exercises-interview-prep-sections-h-i)
+- [Phase 16 Summary & Handoff to Phase 17](#phase-16-summary-handoff-to-phase-17)
 - [Appendix A — Glossary of Terms](#appendix-a-glossary-of-terms)
 - [Appendix B — Official Documentation and References](#appendix-b-official-documentation-and-references)
   - [Phase 01 — Linux Administration & OS Fundamentals](#phase-01-linux-administration-os-fundamentals)
@@ -802,6 +809,7 @@ Mastering Phase 01 converts infrastructure from a black box into a transparent, 
   - [Phase 13 — GitOps & Argo CD](#phase-13-gitops-argo-cd)
   - [Phase 14 — Observability & SRE](#phase-14-observability-sre)
   - [Phase 15 — DevSecOps & Supply Chain Security](#phase-15-devsecops-supply-chain-security)
+  - [Phase 16 — MLOps Training & Infrastructure](#phase-16-mlops-training-infrastructure)
 
 
 ---
@@ -6504,11 +6512,77 @@ Reply **`CONTINUE TO PHASE 16`** when ready.
 
 ---
 
+<!-- SOURCE: chapters/phase_16_mlops/01_part1_mlops_dvc_mlflow_airflow.md -->
+
+# Phase 16 — MLOps Fundamentals and Machine Learning Infrastructure
+
+> **Verified Phase 16 Baseline (December 2026):**  
+> **MLflow:** **`v3.18.2`** (aliases `@champion`/`@challenger` — replaces deprecated Stages!) | **Apache Airflow:** **`v3.4.1`** (decoupled Task SDK `airflow.sdk`, React UI!) | **PyTorch:** **`v2.16.0`** | **DVC:** **`v3.67.1`** | **scikit-learn:** **`v1.10.0`** | **Envs:** `uv 0.13.x`  
+> **Companion Project:** `projects/phase-16-mlops-training/`
+
+---
+
+## 16.1 MLOps Lifecycle: Why ML Differs from Traditional Software (Topics 1–10)
+
+Traditional software fails loudly when code breaks (`500`). **ML systems degrade silently** because quality depends on **Code + Data + Hyperparameters + Environment** (`model = f(code, data, params, env)`). **MLOps** brings DevOps reproducibility, CI/CD, versioning, and monitoring to all four axes!
+
+```mermaid
+flowchart LR
+    RAW["Raw Data (S3 / Warehouse)"] --> DVC["DVC v3.67.1 (Hash Pointer in Git)"]
+    DVC --> FEAT["Feature Engineering (Avoid Train/Serve Skew!)"]
+    FEAT --> TRN["Training Pipeline (Airflow 3.4 / Kubeflow / PyTorch 2.16 / sklearn 1.10)"]
+    TRN --> MLF["MLflow v3.18.2 (Experiment Tracking + Model Registry)"]
+    MLF -- "Eval Gate F1 >= 0.80" --> CH["@champion Alias -> Phase 17 Serving!"]
+```
+
+- **Data Versioning (DVC `v3.67.1`):** Commits tiny `.dvc` MD5/SHA metadata pointers in Git while storing multi-GB `.parquet`/`.csv` datasets in **S3/object storage** (solving Phase 03's binary limit!).
+- **MLflow `v3.18.2`:** Logs params, metrics, model signatures, artifacts, and SHA-256 dataset hashes. **Use `@champion` / `@challenger` model aliases** (legacy `Staging`/`Production` stages are deprecated!).
+- **Feature Engineering:** Compute identical features for training and online inference (**Feature Store** like Feast/SageMaker Feature Store) to eliminate **training-serving skew** and **data leakage** (fit scalers strictly on the training split, *never* test data!).
+
+## 16.2 Training, Tuning, Evaluation, Airflow 3 & Kubeflow (Topics 11–20)
+
+- **Reproducibility Mandate:** Pin `uv.lock`, random seeds, exact dataset hash (`dvc.lock`), container image digest, and Git commit SHA.
+- **Airflow `v3.4.1` vs. Kubeflow:** **Airflow 3** (Task SDK, React UI, event-driven assets) excels at ETL, tabular retraining schedules, and batch orchestration; **Kubeflow Pipelines** excels at Kubernetes-native distributed GPU training jobs (`PyTorchJob`, `DRA`).
+- **Evaluation Gate:** Always compare `@challenger` against current `@champion` on a **held-out slice** (plus fairness/subgroup checks!) before promotion—accuracy alone misleads on imbalanced fraud/churn datasets (**use Precision/Recall/F1/PR-AUC!**).
+
+---
+
+<!-- SOURCE: chapters/phase_16_mlops/02_project_exercises_interviews.md -->
+
+# Phase 16 (Part 2) — Project 16, Exercises & Interview Prep
+
+## 16.3 Project 16: Automated Training & Registry Pipeline (`projects/phase-16-mlops-training/`)
+- **Executable stdlib pipeline (`src/train_pipeline.py`):** Loads deterministic churn dataset, computes SHA-256 dataset fingerprint, performs reproducible stratified split, trains logistic regression via gradient descent (zero external deps so it runs anywhere!), evaluates Accuracy/Precision/Recall/F1, enforces `F1 >= 0.80` promotion gate, and writes MLflow-shaped experiment run JSON + `@champion` registry pointer!
+- **Companion orchestrators:** `dvc.yaml` (reproducible `prepare → train → evaluate` stages), `dags/nexus_churn_dag.py` (**Airflow `3.4.1` Task SDK** DAG), `pyproject.toml` (`uv` deps for `mlflow>=3.18`, `scikit-learn>=1.10`, `dvc>=3.67`).
+
+## 16.4 Exercises & Interview Prep (Sections H & I)
+- **Exercises:** (1) Run `python src/train_pipeline.py` twice and prove identical dataset hash & metrics; (2) raise `--min-f1 0.99` and verify promotion gate fails cleanly (`exit 2`); (3) add a `dvc.yaml` stage for feature validation; (4) inspect `dags/nexus_churn_dag.py` Airflow 3 Task SDK syntax.
+- **Interview Q&A:**
+  1. **Why isn't Git enough for ML versioning?** Git only tracks code; ML requires reproducing exact `(code SHA, dataset hash, hyperparameters, lockfile)` tuples—use **DVC + MLflow**!
+  2. **What is training-serving skew and how do you prevent it?** Feature computation diverges between offline Python notebooks and online Java/FastAPI serving. Share one transformation library or Feature Store!
+  3. **What is data leakage?** Accidentally exposing future or test-set statistics (e.g., fitting `StandardScaler` on the full dataset before splitting) producing inflated fake offline metrics that collapse in production!
+  4. **Airflow 3 vs. Kubeflow?** Airflow 3 (`v3.4.1`) excels at data/SQL/scheduled retraining orchestration across systems; Kubeflow excels at Kubernetes-native distributed GPU training and ML-specific DAGs.
+  5. **MLflow 3 model promotion change?** Use mutable **aliases** (`@champion`, `@challenger`) pointing to immutable registered model versions rather than deprecated fixed `Staging`/`Production` stages.
+
+---
+
+<!-- SOURCE: chapters/phase_16_mlops/03_phase16_summary_and_references.md -->
+
+# Phase 16 Summary & Handoff to Phase 17
+
+- **All 20 of 20 topics completed** (`MLflow v3.18.2`, `Airflow v3.4.1`, `PyTorch v2.16.0`, `DVC v3.67.1`, `scikit-learn v1.10.0`, reproducibility, leakage defense, F1 promotion gate).
+- **Project 16:** `projects/phase-16-mlops-training/` (live-executed training, evaluation, and registry promotion gate!).
+- **Handoff to Phase 17:** **Phase 17 — ML Model Serving, Inference and Monitoring** turns our `@champion` artifact into a containerized **FastAPI inference API** with latency/drift monitoring (`Evidently AI`, Prometheus, PSI data-drift detection, automated retraining triggers)!
+
+Reply **`CONTINUE TO PHASE 17`** when ready.
+
+---
+
 <!-- SOURCE: appendices/01_glossary.md -->
 
 # Appendix A — Glossary of Terms
 
-*(Maintained progressively across all 20 phases. Entries below cover Front Matter through Phase 15.)*
+*(Maintained progressively across all 20 phases. Entries below cover Front Matter through Phase 16.)*
 
 | Term | Definition | Phase |
 | :--- | :--- | :---: |
@@ -6618,6 +6692,9 @@ Reply **`CONTINUE TO PHASE 16`** when ready.
 | **Kyverno (`v1.20.0`)** | Kubernetes Policy-as-Code engine using CEL-based `ValidatingPolicy` (replacing legacy `ClusterPolicy`). | 15 |
 | **OpenBao (`v2.7.4`)** | Linux Foundation open-source fork of HashiCorp Vault (`v2.2.3`) with PQC ML-DSA/ML-KEM support. | 15 |
 | **SBOM** | Software Bill of Materials (SPDX/CycloneDX JSON) inventorying every package and transitive library in an artifact. | 15 |
+| **DVC (`v3.67.1`)** | Data Version Control tracking lightweight dataset hashes in Git while storing large blobs in S3/object storage. | 16 |
+| **MLflow (`v3.18.2`)** | Experiment tracking, evaluation, LLM tracing, and model registry using `@champion`/`@challenger` aliases. | 16 |
+| **Training-Serving Skew** | Accuracy drop caused by inconsistent feature computation between offline training and online serving. | 16 |
 
 ---
 
@@ -6743,3 +6820,7 @@ Reply **`CONTINUE TO PHASE 16`** when ready.
 
 - **Trivy `v0.77.0` / Cosign `v3.1.7` / Kyverno `v1.20.0`:** https://trivy.dev/ | https://docs.sigstore.dev/ | https://kyverno.io/docs/
 - **HashiCorp Vault `v2.2.3` / OpenBao `v2.7.4` / ESO:** https://developer.hashicorp.com/vault/docs | https://openbao.org/docs/ | https://external-secrets.io/
+
+## Phase 16 — MLOps Training & Infrastructure
+
+- **MLflow `v3.18.2` / Airflow `v3.4.1` / PyTorch `v2.16.0` / DVC `v3.67.1` / scikit-learn `v1.10.0`:** https://mlflow.org/docs/latest/ | https://airflow.apache.org/docs/ | https://pytorch.org/docs/ | https://dvc.org/doc | https://scikit-learn.org/

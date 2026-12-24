@@ -1,0 +1,4 @@
+seed: 42
+learning_rate: 0.15
+epochs: 200
+min_f1: 0.80

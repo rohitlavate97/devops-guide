@@ -1,10 +1,10 @@
 {
   "title": "Modern DevOps Engineering: Complete Industry-Level Guide for Software Developers and AI Engineers",
-  "edition": "1.0-draft (In Progress — Phase 15 of 20)",
+  "edition": "1.0-draft (In Progress — Phase 16 of 20)",
   "last_updated": "2026-12-23",
   "final_pdf_filename": "Modern_DevOps_Software_AI_Engineering_Complete_Guide.pdf",
   "final_pdf_ready": false,
-  "completed_phases": ["phase_01", "phase_02", "phase_03", "phase_04", "phase_05", "phase_06", "phase_07", "phase_08", "phase_09", "phase_10", "phase_11", "phase_12", "phase_13", "phase_14", "phase_15"],
+  "completed_phases": ["phase_01", "phase_02", "phase_03", "phase_04", "phase_05", "phase_06", "phase_07", "phase_08", "phase_09", "phase_10", "phase_11", "phase_12", "phase_13", "phase_14", "phase_15", "phase_16"],
   "in_progress_phase": null,
   "reference_platform": {
     "name": "NexusFlow",
@@ -33,6 +33,7 @@
       "argocd": "v3.6.7 (Dec 2026) + Argo Rollouts",
       "observability": "Prometheus v3.17.0 (3.13 LTS), Grafana v13.4.1, Loki v3.7.11, OTel Collector v0.167.0",
       "devsecops": "Trivy v0.77.0, Cosign v3.1.7, Kyverno v1.20.0 CEL, Vault v2.2.3, OpenBao v2.7.4",
+      "mlops": "MLflow v3.18.2, Airflow v3.4.1 (Task SDK), PyTorch v2.16.0, DVC v3.67.1, scikit-learn v1.10.0",
       "python_target": "Python 3.14.x (3.13 fallback where ML wheels lag) with FastAPI 0.168.x and uv",
       "bash_local_validator": "GNU bash 5.3.20 (Git for Windows)"
     }
@@ -53,7 +54,7 @@
     {"id": "phase_13", "number": 13, "title": "GitOps and Modern Deployment Engineering", "status": "completed", "project": "projects/phase-13-gitops-argocd"},
     {"id": "phase_14", "number": 14, "title": "Monitoring, Logging and Observability", "status": "completed", "project": "projects/phase-14-observability"},
     {"id": "phase_15", "number": 15, "title": "DevSecOps and Software Supply Chain Security", "status": "completed", "project": "projects/phase-15-devsecops"},
-    {"id": "phase_16", "number": 16, "title": "MLOps Fundamentals and Machine Learning Infrastructure", "status": "pending", "project": null},
+    {"id": "phase_16", "number": 16, "title": "MLOps Fundamentals and Machine Learning Infrastructure", "status": "completed", "project": "projects/phase-16-mlops-training"},
     {"id": "phase_17", "number": 17, "title": "ML Model Serving, Inference and Monitoring", "status": "pending", "project": null},
     {"id": "phase_18", "number": 18, "title": "LLMOps and Generative AI Infrastructure", "status": "pending", "project": null},
     {"id": "phase_19", "number": 19, "title": "RAG Systems, AI Agents and AgentOps", "status": "pending", "project": null},
@@ -154,6 +155,9 @@
     "chapters/phase_15_devsecops/01_part1_devsecops_supply_chain_pac.md",
     "chapters/phase_15_devsecops/02_project_exercises_interviews.md",
     "chapters/phase_15_devsecops/03_phase15_summary_and_references.md",
+    "chapters/phase_16_mlops/01_part1_mlops_dvc_mlflow_airflow.md",
+    "chapters/phase_16_mlops/02_project_exercises_interviews.md",
+    "chapters/phase_16_mlops/03_phase16_summary_and_references.md",
     "appendices/01_glossary.md",
     "appendices/02_references.md"
   ]
