@@ -7,7 +7,7 @@
 | Metadata | Value |
 | :--- | :--- |
 | **Title** | Modern DevOps Engineering: Complete Industry-Level Guide for Software Developers and AI Engineers |
-| **Edition** | 1.0 *(Complete Edition — All 20 Phases Consolidated)* |
+| **Edition** | 1.1 *(Complete Edition — All 20 Phases Consolidated & Expanded)* |
 | **Last Updated** | December 24, 2026 |
 | **Consolidated PDF Deliverable** | `Modern_DevOps_Software_AI_Engineering_Complete_Guide.pdf` |
 | **Primary Application Track** | **NexusFlow** — Java 25 LTS / Spring Boot 4.2.x Microservices + React/Angular Frontend |
@@ -34,5 +34,5 @@ Software, cloud APIs, and AI tooling evolve rapidly. Every version-sensitive cla
 
 1. **Explicitly pinned baselines:** Every phase lists the exact OS, kernel, runtime, CLI, and library versions targeted by its code and configuration examples.
 2. **No invented flags or deprecated APIs:** Commands reflect current upstream documentation as of December 2026 (for example, Linux 6.6+ EEVDF scheduling, Ubuntu 24.04+/26.04+ `ssh.socket` activation, OpenSSH 10.x post-quantum key exchange and DSA removal, and Ubuntu 26.04's switch to `chrony` as default time sync daemon).
-3. **Executable project companion:** Source listings match real files under `projects/phase-XX-*/`. Phase 01 shell scripts are syntax-checked and unit-tested locally with GNU Bash 5.3.20; Linux-host-specific integration checks (e.g., `systemd-analyze`, `sshd -t`, LVM) are clearly labeled for execution inside an Ubuntu 26.04 / 24.04 VM or container.
+3. **Executable project companions:** Source listings match real files under `projects/phase-01-*/` through `projects/phase-20-*/`. All 20 companion projects include offline validators and unit test suites executed locally (Python 3.12.10, GNU Bash 5.3.20, JDK 21.0.12.1, Maven 3.9.16, Git 2.56.1); OS-, Docker-, Kubernetes-, GPU-, and AWS-live checks (including `systemd-analyze`, `sshd -t`, LVM, and AWS IAM Access Analyzer `validate-policy`) are clearly labeled for execution inside a target Linux/cloud staging environment.
 4. **Compatibility notes:** Where production fleets still run prior LTS releases (e.g., Ubuntu 24.04 LTS or RHEL 9.9), behavioral differences are called out explicitly so you never break a legacy host while learning modern defaults.

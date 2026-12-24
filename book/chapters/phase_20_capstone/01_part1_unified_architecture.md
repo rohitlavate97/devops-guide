@@ -112,45 +112,44 @@ Understanding how a single user request traverses **every** layer simultaneously
 sequenceDiagram
     autonumber
     actor User
-    participant GW as "Gateway API (TLS 1.3)"
-    participant SB as "Spring Boot Order/API"
-    participant AI as "FastAPI AI Orchestrator"
-    participant GRD as "Input Guardrail"
-    participant VDB as "Qdrant v1.20 / pgvector"
-    participant LLM as "LiteLLM -> vLLM v0.35"
-    participant TMP as "Temporal v1.33 Worker"
-    participant OTL as "OTel -> Prom + Langfuse v4"
+    participant GW as Gateway API (TLS 1.3)
+    participant SB as Spring Boot Order/API
+    participant AI as FastAPI AI Orchestrator
+    participant GRD as Input Guardrail
+    participant VDB as Qdrant v1.20 / pgvector
+    participant LLM as LiteLLM -> vLLM v0.35
+    participant TMP as Temporal v1.33 Worker
+    participant OTL as OTel -> Prom + Langfuse v4
 
-    User->>GW: "POST /api/v1/assistant/resolve (JWT, tenant_id)"
-    GW->>SB: "Forward + W3C traceparent"
-    SB->>SB: "Validate JWT, rate limit, fetch order state (PG18/Redis)"
-    SB->>AI: "Invoke resolve request + tenant ACL claims"
-    AI->>GRD: "Screen prompt injection & PII"
-    alt "Prompt Injection Detected"
-        GRD-->>AI: "BLOCKED (400)"
-        AI->>OTL: "Emit blocked span + security metric"
-        AI-->>User: "Safe refusal message"
-    else "Safe Request"
-        AI->>VDB: "Hybrid BM25+Dense RRF query (filtered by tenant_id)"
-        VDB-->>AI: "Top-5 safe reranked chunks"
-        AI->>LLM: "Chat completion (model route + TPM check + budget cap)"
-        LLM-->>AI: "Grounded response + citations + token usage"
-        opt "High-Risk Tool Action (refund / prod_deploy)"
-            AI->>TMP: "Start durable workflow (HITL pause)"
-            TMP-->>AI: "AWAITING_APPROVAL ticket"
+    User->>GW: POST /api/v1/assistant/resolve (JWT, tenant_id)
+    GW->>SB: Forward + W3C traceparent
+    SB->>SB: Validate JWT, rate limit, fetch order state (PG18/Redis)
+    SB->>AI: Invoke resolve request + tenant ACL claims
+    AI->>GRD: Screen prompt injection & PII
+    alt Prompt Injection Detected
+        GRD-->>AI: BLOCKED (400)
+        AI->>OTL: Emit blocked span + security metric
+        AI-->>User: Safe refusal message
+    else Safe Request
+        AI->>VDB: Hybrid BM25+Dense RRF query (filtered by tenant_id)
+        VDB-->>AI: Top-5 safe reranked chunks
+        AI->>LLM: Chat completion (model route + TPM check + budget cap)
+        LLM-->>AI: Grounded response + citations + token usage
+        opt High-Risk Tool Action (refund / prod_deploy)
+            AI->>TMP: Start durable workflow (HITL pause)
+            TMP-->>AI: AWAITING_APPROVAL ticket
         end
-        AI->>OTL: "Export spans, TTFT/TPOT, USD cost, PSI & SLO metrics"
-        AI-->>SB: "Structured JSON + trace_id"
-        SB-->>User: "200 OK (answer, citations, workflow_id)"
+        AI->>OTL: Export spans, TTFT/TPOT, USD cost, PSI & SLO metrics
+        AI-->>SB: Structured JSON + trace_id
+        SB-->>User: 200 OK (answer, citations, workflow_id)
     end
 ```
-
 ---
 
 ## 20.3 Zero-Trust Software & AI Supply-Chain Delivery Loop
 
 ```mermaid
-flowchart LR
+flowchart TB
     DEV["Developer PR (Git 2.98 + Rulesets + Push Protection)"] --> CI["GitHub Actions (checkout@v7) / Jenkins 2.580"]
     CI --> TEST["Unit + Integration + Testcontainers + ML/RAG Evals"]
     TEST --> SEC["SAST (CodeQL) + SCA/Image (Trivy v0.77) + Checkov"]

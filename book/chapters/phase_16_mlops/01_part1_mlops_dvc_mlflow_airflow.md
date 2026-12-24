@@ -1,30 +1,54 @@
 # Phase 16 — MLOps Fundamentals and Machine Learning Infrastructure
 
 > **Verified Phase 16 Baseline (December 2026):**  
-> **MLflow:** **`v3.18.2`** (aliases `@champion`/`@challenger` — replaces deprecated Stages!) | **Apache Airflow:** **`v3.4.1`** (decoupled Task SDK `airflow.sdk`, React UI!) | **PyTorch:** **`v2.16.0`** | **DVC:** **`v3.67.1`** | **scikit-learn:** **`v1.10.0`** | **Envs:** `uv 0.13.x`  
+> **Experiment Tracking & Registry:** **MLflow `v3.18.2`** (`@champion` / `@challenger` aliases — legacy `Staging`/`Production` stages deprecated!)  
+> **Orchestration & Data:** **Apache Airflow `v3.4.1`** (`airflow.sdk` Task SDK!) | **DVC `v3.67.1`** | **Kubeflow** (K8s-native alternative)  
+> **ML Frameworks:** **PyTorch `v2.16.0`** | **scikit-learn `v1.10.0`** | **Python `3.14`/`3.13` + `uv`**  
 > **Companion Project:** `projects/phase-16-mlops-training/`
 
 ---
 
-## 16.1 MLOps Lifecycle: Why ML Differs from Traditional Software (Topics 1–10)
+## 16.1 Why Classical DevOps Isn't Enough for ML Systems
 
-Traditional software fails loudly when code breaks (`500`). **ML systems degrade silently** because quality depends on **Code + Data + Hyperparameters + Environment** (`model = f(code, data, params, env)`). **MLOps** brings DevOps reproducibility, CI/CD, versioning, and monitoring to all four axes!
+Traditional software behavior equals **`Code + Config`**. Machine learning behavior equals **`Code + Data + Hyperparameters + Random Seed + Environment`**. That creates four failure modes standard CI/CD misses:
+
+1. **Silent Data Drift:** A code deployment didn't change, yet shifting customer behavior degrades revenue/fraud recall quietly!
+2. **Data Leakage:** Computing feature scaling (`mean`/`std`) across the *entire* dataset before splitting inflates offline F1 while crashing in production!
+3. **Training-Serving Skew:** Computing a feature slightly differently in SQL/Spark offline vs. Java/FastAPI online ruins accuracy silently.
+4. **Unreproducible Models:** Overwriting `model.pkl` on S3 with no dataset SHA-256 hash or seed makes regulatory audits and rollbacks impossible.
 
 ```mermaid
-flowchart LR
-    RAW["Raw Data (S3 / Warehouse)"] --> DVC["DVC v3.67.1 (Hash Pointer in Git)"]
-    DVC --> FEAT["Feature Engineering (Avoid Train/Serve Skew!)"]
-    FEAT --> TRN["Training Pipeline (Airflow 3.4 / Kubeflow / PyTorch 2.16 / sklearn 1.10)"]
-    TRN --> MLF["MLflow v3.18.2 (Experiment Tracking + Model Registry)"]
-    MLF -- "Eval Gate F1 >= 0.80" --> CH["@champion Alias -> Phase 17 Serving!"]
+flowchart TB
+    RAW[("Raw Data (S3 / Warehouse)")] --> DVC["DVC v3.67.1 (Git Pointer Hash -> S3 Blob)"]
+    DVC --> DAG["Airflow v3.4.1 / Kubeflow Training DAG"]
+    DAG --> FEAT["Feature Engineering (Train-Only Scaler, No Leakage!)"]
+    FEAT --> TRN["Training (PyTorch v2.16 / scikit-learn v1.10, Fixed Seed)"]
+    TRN --> EVAL["Evaluation Gate (F1 >= 0.80, Slice Fairness, Baseline Diff)"]
+    EVAL --> MLF["MLflow v3.18.2 Registry (@challenger -> @champion)"]
+    MLF -- "Approved Artifact + SHA-256" --> SRV["Phase 17 Model Serving"]
 ```
 
-- **Data Versioning (DVC `v3.67.1`):** Commits tiny `.dvc` MD5/SHA metadata pointers in Git while storing multi-GB `.parquet`/`.csv` datasets in **S3/object storage** (solving Phase 03's binary limit!).
-- **MLflow `v3.18.2`:** Logs params, metrics, model signatures, artifacts, and SHA-256 dataset hashes. **Use `@champion` / `@challenger` model aliases** (legacy `Staging`/`Production` stages are deprecated!).
-- **Feature Engineering:** Compute identical features for training and online inference (**Feature Store** like Feast/SageMaker Feature Store) to eliminate **training-serving skew** and **data leakage** (fit scalers strictly on the training split, *never* test data!).
+## 16.2 Core MLOps Stack: DVC, MLflow, Airflow & Kubeflow
 
-## 16.2 Training, Tuning, Evaluation, Airflow 3 & Kubeflow (Topics 11–20)
+- **Python Environments (`uv` + Lockfiles):** Never run `pip install torch scikit-learn` unpinned in notebooks! Lock exact wheel hashes (`uv.lock` / `pyproject.toml`) and use **Debian Slim / CUDA** bases (never Alpine `musl` for C-extension ML wheels!).
+- **Data Versioning (`DVC v3.67.1`):** Git chokes on 10 GB Parquet files. DVC stores tiny `.dvc` pointer JSON/YAML hashes in Git while pushing large datasets to **S3** (`dvc.yaml` defines reproducible stages + `params.yaml` hyperparameters).
+- **Experiment Tracking & Registry (`MLflow v3.18.2`):** Logs params, metrics, artifacts, dataset fingerprints, and lineage. **Use model aliases (`@champion`, `@challenger`, `@archived`)** instead of removed/deprecated stage labels!
+- **Feature Engineering & Reproducibility:** Always fit imputers/encoders/scalers **strictly on the training split** (`fit_scaler(x_train)`), save scaler parameters inside the model artifact itself (prevents training-serving skew!), and pin random seeds across Python/NumPy/PyTorch.
+- **Hyperparameter Tuning:** Use Bayesian/early-stopping search (**Optuna** / Ray Tune) instead of brute-force grid search to avoid burning GPU hours on dead configurations.
 
-- **Reproducibility Mandate:** Pin `uv.lock`, random seeds, exact dataset hash (`dvc.lock`), container image digest, and Git commit SHA.
-- **Airflow `v3.4.1` vs. Kubeflow:** **Airflow 3** (Task SDK, React UI, event-driven assets) excels at ETL, tabular retraining schedules, and batch orchestration; **Kubeflow Pipelines** excels at Kubernetes-native distributed GPU training jobs (`PyTorchJob`, `DRA`).
-- **Evaluation Gate:** Always compare `@challenger` against current `@champion` on a **held-out slice** (plus fairness/subgroup checks!) before promotion—accuracy alone misleads on imbalanced fraud/churn datasets (**use Precision/Recall/F1/PR-AUC!**).
+### Airflow `v3.4.1` vs. Kubeflow Pipelines
+
+| Criteria | **Apache Airflow `v3.4.1`** | **Kubeflow Pipelines** |
+| :--- | :--- | :--- |
+| **Core Strength** | Mature SQL/ETL/Spark + ML scheduling (`airflow.sdk` Task SDK) | Native per-step Kubernetes pods with GPU quotas & isolation |
+| **Ops Footprint** | Scheduler + API Server + Workers + Metadata DB | Full K8s platform (Istio/Argo Workflows dependencies) |
+| **Best Fit** | Teams already running data warehouses & batch ETL | Heavy multi-tenant GPU deep-learning platforms on EKS |
+
+## 16.3 Production MLOps Troubleshooting & Failure Modes
+
+| Symptom | Root Cause | Diagnostic Check | Fix |
+| :--- | :--- | :--- | :--- |
+| **Offline F1 `0.99`, Prod F1 `0.61`** | **Data leakage** (scaler/target leaked across split) or time-split error | Audit split order (time-based vs random!) & scaler fit | Fit transforms *strictly* on `x_train`; save inside pipeline bundle |
+| **Cannot reproduce last month's model** | Missing dataset hash, unpinned wheels, or unseeded RNG | Diff `model_registry.json` / MLflow `dataset_sha256` + `uv.lock` | Track data with DVC + log seed/commit/lockfile hash in MLflow |
+| **Airflow DAG hangs / OOMs worker** | Training giant model directly inside scheduler/tiny Python worker | Inspect Airflow task logs & memory cgroup | Offload heavy GPU training to EKS `KubernetesPodOperator` / Ray |
+| **Broken model after dependency bump** | Pickling class instances across incompatible `scikit-learn` versions | Deserialize inside CI smoke test | Prefer ONNX/Safetensors or pin exact serving == training versions |

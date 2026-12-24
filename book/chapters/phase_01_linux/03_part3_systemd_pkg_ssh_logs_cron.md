@@ -137,10 +137,10 @@ SSH (Secure Shell, TCP port 22 by default) provides encrypted remote shell acces
 
 ```mermaid
 sequenceDiagram
-    participant C as "SSH Client (ssh)"
-    participant S as "ssh.socket / sshd Listener"
-    participant A as "sshd-auth (Pre-Auth Sandbox, OpenSSH 10+)"
-    participant P as "sshd-session (Post-Auth Session)"
+    participant C as SSH Client (ssh)
+    participant S as ssh.socket / sshd Listener
+    participant A as sshd-auth (Pre-Auth Sandbox, OpenSSH 10+)
+    participant P as sshd-session (Post-Auth Session)
 
     C->>S: TCP connect (port 22)
     S->>P: Spawn per-connection handler
@@ -153,7 +153,6 @@ sequenceDiagram
     A-->>P: Auth succeeded -> unload sshd-auth memory!
     P-->>C: Encrypted interactive PTY or command channel
 ```
-
 > **Legacy vs. Modern Shift — Three Major OpenSSH Changes You Must Know in 2026:**  
 > 1. **Ubuntu 24.04 & 26.04 `ssh.socket` Activation:** SSH listens via **`ssh.socket`**, not a persistent `sshd.service`! Editing `Port 2222` in `/etc/ssh/sshd_config` alone **does nothing**—you must also create a systemd drop-in (`sudo systemctl edit ssh.socket`) clearing `ListenStream=` and setting `ListenStream=2222`, then run `sudo systemctl daemon-reload && sudo systemctl restart ssh.socket`.  
 > 2. **OpenSSH 10.0/10.2 (`Debian 13`, `Ubuntu 26.04`):** Completely **removed DSA (`ssh-dss`)**, enabled hybrid **post-quantum key exchange (`mlkem768x25519-sha256`)** by default, and split pre-authentication logic into the isolated **`sshd-auth`** binary (alongside `sshd-session` introduced in 9.8) to shrink pre-auth RCE blast radius.  

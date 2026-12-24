@@ -97,12 +97,12 @@ CIDR notation `A.B.C.D/N` fixes the first **`N`** bits as the **network prefix**
 
 ```mermaid
 sequenceDiagram
-    participant App as "Client / Browser / curl"
-    participant Stub as "systemd-resolved (127.0.0.53)"
-    participant Rec as "Recursive Resolver (VPC .2 / 1.1.1.1)"
-    participant Root as "Root Nameserver (.)"
-    participant TLD as "TLD Nameserver (.example / .com)"
-    participant Auth as "Authoritative NS (Route 53 / Cloudflare)"
+    participant App as Client / Browser / curl
+    participant Stub as systemd-resolved (127.0.0.53)
+    participant Rec as Recursive Resolver (VPC .2 / 1.1.1.1)
+    participant Root as Root Nameserver (.)
+    participant TLD as TLD Nameserver (.example / .com)
+    participant Auth as Authoritative NS (Route 53 / Cloudflare)
 
     App->>Stub: Query A api.nexusflow.example
     Stub->>Rec: Cache miss -> forward recursive query (UDP/53)
@@ -115,7 +115,6 @@ sequenceDiagram
     Rec-->>Stub: Cached Answer (TTL=300s)
     Stub-->>App: 203.0.113.20
 ```
-
 ### B. Essential Record Types
 
 | Record | Purpose | Example / Production Gotcha |

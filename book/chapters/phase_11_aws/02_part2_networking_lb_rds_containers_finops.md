@@ -1,34 +1,51 @@
-# Phase 11 (Part 2) — VPC, Load Balancing, RDS, Containers, Serverless, Security & FinOps
+# Phase 11 (Part 2) — VPC Networking, Load Balancers, RDS, Containers & FinOps
 
-## 11.3 VPC Networking, ALB/NLB, ASG & Route 53 (Topics 8–17, 19)
+## 11.3 Multi-Tier VPC Topology, Security Groups vs. NACLs
 
 ```mermaid
 flowchart TB
-    USR["Global Users"] --> R53["Route 53 (DNS + Health Checks)"]
-    R53 --> ALB["ALB (L7 HTTPS/TLS 1.3 + WAF) — Public Subnets (/24 x2 AZs)"]
-    IGW["Internet Gateway"] <--> ALB
-    ALB --> APP["ASG / ECS Fargate / EKS (Private App Subnets /20 x2 AZs)"]
-    APP --> RDS["RDS PostgreSQL 18 Multi-AZ (Private Data /24 x2 AZs)"]
-    APP --> NAT["NAT Gateway (outbound only — S3/ECR use FREE Gateway/Interface Endpoints!)"]
-    NAT --> IGW
+    USR["Internet Users"] --> R53["Route 53 (DNS + Health Checks)"]
+    R53 --> WAF["AWS WAF + ALB (Public Subnets, TLS 1.3, drop_invalid_header_fields)"]
+    WAF --> APP["ECS Fargate / EKS / ASG (Private App Subnets, AZ-a & AZ-b)"]
+    APP --> RDS[("RDS PostgreSQL 18 Multi-AZ (Private Data Subnets, No Public IP)")]
+    APP -- "FREE Gateway Endpoint" --> S3[("Amazon S3 (Artifacts / Backups / DVC)")]
+    APP -- "Outbound Only" --> NAT["NAT Gateway (Public Subnet -> IGW)"]
 ```
 
-- **Security Groups vs. NACLs:** **SGs** = **stateful** instance/ENI-level allow rules (only `Allow`). **NACLs** = **stateless** subnet-level `Allow` + `Deny` (must allow ephemeral return ports `1024–65535`!).
-- **ALB (L7)** (HTTPS/HTTP/2, path/host routing, WAF, OIDC auth) vs. **NLB (L4)** (ultra-low latency, static Elastic IPs, TCP/UDP/TLS passthrough, millions of RPS).
-- **Route 53:** Alias records support **zone apex** (`nexusflow.example` — impossible with `CNAME`!), latency/failover routing, and health checks.
+- **Three Subnet Tiers per AZ:**
+  - **Public (`/24`):** ALB, NLB, NAT Gateways only — **zero databases or app servers!**
+  - **Private App (`/20`):** EKS pods (AWS VPC CNI assigns real VPC IPs — `/24` exhausts fast!), ECS tasks, EC2 ASGs.
+  - **Private Data (`/24`):** RDS PostgreSQL 18 Multi-AZ, ElastiCache Redis/Valkey, MSK/Kafka — isolated route table with zero internet route!
+- **Security Groups vs. NACLs:**
 
-## 11.4 RDS, CloudWatch, ECR, ECS, EKS, Lambda, KMS & Secrets Manager (Topics 18, 20–26)
+| Control | **Security Groups (SGs)** | **Network ACLs (NACLs)** |
+| :--- | :--- | :--- |
+| **Scope** | Attached to ENIs (instance/pod/ALB/RDS) | Attached to entire subnets |
+| **Statefulness** | **Stateful** (return traffic auto-allowed) | **Stateless** (must allow ephemeral ports `1024–65535`!) |
+| **Rule Logic** | Allow-only; reference other SG IDs (`sg-app -> sg-rds:5432`) | Allow + explicit **Deny** (e.g., emergency IP block) |
 
-- **RDS Multi-AZ** (synchronous standby failover < 60–120s) + automated backups + Read Replicas for read scaling + RDS Proxy for serverless Lambda connection pooling!
-- **CloudWatch:** logs, alarms, dashboards, Container Insights (paired with Prometheus/Grafana/OTel in Phase 14!).
-- **ECR:** private OCI registry with scan-on-push, immutable tags, lifecycle pruning.
-- **ECS (Fargate)** *(lowest ops overhead for microservices!)* vs. **EKS** *(full Kubernetes portability, Helm, GitOps, GPU operators — Phase 12!)* vs. **Lambda** *(event-driven glue, bursty cron, webhooks — watch cold starts & VPC limits!)*.
-- **KMS** (CMK key rotation, envelope encryption) & **Secrets Manager** (automatic rotation vs SSM Parameter Store `SecureString` free tier!).
+## 11.4 Load Balancing, Auto Scaling, RDS & Compute Choices
 
-## 11.5 High Availability & AWS Cost Optimization (Topics 27–28)
+- **ALB (Layer 7) vs. NLB (Layer 4):** Use **ALB** for HTTP/HTTPS/gRPC routing, WAF integration, TLS 1.3 termination, and **`drop_invalid_header_fields = true`** (blocks HTTP request smuggling!). Use **NLB** for ultra-low-latency TCP/UDP, static Elastic IPs, and TLS passthrough.
+- **RDS PostgreSQL 18 Multi-AZ:** Synchronous standby in second AZ (`< 60s` automatic failover), **`storage_encrypted = true`**, **`publicly_accessible = false`**, **`deletion_protection = true`**, 14-day automated backups, **`manage_master_user_password = true`**, and **PgBouncer/RDS Proxy** ahead of spiky serverless/microservice pools!
+- **Route 53 & CloudWatch:** Alias records (`A`/`AAAA`) point cleanly to ALBs at zero DNS query fee; pair CloudWatch alarms/logs/metrics with Phase 14's Prometheus/Grafana/OTel stack.
+- **ECS Fargate vs. EKS vs. EC2 ASG:**
 
-1. **Right-size & Graviton (`arm64`):** migrate stateless Java/Python/Nginx containers to `t4g`/`m7g`/`c7g`.
-2. **Savings Plans / Reserved Instances:** commit steady baseline compute (save ~30–50%); use **Spot** for fault-tolerant batch/CI/stateless workers.
-3. **VPC Gateway Endpoints for S3 & DynamoDB (FREE!):** stop paying NAT Gateway `$0.045/GB` data-processing fees for S3 pulls/backups!
-4. **Budget Alerts & Cost Anomaly Detection** + strict resource tagging (`Environment`, `Project`, `CostCenter`).
-5. **EBS `gp2 → gp3`**, delete unattached EBS volumes, orphaned Elastic IPs, and idle NAT Gateways in non-prod!
+| Platform | Ops Complexity | Best Fit |
+| :--- | :--- | :--- |
+| **ECS on Fargate** | **Lowest** (zero node patching) | Small/medium AWS-native teams running 2–30 microservices |
+| **Amazon EKS** | Higher (upgrades, CNI, add-ons) | Multi-service orgs, GPU LLM pools (`vLLM`), Helm/Argo CD/Kyverno ecosystems |
+| **EC2 Auto Scaling Group** | Medium | Legacy JVM VMs, custom kernel tuning, specialized licensing |
+
+## 11.5 AWS FinOps Levers & Troubleshooting Playbook
+
+- **#1 Hidden Bill Killer — NAT Gateway Per-GB Data Fees:** Pods pulling ECR images, DVC datasets, or backups through NAT pay **`~$0.045/GB`**. Attach a **FREE S3 Gateway Endpoint** immediately (and DynamoDB Gateway Endpoint) to keep traffic inside AWS's backbone at **$0/GB**!
+- **Compute Right-Sizing:** Migrate stateless Java/Python services to **Graviton (`m8g`/`c8g`/`db.t4g`)**; use **Savings Plans** for steady baseline and **Spot Instances** for fault-tolerant batch/CI/stateless workers.
+
+| Symptom | Root Cause | Diagnostic Step | Fix |
+| :--- | :--- | :--- | :--- |
+| **ALB `502 Bad Gateway`** | App listening on `127.0.0.1` instead of `0.0.0.0`, or SG blocking port | Check Target Group health + app logs | Bind `0.0.0.0:8081`; allow `sg-alb -> sg-app:8081` |
+| **ALB `504 Gateway Timeout`** | Slow downstream DB/LLM exceeding ALB `idle_timeout` (`60s` default) | Check TargetResponseTime metric + traces | Stream SSE tokens, raise idle timeout, fix slow query |
+| **Private EC2 cannot pull S3/apt** | Missing NAT route or S3 Gateway Endpoint | `vpc-reachability-analyzer` + route table | Add `0.0.0.0/0 -> nat-gw` and S3 Gateway Endpoint |
+| **Spike in NAT Gateway bill** | Large S3/ECR traffic traversing NAT | VPC Flow Logs top talkers | Attach S3 Gateway Endpoint; evaluate ECR VPC endpoints |
+| **`AccessDenied` despite Allow policy** | Explicit Deny, SCP, Permission Boundary, or missing KMS grant | CloudTrail event + IAM Policy Simulator | Check all 6 IAM evaluation layers + KMS key policy |

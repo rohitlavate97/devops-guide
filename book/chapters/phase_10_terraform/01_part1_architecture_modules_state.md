@@ -1,32 +1,56 @@
 # Phase 10 — Terraform and Infrastructure as Code
 
 > **Verified Phase 10 Baseline (December 2026):**  
-> **Engine:** **Terraform `>= 1.10.0`** (compatible with **OpenTofu**) — **S3 native state locking (`use_lockfile = true`)**, **no DynamoDB table required!**  
-> **AWS Provider:** **`~> 6.0`** (per-resource `region` attribute + `@<regionID>` import suffixes!)  
-> **Companion Project:** `projects/phase-10-terraform-aws/` — *Reusable AWS Terraform Modules + `.tftest.hcl` + Security Policy Checks*
+> **Terraform / OpenTofu:** Terraform **`>= 1.10.0`** (native S3 lockfile **`use_lockfile = true`** — DynamoDB lock tables are no longer required!) | OpenTofu compatible  
+> **AWS Provider:** **`hashicorp/aws ~> 6.0`** (multi-region inline `region` attribute + `@<regionID>` import IDs)  
+> **Companion Project:** `projects/phase-10-terraform-aws/`
 
 ---
 
-## 10.1 IaC Fundamentals & Terraform Architecture (Topics 1–10)
+## 10.1 Fundamentals: Declarative IaC, Terraform Graph & Execution Lifecycle
 
-**Terraform** (and its CNCF/open-source fork **OpenTofu**) provisions cloud resources declaratively from HCL (`.tf`) files. Core builds a **dependency DAG** from resource references, refreshes current state against cloud APIs via **gRPC provider plugins**, computes a minimal diff (**`plan`**), and executes parallel API mutations (**`apply`**).
+Click-ops consoles and ad-hoc shell scripts cause **configuration drift**, unreviewable production mutations, and unreproducible DR environments. **Terraform** solves this by treating cloud infrastructure as **declarative, versioned, graph-ordered desired state**:
+
+1. **Declarative HCL (`*.tf`):** You describe *what* infrastructure must exist, not procedural *create-then-wait* steps.
+2. **Providers (`hashicorp/aws`):** gRPC plugin binaries translating HCL resource blocks into cloud API calls (CRUD). Always commit **`.terraform.lock.hcl`** so teammates and CI resolve identical provider binaries!
+3. **Dependency DAG & Parallelism:** Terraform builds a Directed Acyclic Graph from implicit references (`aws_vpc.main.id` → `aws_subnet.app.vpc_id`). Independent resources create concurrently (`-parallelism=10` default).
+4. **Core Lifecycle:** `terraform init` (download providers + configure backend) → `fmt -check` / `validate` → `plan -out=tfplan` (read-only diff against state + live API) → peer PR review → `apply tfplan` (exact approved diff!).
 
 ```mermaid
-flowchart LR
-    HCL["HCL Modules (.tf) + tfvars"] --> CORE["Terraform Core (DAG Planner)"]
-    ST["Remote State (S3 + encrypt + use_lockfile=true .tflock)"] <--> CORE
-    CORE -- "gRPC" --> PRV["AWS Provider v6 Plugin"]
-    PRV --> AWS["AWS Cloud APIs (VPC / Subnets / SGs / S3 / KMS / EKS)"]
+flowchart TB
+    HCL["HCL Modules + Root Env (*.tf, .terraform.lock.hcl)"] --> INIT["terraform init (Providers + S3 Backend)"]
+    INIT --> PLAN["terraform plan -out=tfplan (DAG Diff vs Remote State)"]
+    PLAN --> GATE["PR Review + Checkov / Trivy Config + Conftest"]
+    GATE --> APPLY["terraform apply tfplan (Acquires S3 .tflock Lock)"]
+    APPLY --> STATE[("Encrypted S3 Remote State + Versioning + .tflock")]
+    APPLY --> AWS["AWS API (VPC, Subnets, KMS, S3, EKS, RDS)"]
 ```
 
-- **Key HCL Building Blocks:** `provider` (API auth/defaults), `resource` (managed object), `data` (read-only lookup), `variable` (typed + `validation {}`), `output` (exports), `locals` (DRY expressions), expressions (`for`, `for_each` over maps — **prefer `for_each` over `count` so removing item 0 doesn't destroy items 1..N!**), and built-in functions (`cidrsubnet()`, `merge()`, `try()`).
+## 10.2 Core Language Building Blocks & Reusable Modules
 
-## 10.2 Modules, State, Locking, Workspaces, Lifecycle & Imports (Topics 11–17)
+| Construct | Role | Production Rule |
+| :--- | :--- | :--- |
+| **`resource`** | Managed cloud object created/updated/destroyed | Protect stateful resources with `lifecycle { prevent_destroy = true }` |
+| **`data`** | Read-only lookup of existing infra/AMIs/caller identity | Prefer `data.aws_caller_identity.current` over hardcoded account IDs |
+| **`variable`** | Typed input parameter with `validation {}` | Always type strictly (`string`, `list(string)`, `object(...)`); mark secrets `sensitive = true` *(note: still stored in state!)* |
+| **`locals`** | Computed expressions & shared naming/tag maps | Eliminate copy-pasted string interpolation |
+| **`output`** | Exported values across root stacks or tests | Expose IDs/ARNs needed by downstream layers (`vpc_id`, `subnet_ids`) |
+| **Expressions & Functions** | `for_each`, `merge`, `cidrsubnet`, `coalesce`, `try` | **Prefer `for_each` over `count` for named lists** — removing index `0` in `count` destroys and recreates every subsequent resource! |
+| **Modules (`modules/*`)** | Reusable, opinionated infrastructure blueprints | Pin external registry modules to exact versions/SHAs; keep root envs thin |
 
-- **State & Locking (2026 Standard):**
-  - Store state remotely in **versioned, KMS-encrypted, public-access-blocked S3**.
-  - Set **`use_lockfile = true`** (Terraform `>= 1.10.0` / OpenTofu) to lock natively via `.tflock` S3 conditional writes — **retiring legacy DynamoDB lock tables!**
-  - **Zero secrets in state:** remember regular `output`/`resource` attributes persist in plaintext inside `terraform.tfstate` (even if marked `sensitive = true`!). Use **ephemeral resources** (Terraform 1.10+) or reference secret ARNs instead!
-- **Workspaces vs. Directory-per-Environment:** CLI workspaces share one backend/config and make cross-env accidents easier—**enterprises prefer separate directories (`envs/dev`, `envs/staging`, `envs/prod`) with separate state keys & AWS accounts** for strict blast-radius isolation!
-- **Lifecycle Meta-Arguments:** `prevent_destroy = true` (prod RDS/S3/KMS!), `create_before_destroy = true` (zero-downtime SG/launch-template swap), `ignore_changes = [desired_count]` (HPA/ASG owns replica count!), `replace_triggered_by`.
-- **Declarative Imports:** Use **`import {}` blocks** (with `terraform plan -generate-config-out=generated.tf`!) instead of imperative `terraform import` CLI calls so imports undergo PR review!
+## 10.3 State Files, Native S3 Locking & Multi-Environment Isolation
+
+**`terraform.tfstate` is the heart — and top security risk — of Terraform:** it maps HCL addresses to real cloud IDs **and stores sensitive attributes (passwords, private keys, tokens) in plaintext JSON!**
+
+> [!IMPORTANT]
+> **Terraform `>= 1.10.0` Native S3 Locking (`use_lockfile = true`):** Older tutorials create a separate DynamoDB table just for Terraform state locking. Terraform 1.10+ (and OpenTofu) uses S3 **conditional writes (`If-None-Match`)** to write a `.tflock` lock object atomically inside the state bucket itself—eliminating DynamoDB cost, IAM permissions, and bootstrap complexity!
+
+> [!NOTE]
+> **AWS Provider `v6` Breaking Shift (`~> 6.0`):** Resources can now declare an inline `region = "us-west-2"` argument inside a single AWS provider configuration, reducing multi-region `provider` alias boilerplate. Imports also accept `@<regionID>` suffixes where needed.
+
+### Workspaces vs. Directory-Per-Environment
+
+| Approach | Blast Radius | Backend Isolation | Enterprise Recommendation |
+| :--- | :--- | :--- | :--- |
+| **CLI Workspaces (`default`, `staging`, `prod`)** | Shared backend bucket/key structure; easy to run `apply` in wrong workspace | Weak IAM boundary | Good for ephemeral PR preview envs only |
+| **Directory-Per-Environment (`envs/{dev,staging,prod}/`)** | Explicit separate state keys & AWS accounts | **Strong IAM boundary** (CI for `dev` cannot read `prod` state!) | **Standard for production enterprises** |

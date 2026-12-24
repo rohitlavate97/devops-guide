@@ -16,8 +16,8 @@
 
 ```mermaid
 sequenceDiagram
-    participant C as "Client (curl / Browser)"
-    participant S as "Server (Nginx :443)"
+    participant C as Client (curl / Browser)
+    participant S as Server (Nginx :443)
 
     Note over C,S: Connection Setup (1 RTT)
     C->>S: SYN (seq=100, MSS=1460)
@@ -31,7 +31,6 @@ sequenceDiagram
     S-->>C: FIN
     C->>S: ACK (client enters TIME_WAIT for 2*MSL ~60s on Linux)
 ```
-
 > **Production Gotcha — `TIME_WAIT` Exhaustion & `TCP RST`:**
 > - **Active closer holds `TIME_WAIT`** (preventing delayed duplicate packets from corrupting a recycled 4-tuple). If a proxy opens *new* backend TCP connections for every HTTP request instead of using **HTTP keep-alive connection pooling**, ephemeral ports (`32768–60999` ≈ 28k ports) exhaust under ~500 req/s! **Always configure `keepalive` in Nginx `upstream` blocks!**
 > - **`Connection refused` (`RST`)** = packet reached host OS, **nothing listening** on that port (or actively rejected).
@@ -68,8 +67,8 @@ Modern HTTPS uses **TLS 1.3** (RFC 8446); SSLv2/v3, TLS 1.0, and TLS 1.1 are **o
 
 ```mermaid
 sequenceDiagram
-    participant C as "Client"
-    participant S as "Nginx 1.30 (OpenSSL 3.5 LTS)"
+    participant C as Client
+    participant S as Nginx 1.30 (OpenSSL 3.5 LTS)
 
     C->>S: ClientHello (TLS 1.3, ciphers, SNI="api.nexusflow.example", ALPN=["h2","http/1.1"], key_share)
     S-->>C: ServerHello (selected cipher AES_256_GCM / CHACHA20, server key_share)
@@ -78,7 +77,6 @@ sequenceDiagram
     C->>C: Verify SAN matches hostname, expiry, CA trust chain, signature
     C-->>S: Finished + Encrypted HTTP/2 Request (1-RTT complete!)
 ```
-
 **Core Concepts Every Engineer Must Know:**
 - **SNI (Server Name Indication):** Sends the hostname in `ClientHello` so one IP (`443`) can host dozens of distinct TLS certificates.
 - **SAN (Subject Alternative Name):** Modern browsers/Java/Python check **SAN**, *never* legacy `CN` (Common Name). Self-signed certs without SAN fail verification!

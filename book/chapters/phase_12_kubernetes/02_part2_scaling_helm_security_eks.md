@@ -1,28 +1,35 @@
-# Phase 12 (Part 2) — Scaling, Helm 4, Security, Delivery Strategies, EKS & Troubleshooting
+# Phase 12 (Part 2) — Scaling, Helm 4, Security, EKS & Troubleshooting
 
-## 12.3 Autoscaling, Scheduling & Availability (Topics 25–26, 30–31)
+## 12.3 Autoscaling, Scheduling & Disruption Protection
 
-- **HPA** (scales replicas on CPU/memory/custom PromQL/queue depth!) + **VPA** (right-sizes CPU/mem requests — aided by K8s `1.38` stable **in-place pod resizing**!).
-- **Cluster Autoscaler vs. Karpenter (EKS):** **Karpenter** provisions right-sized EC2/Spot/Graviton/GPU nodes directly in seconds bypassing slow ASG node groups!
-- **Scheduling:** `affinity`/`podAntiAffinity` (spread replicas across AZs!), `topologySpreadConstraints`, `taints`/`tolerations` (dedicate GPU nodes strictly to AI pods!).
-- **PodDisruptionBudget (`PDB`):** `minAvailable: 1` (or `maxUnavailable: 1`) prevents node drains from dropping 100% of replicas simultaneously!
+| Control | Level | Trigger / Mechanism | Production Guidance |
+| :--- | :--- | :--- | :--- |
+| **HPA** | Pod replicas | CPU/RAM or custom PromQL/OTel metric | Set `minReplicas: 2` across AZs; pair JVM with `MaxRAMPercentage=75.0` |
+| **VPA** | Pod CPU/RAM sizing | Historical usage recommendations | Run **`Off`/`Initial`** recommendation mode on apps managed by HPA — never fight HPA on CPU! |
+| **Karpenter / Cluster Autoscaler** | Worker Nodes | Unschedulable `Pending` pods | **Karpenter** provisions right-sized Graviton/Spot/GPU nodes in ~30–60s directly from EC2 API |
+| **Affinity / Taints / Tolerations** | Placement | GPU nodes tainted `nvidia.com/gpu=true:NoSchedule` | Keep general web pods off expensive GPU instances! |
+| **`topologySpreadConstraints`** | HA across AZs | `topologyKey: topology.kubernetes.io/zone` | Use `DoNotSchedule` for critical Tier-0 APIs |
+| **`PodDisruptionBudget` (`PDB`)** | Voluntary drains | `minAvailable: 1` (or `66%`) | Protects uptime during EKS upgrades (`kubectl drain`) — never set `minAvailable: 100%` or drains hang forever! |
 
-## 12.4 Helm 4, RBAC, NetworkPolicies & Pod Security (Topics 27–29, 35–36)
+## 12.4 Helm 4, RBAC, NetworkPolicies & Amazon EKS 1.37
 
-- **Helm 4** (Helm 3 security EOL **Feb 10, 2027**!): WASM plugins, `slog` logging, OCI chart registries.
-- **RBAC:** Least-privilege `Role`/`RoleBinding` (namespaced!) over `ClusterRole`; dedicated `ServiceAccount` per app (`automountServiceAccountToken: false` when K8s API isn't needed!).
-- **NetworkPolicies:** Kubernetes is flat allow-all by default! Apply **default-deny ingress/egress** per namespace, allowing only DNS (UDP/TCP 53), Gateway ingress, and DB/Kafka egress!
-- **Pod Security Standards (`restricted`):** Enforce `runAsNonRoot: true`, `allowPrivilegeEscalation: false`, `readOnlyRootFilesystem: true`, `capabilities: { drop: ["ALL"] }`, `seccompProfile: { type: RuntimeDefault }`.
-- **Amazon EKS `1.37` Architecture:** Managed control plane across 3 AZs, **VPC CNI** (1 VPC IP/pod → remember Phase 02 `/20` subnets!), **EKS Pod Identity** (simpler successor to IRSA for pod IAM roles!), **CoreDNS**, **EBS CSI driver**, and **stay within standard support (`1.35–1.37`) to avoid `$0.60/hr` extended-support fees!**
+- **Helm 4 Status:** Released late 2025 with improved OCI support, WASM plugins, and structured `slog` logging. **Helm 3 security EOL is February 10, 2027**—migrate CI/CD templates to Helm 4 now. Always run `helm lint`, `helm template`, and `kubeconform -strict` before deployment.
+- **RBAC Least Privilege:** Never bind `cluster-admin` to application `ServiceAccount`s. Set **`automountServiceAccountToken: false`** on every workload pod that does not call the Kubernetes API!
+- **Default-Deny `NetworkPolicy`:** Kubernetes pods allow *all* pod-to-pod traffic by default! Deploy a baseline `policyTypes: ["Ingress", "Egress"]` default-deny policy per namespace, then whitelist only DNS (`UDP/TCP 53`), Gateway ingress, and specific DB/Kafka egress.
+- **Pod Security Standards (`restricted`):** Enforce namespace label `pod-security.kubernetes.io/enforce: restricted` (`runAsNonRoot: true`, `allowPrivilegeEscalation: false`, `readOnlyRootFilesystem: true`, `capabilities.drop: ["ALL"]`, `seccompProfile.type: RuntimeDefault`).
+- **Amazon EKS `1.37` Specifics:**
+  - **AWS VPC CNI:** Every pod gets a real VPC subnet IP — always allocate **`/20` or `/19` private subnets** (or enable prefix delegation) so pod IP exhaustion never halts scaling!
+  - **EKS Pod Identity vs. IRSA:** Prefer **EKS Pod Identity** for simpler multi-cluster IAM role associations without per-cluster OIDC provider ARN boilerplate.
+  - **Release Strategy Comparison:** **RollingUpdate** (lowest cost, brief mixed-version window), **Blue-Green** (instant cutover, `2×` temp compute), **Canary** (progressive 5%→25%→50%→100% with PromQL metric gates — automated via Argo Rollouts in Phase 13!).
 
-## 12.5 Rollout Strategies & Troubleshooting (Topics 32–34, 36)
+## 12.5 Kubernetes Production Troubleshooting Playbook
 
-- **RollingUpdate** (`maxUnavailable: 0, maxSurge: 1` zero downtime) | **Blue-Green** (instant cutover/rollback, 2× compute) | **Canary** (5% → 25% → 100% traffic via Gateway API / Argo Rollouts — Phase 13!).
-
-| Symptom | Usual Root Cause | First Command |
-| :--- | :--- | :--- |
-| **`CrashLoopBackOff`** | App exception or exit `137` OOM | `kubectl logs <pod> --previous` + `describe pod` |
-| **`ImagePullBackOff`** | Bad digest, missing ECR auth/pull secret, arch mismatch | `kubectl describe pod <pod>` |
-| **`Pending`** | Insufficient CPU/RAM/GPU, PVC unbound, taint mismatch | `kubectl describe pod <pod>` (Events!) |
-| **`502` / `503` on Service** | Selector mismatch or failing `readinessProbe` | `kubectl get endpointslice -l kubernetes.io/service-name=<svc>` |
-| **External API slow (~5s)** | `ndots:5` DNS search-domain amplification | Tune `dnsConfig.options` (`ndots: "2"`) |
+| Symptom | Most Likely Root Cause | First Diagnostic Command | Fix |
+| :--- | :--- | :--- | :--- |
+| **`CrashLoopBackOff` (`137`)** | cgroup v2 OOM kill (`limits.memory` too low) | `kubectl describe pod <p>` (Last State: `OOMKilled`) | Raise memory limit + tune JVM `MaxRAMPercentage=75.0` |
+| **`CrashLoopBackOff` (`1`)** | App crash, missing env/Secret, bad config | `kubectl logs <p> --previous` | Fix config/secret; verify local `startupProbe` |
+| **`ImagePullBackOff`** | Wrong digest, expired pull secret, Arm64/amd64 mismatch | `kubectl describe pod <p>` (Events) | Build multi-arch (`linux/amd64,linux/arm64`) + check ECR auth |
+| **`Pending`** | Insufficient CPU/RAM/GPU, PVC unbound, taint mismatch | `kubectl describe pod <p>` (Events) | Inspect Karpenter `NodePool` limits & tolerations |
+| **`502`/`503` on Service** | Label selector mismatch or failing `readinessProbe` | `kubectl get endpointslice -l kubernetes.io/service-name=<svc>` | Match selector labels & probe port/path |
+| **External API slow (`~5s`)** | `ndots:5` DNS search-domain amplification | Exec `cat /etc/resolv.conf` inside debug pod | Set `dnsConfig.options: [{ name: ndots, value: "2" }]` |
+| **Node upgrade drain stuck** | `PDB` blocks eviction (`minAvailable == replicas`) | `kubectl get pdb -A` | Lower `minAvailable` or scale `replicas + 1` |

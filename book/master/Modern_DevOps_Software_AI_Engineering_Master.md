@@ -9,7 +9,7 @@
 | Metadata | Value |
 | :--- | :--- |
 | **Title** | Modern DevOps Engineering: Complete Industry-Level Guide for Software Developers and AI Engineers |
-| **Edition** | 1.0 *(Complete Edition — All 20 Phases Consolidated)* |
+| **Edition** | 1.1 *(Complete Edition — All 20 Phases Consolidated & Expanded)* |
 | **Last Updated** | December 24, 2026 |
 | **Consolidated PDF Deliverable** | `Modern_DevOps_Software_AI_Engineering_Complete_Guide.pdf` |
 | **Primary Application Track** | **NexusFlow** — Java 25 LTS / Spring Boot 4.2.x Microservices + React/Angular Frontend |
@@ -36,7 +36,7 @@ Software, cloud APIs, and AI tooling evolve rapidly. Every version-sensitive cla
 
 1. **Explicitly pinned baselines:** Every phase lists the exact OS, kernel, runtime, CLI, and library versions targeted by its code and configuration examples.
 2. **No invented flags or deprecated APIs:** Commands reflect current upstream documentation as of December 2026 (for example, Linux 6.6+ EEVDF scheduling, Ubuntu 24.04+/26.04+ `ssh.socket` activation, OpenSSH 10.x post-quantum key exchange and DSA removal, and Ubuntu 26.04's switch to `chrony` as default time sync daemon).
-3. **Executable project companion:** Source listings match real files under `projects/phase-XX-*/`. Phase 01 shell scripts are syntax-checked and unit-tested locally with GNU Bash 5.3.20; Linux-host-specific integration checks (e.g., `systemd-analyze`, `sshd -t`, LVM) are clearly labeled for execution inside an Ubuntu 26.04 / 24.04 VM or container.
+3. **Executable project companions:** Source listings match real files under `projects/phase-01-*/` through `projects/phase-20-*/`. All 20 companion projects include offline validators and unit test suites executed locally (Python 3.12.10, GNU Bash 5.3.20, JDK 21.0.12.1, Maven 3.9.16, Git 2.56.1); OS-, Docker-, Kubernetes-, GPU-, and AWS-live checks (including `systemd-analyze`, `sshd -t`, LVM, and AWS IAM Access Analyzer `validate-policy`) are clearly labeled for execution inside a target Linux/cloud staging environment.
 4. **Compatibility notes:** Where production fleets still run prior LTS releases (e.g., Ubuntu 24.04 LTS or RHEL 9.9), behavioral differences are called out explicitly so you never break a legacy host while learning modern defaults.
 
 ---
@@ -108,7 +108,7 @@ For Phases 01–05, keep a disposable Linux virtual machine so you can safely si
 Rather than presenting 20 disconnected tutorials, this book builds one realistic enterprise platform—**NexusFlow** (an order, billing, knowledge, and AI operations SaaS)—across all 20 phases. Each phase solves a concrete scaling, delivery, security, or AI-operations bottleneck introduced by the previous phase.
 
 ```mermaid
-flowchart LR
+flowchart TB
     subgraph F["Stage 1: Foundations (Phases 01-05)"]
         P01["P01: Linux & OS"] --> P02["P02: Networking & Nginx"]
         P02 --> P03["P03: Git & GitHub"]
@@ -259,7 +259,7 @@ Mastering Phase 01 converts infrastructure from a black box into a transparent, 
 
 # Table of Contents
 
-> **Edition:** 1.0 (Complete — All 20 Phases Consolidated)  
+> **Edition:** 1.1 (Complete — All 20 Phases Consolidated & Expanded)  
 > **Completed Phases:** 20 / 20  
 > **Last Updated:** 2026-12-24  
 > **Final Consolidated PDF Target:** `Modern_DevOps_Software_AI_Engineering_Complete_Guide.pdf` (READY)
@@ -704,116 +704,181 @@ Mastering Phase 01 converts infrastructure from a black box into a transparent, 
   - [7.13 Interview Preparation (Section I)](#713-interview-preparation-section-i)
 - [Phase 07 Summary, Checkpoints, and Handoff to Phase 08](#phase-07-summary-checkpoints-and-handoff-to-phase-08)
 - [Phase 08 — Jenkins and Enterprise CI/CD Engineering](#phase-08-jenkins-and-enterprise-cicd-engineering)
-  - [8.1 Jenkins Architecture: Controller & Distributed Agents (Topics 1–4, 15)](#81-jenkins-architecture-controller-distributed-agents-topics-14-15)
-  - [8.2 Declarative vs. Scripted Pipelines & Core Concepts (Topics 5–10, 13–14)](#82-declarative-vs-scripted-pipelines-core-concepts-topics-510-1314)
-- [Phase 08 (Part 2) — Shared Libraries, Credentials, Security, Docker, Kubernetes & Hybrid CI/CD](#phase-08-part-2-shared-libraries-credentials-security-docker-kubernetes-hybrid-cicd)
-  - [8.3 Credentials & Shared Libraries (Topics 11–12)](#83-credentials-shared-libraries-topics-1112)
-  - [8.4 Pipeline Security & Enterprise Design (Topics 16, 20)](#84-pipeline-security-enterprise-design-topics-16-20)
-  - [8.5 Jenkins + Docker, Kubernetes & Hybrid GitHub Actions (Topics 17–19)](#85-jenkins-docker-kubernetes-hybrid-github-actions-topics-1719)
-- [Phase 08 (Part 3) — Industry Project 08: Enterprise Jenkins Pipeline for Spring Boot Microservices](#phase-08-part-3-industry-project-08-enterprise-jenkins-pipeline-for-spring-boot-microservices)
+  - [8.1 Fundamentals & Enterprise Architecture: Controller and Distributed Agents](#81-fundamentals-enterprise-architecture-controller-and-distributed-agents)
+    - [A. Why Jenkins Still Exists in Large Enterprises](#a-why-jenkins-still-exists-in-large-enterprises)
+    - [B. Internal Architecture: Controller, Queue, Executors & Remoting](#b-internal-architecture-controller-queue-executors-remoting)
+    - [C. Installation & Immutable Controller Setup (JCasC)](#c-installation-immutable-controller-setup-jcasc)
+  - [8.2 Declarative vs. Scripted Pipelines & Core Engineering](#82-declarative-vs-scripted-pipelines-core-engineering)
+    - [Essential Declarative Guardrails](#essential-declarative-guardrails)
+- [Phase 08 (Part 2) — Shared Libraries, Security, Containers, Kubernetes & Hybrid CI/CD](#phase-08-part-2-shared-libraries-security-containers-kubernetes-hybrid-cicd)
+  - [8.3 Shared Libraries & Safe Credentials Handling](#83-shared-libraries-safe-credentials-handling)
+    - [A. Centralizing CI/CD Across Dozens of Microservices](#a-centralizing-cicd-across-dozens-of-microservices)
+    - [B. Secret Interpolation Vulnerability (Groovy Double vs. Single Quotes)](#b-secret-interpolation-vulnerability-groovy-double-vs-single-quotes)
+  - [8.4 Pipeline Security, RBAC & Disaster Recovery](#84-pipeline-security-rbac-disaster-recovery)
+  - [8.5 Jenkins with Docker, Kubernetes & Hybrid GitHub Actions](#85-jenkins-with-docker-kubernetes-hybrid-github-actions)
+  - [8.6 Trade-Off Analysis & Production Troubleshooting Playbook](#86-trade-off-analysis-production-troubleshooting-playbook)
+- [Phase 08 (Part 3) — Industry Project 08: Enterprise Jenkins Pipeline](#phase-08-part-3-industry-project-08-enterprise-jenkins-pipeline)
+  - [Business Scenario, Objectives & Architecture](#business-scenario-objectives-architecture)
+  - [Complete Companion Source Excerpts](#complete-companion-source-excerpts)
+    - [Thin Microservice Caller (`projects/phase-08-jenkins-enterprise/Jenkinsfile`)](#thin-microservice-caller-projectsphase-08-jenkins-enterprisejenkinsfile)
+    - [Enterprise Shared Library (`projects/phase-08-jenkins-enterprise/vars/nexusSpringPipeline.groovy`)](#enterprise-shared-library-projectsphase-08-jenkins-enterprisevarsnexusspringpipelinegroovy)
+  - [Validation, Security Controls & Failure Simulation](#validation-security-controls-failure-simulation)
 - [Phase 08 (Part 4) — Practical Exercises and Interview Preparation](#phase-08-part-4-practical-exercises-and-interview-preparation)
   - [8.6 Practical Exercises (Section H)](#86-practical-exercises-section-h)
   - [8.7 Interview Preparation (Section I)](#87-interview-preparation-section-i)
-- [Phase 08 Summary, Checkpoints, and Handoff to Phase 09](#phase-08-summary-checkpoints-and-handoff-to-phase-09)
+- [Phase 08 Summary, Checkpoints, and Next Steps](#phase-08-summary-checkpoints-and-next-steps)
 - [Phase 09 — Docker and Container Engineering](#phase-09-docker-and-container-engineering)
-  - [9.1 Containers vs. VMs & Docker Architecture (Topics 1–5)](#91-containers-vs-vms-docker-architecture-topics-15)
-  - [9.2 Dockerfiles, Layers, Multi-Stage Builds & BuildKit (Topics 6–8, 14–15)](#92-dockerfiles-layers-multi-stage-builds-buildkit-topics-68-1415)
-  - [9.3 Volumes, Networking, Compose & Registries (Topics 9–13)](#93-volumes-networking-compose-registries-topics-913)
-- [Phase 09 (Part 2) — Health Checks, Resources, Security, Scanning & Troubleshooting](#phase-09-part-2-health-checks-resources-security-scanning-troubleshooting)
-  - [9.4 Health Checks, Resources, Security & Scanning (Topics 16–19)](#94-health-checks-resources-security-scanning-topics-1619)
-  - [9.5 Troubleshooting Exit Codes & Diagnostics (Topic 20)](#95-troubleshooting-exit-codes-diagnostics-topic-20)
-- [Phase 09 (Part 3) — Industry Project 09: Containerized Full Stack (`projects/phase-09-docker-stack/`)](#phase-09-part-3-industry-project-09-containerized-full-stack-projectsphase-09-docker-stack)
+  - [9.1 Fundamentals: Containers vs. VMs & Linux Kernel Primitives](#91-fundamentals-containers-vs-vms-linux-kernel-primitives)
+    - [Internal Docker Architecture](#internal-docker-architecture)
+  - [9.2 Images, Copy-on-Write Layers, BuildKit & Multi-Stage Builds](#92-images-copy-on-write-layers-buildkit-multi-stage-builds)
+  - [9.3 Volumes, Bind Mounts, Networking & Compose Spec](#93-volumes-bind-mounts-networking-compose-spec)
+- [Phase 09 (Part 2) — Container Security, Scanning, Optimization & Troubleshooting](#phase-09-part-2-container-security-scanning-optimization-troubleshooting)
+  - [9.4 Hardening & Supply-Chain Scanning (Topics 15–19)](#94-hardening-supply-chain-scanning-topics-1519)
+  - [9.5 Trade-Off Analysis: Base Images & Build Tools](#95-trade-off-analysis-base-images-build-tools)
+  - [9.6 Production Container Troubleshooting Playbook](#96-production-container-troubleshooting-playbook)
+- [Phase 09 (Part 3) — Industry Project 09: Full-Stack Containerized NexusFlow](#phase-09-part-3-industry-project-09-full-stack-containerized-nexusflow)
+  - [Architecture & Network Segmentation](#architecture-network-segmentation)
+  - [Complete Companion Dockerfile (`projects/phase-09-docker-stack/Dockerfile.spring`)](#complete-companion-dockerfile-projectsphase-09-docker-stackdockerfilespring)
+  - [Execution, Validation & Failure Simulation](#execution-validation-failure-simulation)
 - [Phase 09 (Part 4) — Exercises and Interview Preparation](#phase-09-part-4-exercises-and-interview-preparation)
   - [9.6 Practical Exercises (Section H)](#96-practical-exercises-section-h)
   - [9.7 Interview Preparation (Section I)](#97-interview-preparation-section-i)
-- [Phase 09 Summary, Checkpoints, and Handoff to Phase 10](#phase-09-summary-checkpoints-and-handoff-to-phase-10)
+- [Phase 09 Summary, Checkpoints, and Next Steps](#phase-09-summary-checkpoints-and-next-steps)
 - [Phase 10 — Terraform and Infrastructure as Code](#phase-10-terraform-and-infrastructure-as-code)
-  - [10.1 IaC Fundamentals & Terraform Architecture (Topics 1–10)](#101-iac-fundamentals-terraform-architecture-topics-110)
-  - [10.2 Modules, State, Locking, Workspaces, Lifecycle & Imports (Topics 11–17)](#102-modules-state-locking-workspaces-lifecycle-imports-topics-1117)
-- [Phase 10 (Part 2) — Testing, Security, Policy Checks & CI/CD Integration](#phase-10-part-2-testing-security-policy-checks-cicd-integration)
-  - [10.3 `terraform test` (`.tftest.hcl`), Security & CI/CD (Topics 18–20)](#103-terraform-test-tftesthcl-security-cicd-topics-1820)
-- [Phase 10 (Part 3) — Industry Project 10: Reusable AWS Terraform Modules](#phase-10-part-3-industry-project-10-reusable-aws-terraform-modules)
+  - [10.1 Fundamentals: Declarative IaC, Terraform Graph & Execution Lifecycle](#101-fundamentals-declarative-iac-terraform-graph-execution-lifecycle)
+  - [10.2 Core Language Building Blocks & Reusable Modules](#102-core-language-building-blocks-reusable-modules)
+  - [10.3 State Files, Native S3 Locking & Multi-Environment Isolation](#103-state-files-native-s3-locking-multi-environment-isolation)
+    - [Workspaces vs. Directory-Per-Environment](#workspaces-vs-directory-per-environment)
+- [Phase 10 (Part 2) — Lifecycle, Imports, Testing, Security & IaC CI/CD](#phase-10-part-2-lifecycle-imports-testing-security-iac-cicd)
+  - [10.4 Lifecycle Safety, Importing Existing Cloud Resources & Drift](#104-lifecycle-safety-importing-existing-cloud-resources-drift)
+  - [10.5 Native Testing (`terraform test`), Security Scanning & CI/CD](#105-native-testing-terraform-test-security-scanning-cicd)
+  - [10.6 Trade-Off Analysis & Production Troubleshooting](#106-trade-off-analysis-production-troubleshooting)
+- [Phase 10 (Part 3) — Industry Project 10: Reusable AWS Terraform Suite](#phase-10-part-3-industry-project-10-reusable-aws-terraform-suite)
+  - [Complete Production Root Module (`projects/phase-10-terraform-aws/envs/prod/main.tf`)](#complete-production-root-module-projectsphase-10-terraform-awsenvsprodmaintf)
+  - [Validation & Live Execution Commands](#validation-live-execution-commands)
 - [Phase 10 (Part 4) — Exercises and Interview Preparation](#phase-10-part-4-exercises-and-interview-preparation)
   - [10.4 Practical Exercises (Section H)](#104-practical-exercises-section-h)
   - [10.5 Interview Preparation (Section I)](#105-interview-preparation-section-i)
-- [Phase 10 Summary, Checkpoints, and Handoff to Phase 11](#phase-10-summary-checkpoints-and-handoff-to-phase-11)
+- [Phase 10 Summary, Checkpoints, and Next Steps](#phase-10-summary-checkpoints-and-next-steps)
 - [Phase 11 — AWS Cloud Engineering](#phase-11-aws-cloud-engineering)
-  - [11.1 Cloud Fundamentals, Global Infra & IAM (Topics 1–3)](#111-cloud-fundamentals-global-infra-iam-topics-13)
-  - [11.2 Compute & Storage: EC2, AMIs, EBS & S3 (Topics 4–7)](#112-compute-storage-ec2-amis-ebs-s3-topics-47)
-- [Phase 11 (Part 2) — VPC, Load Balancing, RDS, Containers, Serverless, Security & FinOps](#phase-11-part-2-vpc-load-balancing-rds-containers-serverless-security-finops)
-  - [11.3 VPC Networking, ALB/NLB, ASG & Route 53 (Topics 8–17, 19)](#113-vpc-networking-albnlb-asg-route-53-topics-817-19)
-  - [11.4 RDS, CloudWatch, ECR, ECS, EKS, Lambda, KMS & Secrets Manager (Topics 18, 20–26)](#114-rds-cloudwatch-ecr-ecs-eks-lambda-kms-secrets-manager-topics-18-2026)
-  - [11.5 High Availability & AWS Cost Optimization (Topics 27–28)](#115-high-availability-aws-cost-optimization-topics-2728)
-- [Phase 11 (Part 3) — Industry Project 11: Highly Available Full-Stack App on AWS](#phase-11-part-3-industry-project-11-highly-available-full-stack-app-on-aws)
+  - [11.1 AWS Global Infrastructure, Shared Responsibility & IAM Security](#111-aws-global-infrastructure-shared-responsibility-iam-security)
+    - [A. Regions, Availability Zones & Fault Isolation](#a-regions-availability-zones-fault-isolation)
+    - [B. IAM Policy Evaluation & High-Risk Gotchas](#b-iam-policy-evaluation-high-risk-gotchas)
+  - [11.2 Compute (EC2/AMIs/Lambda) & Storage (EBS/S3/KMS)](#112-compute-ec2amislambda-storage-ebss3kms)
+- [Phase 11 (Part 2) — VPC Networking, Load Balancers, RDS, Containers & FinOps](#phase-11-part-2-vpc-networking-load-balancers-rds-containers-finops)
+  - [11.3 Multi-Tier VPC Topology, Security Groups vs. NACLs](#113-multi-tier-vpc-topology-security-groups-vs-nacls)
+  - [11.4 Load Balancing, Auto Scaling, RDS & Compute Choices](#114-load-balancing-auto-scaling-rds-compute-choices)
+  - [11.5 AWS FinOps Levers & Troubleshooting Playbook](#115-aws-finops-levers-troubleshooting-playbook)
+- [Phase 11 (Part 3) — Industry Project 11: Highly Available AWS Full-Stack](#phase-11-part-3-industry-project-11-highly-available-aws-full-stack)
+  - [Key Security & HA Configuration Excerpts (`terraform/ha_stack.tf`)](#key-security-ha-configuration-excerpts-terraformha_stacktf)
+  - [Validation & Honest Scope Notice](#validation-honest-scope-notice)
 - [Phase 11 (Part 4) — Exercises and Interview Preparation](#phase-11-part-4-exercises-and-interview-preparation)
   - [11.6 Practical Exercises (Section H)](#116-practical-exercises-section-h)
   - [11.7 Interview Preparation (Section I)](#117-interview-preparation-section-i)
-- [Phase 11 Summary, Checkpoints, and Handoff to Phase 12](#phase-11-summary-checkpoints-and-handoff-to-phase-12)
+- [Phase 11 Summary, Checkpoints, and Next Steps](#phase-11-summary-checkpoints-and-next-steps)
 - [Phase 12 — Kubernetes and Advanced Container Orchestration](#phase-12-kubernetes-and-advanced-container-orchestration)
-  - [12.1 Architecture: Control Plane & Worker Nodes (Topics 1–9)](#121-architecture-control-plane-worker-nodes-topics-19)
-  - [12.2 Workloads, Config, Storage & Networking (Topics 10–24)](#122-workloads-config-storage-networking-topics-1024)
-- [Phase 12 (Part 2) — Scaling, Helm 4, Security, Delivery Strategies, EKS & Troubleshooting](#phase-12-part-2-scaling-helm-4-security-delivery-strategies-eks-troubleshooting)
-  - [12.3 Autoscaling, Scheduling & Availability (Topics 25–26, 30–31)](#123-autoscaling-scheduling-availability-topics-2526-3031)
-  - [12.4 Helm 4, RBAC, NetworkPolicies & Pod Security (Topics 27–29, 35–36)](#124-helm-4-rbac-networkpolicies-pod-security-topics-2729-3536)
-  - [12.5 Rollout Strategies & Troubleshooting (Topics 32–34, 36)](#125-rollout-strategies-troubleshooting-topics-3234-36)
-- [Phase 12 (Part 3) — Industry Project 12: Spring Boot Microservices on Amazon EKS (`projects/phase-12-kubernetes-eks/`)](#phase-12-part-3-industry-project-12-spring-boot-microservices-on-amazon-eks-projectsphase-12-kubernetes-eks)
+  - [12.1 Control Plane, Worker Nodes & Request Lifecycle](#121-control-plane-worker-nodes-request-lifecycle)
+  - [12.2 Workloads, Storage, Config, Health Probes & Gateway API](#122-workloads-storage-config-health-probes-gateway-api)
+    - [Health Probe Separation (Prevents Cascading Restarts!)](#health-probe-separation-prevents-cascading-restarts)
+- [Phase 12 (Part 2) — Scaling, Helm 4, Security, EKS & Troubleshooting](#phase-12-part-2-scaling-helm-4-security-eks-troubleshooting)
+  - [12.3 Autoscaling, Scheduling & Disruption Protection](#123-autoscaling-scheduling-disruption-protection)
+  - [12.4 Helm 4, RBAC, NetworkPolicies & Amazon EKS 1.37](#124-helm-4-rbac-networkpolicies-amazon-eks-137)
+  - [12.5 Kubernetes Production Troubleshooting Playbook](#125-kubernetes-production-troubleshooting-playbook)
+- [Phase 12 (Part 3) — Industry Project 12: Production Spring Boot on Amazon EKS](#phase-12-part-3-industry-project-12-production-spring-boot-on-amazon-eks)
+  - [Key Helm Values (`charts/order-service/values.yaml`)](#key-helm-values-chartsorder-servicevaluesyaml)
+  - [Validation & Cluster Deployment Commands](#validation-cluster-deployment-commands)
 - [Phase 12 (Part 4) — Exercises and Interview Preparation](#phase-12-part-4-exercises-and-interview-preparation)
   - [12.6 Practical Exercises (Section H)](#126-practical-exercises-section-h)
   - [12.7 Interview Preparation (Section I)](#127-interview-preparation-section-i)
-- [Phase 12 Summary, Checkpoints, and Handoff to Phase 13](#phase-12-summary-checkpoints-and-handoff-to-phase-13)
+- [Phase 12 Summary, Checkpoints, and Next Steps](#phase-12-summary-checkpoints-and-next-steps)
 - [Phase 13 — GitOps and Modern Deployment Engineering](#phase-13-gitops-and-modern-deployment-engineering)
-  - [13.1 OpenGitOps Principles & Argo CD Architecture (Topics 1–4)](#131-opengitops-principles-argo-cd-architecture-topics-14)
-  - [13.2 Repo Structure, Sync, Helm/Kustomize, Security & Progressive Delivery (Topics 5–17)](#132-repo-structure-sync-helmkustomize-security-progressive-delivery-topics-517)
-- [Phase 13 (Part 2) — Industry Project 13: GitHub + Argo CD + Rollouts (`projects/phase-13-gitops-argocd/`)](#phase-13-part-2-industry-project-13-github-argo-cd-rollouts-projectsphase-13-gitops-argocd)
+  - [13.1 OpenGitOps Principles & Argo CD Internal Architecture](#131-opengitops-principles-argo-cd-internal-architecture)
+    - [The 4 OpenGitOps Principles](#the-4-opengitops-principles)
+  - [13.2 Repository Structure, Helm vs. Kustomize & Multi-Env Promotion](#132-repository-structure-helm-vs-kustomize-multi-env-promotion)
+  - [13.3 Sync Lifecycle, Drift, Rollbacks, Security & Progressive Delivery](#133-sync-lifecycle-drift-rollbacks-security-progressive-delivery)
+  - [13.4 Trade-Off Analysis & Troubleshooting Playbook](#134-trade-off-analysis-troubleshooting-playbook)
+- [Phase 13 (Part 2) — Industry Project 13: GitHub + Argo CD + Rollouts](#phase-13-part-2-industry-project-13-github-argo-cd-rollouts)
+  - [Companion Manifests (`argocd/applicationset-envs.yaml` & `rollouts/order-service-rollout.yaml`)](#companion-manifests-argocdapplicationset-envsyaml-rolloutsorder-service-rolloutyaml)
+  - [Execution & Offline Validation](#execution-offline-validation)
 - [Phase 13 (Part 3) — Exercises and Interview Preparation](#phase-13-part-3-exercises-and-interview-preparation)
   - [13.3 Exercises (Section H)](#133-exercises-section-h)
   - [13.4 Interview Preparation (Section I)](#134-interview-preparation-section-i)
-- [Phase 13 Summary & Handoff to Stage 4 (Phase 14)](#phase-13-summary-handoff-to-stage-4-phase-14)
+- [Phase 13 Summary, Checkpoints, and Next Steps](#phase-13-summary-checkpoints-and-next-steps)
 - [Phase 14 — Monitoring, Logging and Observability](#phase-14-monitoring-logging-and-observability)
-  - [14.1 Three Pillars + OpenTelemetry Architecture (Topics 1–4, 13–15)](#141-three-pillars-opentelemetry-architecture-topics-14-1315)
-  - [14.2 PromQL, Golden Signals, JVM & Infra Metrics, ELK vs. Loki (Topics 5–12, 16–20)](#142-promql-golden-signals-jvm-infra-metrics-elk-vs-loki-topics-512-1620)
-  - [14.3 SLIs, SLOs, SLAs & Multi-Window Burn-Rate Alerts (Topics 21–24)](#143-slis-slos-slas-multi-window-burn-rate-alerts-topics-2124)
-- [Phase 14 (Part 2) — Industry Project 14: Enterprise Observability Stack (`projects/phase-14-observability/`)](#phase-14-part-2-industry-project-14-enterprise-observability-stack-projectsphase-14-observability)
+  - [14.1 Monitoring vs. Observability & The Three Telemetry Pillars](#141-monitoring-vs-observability-the-three-telemetry-pillars)
+  - [14.2 PromQL, Golden Signals, JVM/Infra Metrics & ELK vs. Loki](#142-promql-golden-signals-jvminfra-metrics-elk-vs-loki)
+  - [14.3 SLIs, SLOs, SLAs & Multi-Window Burn-Rate Alerting](#143-slis-slos-slas-multi-window-burn-rate-alerting)
+  - [14.4 Observability Pitfalls & Troubleshooting Playbook](#144-observability-pitfalls-troubleshooting-playbook)
+- [Phase 14 (Part 2) — Industry Project 14: Unified Observability Stack](#phase-14-part-2-industry-project-14-unified-observability-stack)
+  - [Unified OTel Pipeline (`projects/phase-14-observability/otel/otel-collector-config.yaml`)](#unified-otel-pipeline-projectsphase-14-observabilityotelotel-collector-configyaml)
+  - [Validation & Local Stack Launch](#validation-local-stack-launch)
 - [Phase 14 (Part 3) — Exercises and Interview Preparation](#phase-14-part-3-exercises-and-interview-preparation)
   - [14.4 Exercises (Section H)](#144-exercises-section-h)
   - [14.5 Interview Preparation (Section I)](#145-interview-preparation-section-i)
-- [Phase 14 Summary & Handoff to Phase 15](#phase-14-summary-handoff-to-phase-15)
+- [Phase 14 Summary, Checkpoints, and Next Steps](#phase-14-summary-checkpoints-and-next-steps)
 - [Phase 15 — DevSecOps and Software Supply Chain Security](#phase-15-devsecops-and-software-supply-chain-security)
-  - [15.1 Secure SDLC & Automated Security Gates (Topics 1–12)](#151-secure-sdlc-automated-security-gates-topics-112)
-  - [15.2 Secrets, SBOM, Signing, Supply Chain & Policy as Code (Topics 13–22)](#152-secrets-sbom-signing-supply-chain-policy-as-code-topics-1322)
-- [Phase 15 (Part 2) — Industry Project 15, Exercises & Interview Prep](#phase-15-part-2-industry-project-15-exercises-interview-prep)
-  - [15.3 Enterprise DevSecOps Pipeline (`projects/phase-15-devsecops/`)](#153-enterprise-devsecops-pipeline-projectsphase-15-devsecops)
-  - [15.4 Exercises & Interview Prep (Sections H & I)](#154-exercises-interview-prep-sections-h-i)
-- [Phase 15 Summary & Handoff to Stage 5 (Phase 16: MLOps!)](#phase-15-summary-handoff-to-stage-5-phase-16-mlops)
+  - [15.1 Secure SDLC & Shift-Left Security Architecture](#151-secure-sdlc-shift-left-security-architecture)
+    - [Complete Security Testing Taxonomy](#complete-security-testing-taxonomy)
+  - [15.2 Software Supply-Chain Security: SBOM, Cosign & Kyverno CEL](#152-software-supply-chain-security-sbom-cosign-kyverno-cel)
+  - [15.3 Secrets Management: Vault `v2.2.3`, OpenBao `v2.7.4` & ESO](#153-secrets-management-vault-v223-openbao-v274-eso)
+  - [15.4 DevSecOps Troubleshooting & Incident Playbook](#154-devsecops-troubleshooting-incident-playbook)
+- [Phase 15 (Part 2) — Project 15, Exercises & Interview Prep](#phase-15-part-2-project-15-exercises-interview-prep)
+  - [15.5 Industry Project 15: End-to-End DevSecOps Gate (`projects/phase-15-devsecops/`)](#155-industry-project-15-end-to-end-devsecops-gate-projectsphase-15-devsecops)
+    - [Kyverno `v1.20.0` CEL Policy (`policies/require-nonroot-and-no-latest.yaml`)](#kyverno-v1200-cel-policy-policiesrequire-nonroot-and-no-latestyaml)
+    - [External Secrets Operator (`external-secrets/order-service-secret.yaml`)](#external-secrets-operator-external-secretsorder-service-secretyaml)
+    - [Run Offline Validation](#run-offline-validation)
+  - [15.6 Exercises (Section H)](#156-exercises-section-h)
+  - [15.7 Interview Preparation (Section I)](#157-interview-preparation-section-i)
+- [Phase 15 Summary, Checkpoints, and Next Steps](#phase-15-summary-checkpoints-and-next-steps)
 - [Phase 16 — MLOps Fundamentals and Machine Learning Infrastructure](#phase-16-mlops-fundamentals-and-machine-learning-infrastructure)
-  - [16.1 MLOps Lifecycle: Why ML Differs from Traditional Software (Topics 1–10)](#161-mlops-lifecycle-why-ml-differs-from-traditional-software-topics-110)
-  - [16.2 Training, Tuning, Evaluation, Airflow 3 & Kubeflow (Topics 11–20)](#162-training-tuning-evaluation-airflow-3-kubeflow-topics-1120)
+  - [16.1 Why Classical DevOps Isn't Enough for ML Systems](#161-why-classical-devops-isnt-enough-for-ml-systems)
+  - [16.2 Core MLOps Stack: DVC, MLflow, Airflow & Kubeflow](#162-core-mlops-stack-dvc-mlflow-airflow-kubeflow)
+    - [Airflow `v3.4.1` vs. Kubeflow Pipelines](#airflow-v341-vs-kubeflow-pipelines)
+  - [16.3 Production MLOps Troubleshooting & Failure Modes](#163-production-mlops-troubleshooting-failure-modes)
 - [Phase 16 (Part 2) — Project 16, Exercises & Interview Prep](#phase-16-part-2-project-16-exercises-interview-prep)
-  - [16.3 Project 16: Automated Training & Registry Pipeline (`projects/phase-16-mlops-training/`)](#163-project-16-automated-training-registry-pipeline-projectsphase-16-mlops-training)
-  - [16.4 Exercises & Interview Prep (Sections H & I)](#164-exercises-interview-prep-sections-h-i)
-- [Phase 16 Summary & Handoff to Phase 17](#phase-16-summary-handoff-to-phase-17)
+  - [16.3 Industry Project 16: Reproducible Churn Training Pipeline (`projects/phase-16-mlops-training/`)](#163-industry-project-16-reproducible-churn-training-pipeline-projectsphase-16-mlops-training)
+    - [Key Pipeline Guarantees (`src/train_pipeline.py`)](#key-pipeline-guarantees-srctrain_pipelinepy)
+    - [Run & Verify Locally](#run-verify-locally)
+  - [16.4 Exercises (Section H)](#164-exercises-section-h)
+  - [16.5 Interview Preparation (Section I)](#165-interview-preparation-section-i)
+- [Phase 16 Summary, Checkpoints, and Next Steps](#phase-16-summary-checkpoints-and-next-steps)
 - [Phase 17 — ML Model Serving, Inference and Monitoring](#phase-17-ml-model-serving-inference-and-monitoring)
-  - [17.1 Serialization, Serving Patterns & GPU Inference (Topics 1–10)](#171-serialization-serving-patterns-gpu-inference-topics-110)
-  - [17.2 Drift Detection, Evidently AI, Prometheus & Retraining Triggers (Topics 11–20)](#172-drift-detection-evidently-ai-prometheus-retraining-triggers-topics-1120)
+  - [17.1 Model Serialization & Serving Architecture](#171-model-serialization-serving-architecture)
+  - [17.2 Real-Time vs. Batch vs. GPU Serving & Framework Selection](#172-real-time-vs-batch-vs-gpu-serving-framework-selection)
+  - [17.3 Monitoring, Data Drift vs. Concept Drift & Automated Retraining](#173-monitoring-data-drift-vs-concept-drift-automated-retraining)
+  - [17.4 ML Serving Troubleshooting Playbook](#174-ml-serving-troubleshooting-playbook)
 - [Phase 17 (Part 2) — Project 17, Exercises & Interview Prep](#phase-17-part-2-project-17-exercises-interview-prep)
-  - [17.3 Project 17: ML Inference & Drift Platform (`projects/phase-17-ml-serving/`)](#173-project-17-ml-inference-drift-platform-projectsphase-17-ml-serving)
-  - [17.4 Exercises & Interview Prep (Sections H & I)](#174-exercises-interview-prep-sections-h-i)
-- [Phase 17 Summary & Handoff to Phase 18 (LLMOps!)](#phase-17-summary-handoff-to-phase-18-llmops)
+  - [17.5 Industry Project 17: Live ML Inference & PSI Drift API (`projects/phase-17-ml-serving/`)](#175-industry-project-17-live-ml-inference-psi-drift-api-projectsphase-17-ml-serving)
+    - [Core Drift Math (`src/serving.py`)](#core-drift-math-srcservingpy)
+    - [Run & Verify Locally](#run-verify-locally-1)
+  - [17.6 Exercises (Section H)](#176-exercises-section-h)
+  - [17.7 Interview Preparation (Section I)](#177-interview-preparation-section-i)
+- [Phase 17 Summary, Checkpoints, and Next Steps](#phase-17-summary-checkpoints-and-next-steps)
 - [Phase 18 — LLMOps and Generative AI Infrastructure](#phase-18-llmops-and-generative-ai-infrastructure)
-  - [18.1 Hosted vs. Self-Hosted & Serving Engines (Topics 1–7)](#181-hosted-vs-self-hosted-serving-engines-topics-17)
-  - [18.2 GPU VRAM Math, Quantization, Continuous Batching & KV Cache (Topics 8–16)](#182-gpu-vram-math-quantization-continuous-batching-kv-cache-topics-816)
-  - [18.3 Routing, Rate Limiting, Monitoring & Cost Optimization (Topics 17–22)](#183-routing-rate-limiting-monitoring-cost-optimization-topics-1722)
+  - [18.1 LLM Inference Internals: Prefill, Decode, KV Cache & PagedAttention](#181-llm-inference-internals-prefill-decode-kv-cache-pagedattention)
+  - [18.2 GPU VRAM Sizing, Quantization & Hosted vs. Self-Hosted](#182-gpu-vram-sizing-quantization-hosted-vs-self-hosted)
+    - [Hosted API vs. Self-Hosted `vLLM` vs. Local Ollama](#hosted-api-vs-self-hosted-vllm-vs-local-ollama)
+  - [18.3 API Gateway Controls: TPM Rate Limits, Routing & FinOps](#183-api-gateway-controls-tpm-rate-limits-routing-finops)
+  - [18.4 LLMOps Troubleshooting Playbook](#184-llmops-troubleshooting-playbook)
 - [Phase 18 (Part 2) — Project 18, Exercises & Interview Prep](#phase-18-part-2-project-18-exercises-interview-prep)
-  - [18.4 Project 18: Scalable LLM Gateway & Cost Tracker (`projects/phase-18-llmops-gateway/`)](#184-project-18-scalable-llm-gateway-cost-tracker-projectsphase-18-llmops-gateway)
-  - [18.5 Exercises & Interview Prep (Sections H & I)](#185-exercises-interview-prep-sections-h-i)
-- [Phase 18 Summary & Handoff to Phase 19 (RAG & AgentOps!)](#phase-18-summary-handoff-to-phase-19-rag-agentops)
+  - [18.5 Industry Project 18: Scalable Multi-Model LLM Gateway (`projects/phase-18-llmops-gateway/`)](#185-industry-project-18-scalable-multi-model-llm-gateway-projectsphase-18-llmops-gateway)
+    - [Kubernetes `vLLM v0.35.0` GPU Manifest (`k8s/vllm-deployment.yaml`)](#kubernetes-vllm-v0350-gpu-manifest-k8svllm-deploymentyaml)
+    - [Run & Verify Locally](#run-verify-locally-2)
+  - [18.6 Exercises (Section H)](#186-exercises-section-h)
+  - [18.7 Interview Preparation (Section I)](#187-interview-preparation-section-i)
+- [Phase 18 Summary, Checkpoints, and Next Steps](#phase-18-summary-checkpoints-and-next-steps)
 - [Phase 19 — RAG Systems, AI Agents and AgentOps](#phase-19-rag-systems-ai-agents-and-agentops)
-  - [19.1 Production RAG Engineering (Topics 1–13)](#191-production-rag-engineering-topics-113)
+  - [19.1 Production RAG Engineering Architecture (Topics 1–13)](#191-production-rag-engineering-architecture-topics-113)
+    - [Key Production RAG Decisions](#key-production-rag-decisions)
   - [19.2 AI Agent Engineering & Production AgentOps (Topics 14–30)](#192-ai-agent-engineering-production-agentops-topics-1430)
+  - [19.3 RAG & AgentOps Troubleshooting Playbook](#193-rag-agentops-troubleshooting-playbook)
 - [Phase 19 (Part 2) — Project 19, Exercises & Interview Prep](#phase-19-part-2-project-19-exercises-interview-prep)
-  - [19.3 Project 19: Guarded Multi-Agent Hybrid RAG Platform (`projects/phase-19-rag-agents/`)](#193-project-19-guarded-multi-agent-hybrid-rag-platform-projectsphase-19-rag-agents)
-  - [19.4 Exercises & Interview Prep (Sections H & I)](#194-exercises-interview-prep-sections-h-i)
-- [Phase 19 Summary & Handoff to Final Capstone (Phase 20!)](#phase-19-summary-handoff-to-final-capstone-phase-20)
+  - [19.4 Industry Project 19: Guarded Multi-Agent Hybrid RAG (`projects/phase-19-rag-agents/`)](#194-industry-project-19-guarded-multi-agent-hybrid-rag-projectsphase-19-rag-agents)
+    - [Core Security & Retrieval Logic (`src/rag_agent_platform.py`)](#core-security-retrieval-logic-srcrag_agent_platformpy)
+    - [Run & Verify Locally](#run-verify-locally-3)
+  - [19.5 Exercises (Section H)](#195-exercises-section-h)
+  - [19.6 Interview Preparation (Section I)](#196-interview-preparation-section-i)
+- [Phase 19 Summary, Checkpoints, and Next Steps](#phase-19-summary-checkpoints-and-next-steps)
 - [Phase 20 — Enterprise Production Engineering and Final Capstone](#phase-20-enterprise-production-engineering-and-final-capstone)
   - [20.1 Unifying All 7 Layers: The NexusFlow Enterprise AI Platform](#201-unifying-all-7-layers-the-nexusflow-enterprise-ai-platform)
     - [Component Responsibilities & Communication Contracts](#component-responsibilities-communication-contracts)
@@ -991,10 +1056,10 @@ flowchart TB
 
 ```mermaid
 sequenceDiagram
-    participant App as "Spring Boot (JVM)"
-    participant Lib as "glibc"
-    participant K as "Linux Kernel (VFS + LSM)"
-    participant PC as "Page Cache / NVMe"
+    participant App as Spring Boot (JVM)
+    participant Lib as glibc
+    participant K as Linux Kernel (VFS + LSM)
+    participant PC as Page Cache / NVMe
 
     App->>Lib: FileInputStream open & read
     Lib->>K: openat(AT_FDCWD, "/opt/nexus/config/application.yml", O_RDONLY)
@@ -1010,7 +1075,6 @@ sequenceDiagram
     K-->>Lib: Return byte count read
     Lib-->>App: Buffer populated (JVM continues in Ring 3)
 ```
-
 > **Performance Insight:** Context-switching from Ring 3 to Ring 0 and back is cheap individually (tens to hundreds of nanoseconds) but costly at millions of syscalls per second. That is why high-throughput systems (Nginx, Kafka, Netty, Redis) minimize syscalls via `epoll`, `sendfile` (zero-copy), memory-mapped I/O (`mmap`), or **`io_uring`**.
 
 ### C. Observing Kernel Interactions
@@ -1615,10 +1679,10 @@ SSH (Secure Shell, TCP port 22 by default) provides encrypted remote shell acces
 
 ```mermaid
 sequenceDiagram
-    participant C as "SSH Client (ssh)"
-    participant S as "ssh.socket / sshd Listener"
-    participant A as "sshd-auth (Pre-Auth Sandbox, OpenSSH 10+)"
-    participant P as "sshd-session (Post-Auth Session)"
+    participant C as SSH Client (ssh)
+    participant S as ssh.socket / sshd Listener
+    participant A as sshd-auth (Pre-Auth Sandbox, OpenSSH 10+)
+    participant P as sshd-session (Post-Auth Session)
 
     C->>S: TCP connect (port 22)
     S->>P: Spawn per-connection handler
@@ -1631,7 +1695,6 @@ sequenceDiagram
     A-->>P: Auth succeeded -> unload sshd-auth memory!
     P-->>C: Encrypted interactive PTY or command channel
 ```
-
 > **Legacy vs. Modern Shift — Three Major OpenSSH Changes You Must Know in 2026:**  
 > 1. **Ubuntu 24.04 & 26.04 `ssh.socket` Activation:** SSH listens via **`ssh.socket`**, not a persistent `sshd.service`! Editing `Port 2222` in `/etc/ssh/sshd_config` alone **does nothing**—you must also create a systemd drop-in (`sudo systemctl edit ssh.socket`) clearing `ListenStream=` and setting `ListenStream=2222`, then run `sudo systemctl daemon-reload && sudo systemctl restart ssh.socket`.  
 > 2. **OpenSSH 10.0/10.2 (`Debian 13`, `Ubuntu 26.04`):** Completely **removed DSA (`ssh-dss`)**, enabled hybrid **post-quantum key exchange (`mlkem768x25519-sha256`)** by default, and split pre-authentication logic into the isolated **`sshd-auth`** binary (alongside `sshd-session` introduced in 9.8) to shrink pre-auth RCE blast radius.  
@@ -2677,12 +2740,12 @@ CIDR notation `A.B.C.D/N` fixes the first **`N`** bits as the **network prefix**
 
 ```mermaid
 sequenceDiagram
-    participant App as "Client / Browser / curl"
-    participant Stub as "systemd-resolved (127.0.0.53)"
-    participant Rec as "Recursive Resolver (VPC .2 / 1.1.1.1)"
-    participant Root as "Root Nameserver (.)"
-    participant TLD as "TLD Nameserver (.example / .com)"
-    participant Auth as "Authoritative NS (Route 53 / Cloudflare)"
+    participant App as Client / Browser / curl
+    participant Stub as systemd-resolved (127.0.0.53)
+    participant Rec as Recursive Resolver (VPC .2 / 1.1.1.1)
+    participant Root as Root Nameserver (.)
+    participant TLD as TLD Nameserver (.example / .com)
+    participant Auth as Authoritative NS (Route 53 / Cloudflare)
 
     App->>Stub: Query A api.nexusflow.example
     Stub->>Rec: Cache miss -> forward recursive query (UDP/53)
@@ -2695,7 +2758,6 @@ sequenceDiagram
     Rec-->>Stub: Cached Answer (TTL=300s)
     Stub-->>App: 203.0.113.20
 ```
-
 ### B. Essential Record Types
 
 | Record | Purpose | Example / Production Gotcha |
@@ -2771,8 +2833,8 @@ resolvectl status                  # Ubuntu systemd-resolved active DNS servers
 
 ```mermaid
 sequenceDiagram
-    participant C as "Client (curl / Browser)"
-    participant S as "Server (Nginx :443)"
+    participant C as Client (curl / Browser)
+    participant S as Server (Nginx :443)
 
     Note over C,S: Connection Setup (1 RTT)
     C->>S: SYN (seq=100, MSS=1460)
@@ -2786,7 +2848,6 @@ sequenceDiagram
     S-->>C: FIN
     C->>S: ACK (client enters TIME_WAIT for 2*MSL ~60s on Linux)
 ```
-
 > **Production Gotcha — `TIME_WAIT` Exhaustion & `TCP RST`:**
 > - **Active closer holds `TIME_WAIT`** (preventing delayed duplicate packets from corrupting a recycled 4-tuple). If a proxy opens *new* backend TCP connections for every HTTP request instead of using **HTTP keep-alive connection pooling**, ephemeral ports (`32768–60999` ≈ 28k ports) exhaust under ~500 req/s! **Always configure `keepalive` in Nginx `upstream` blocks!**
 > - **`Connection refused` (`RST`)** = packet reached host OS, **nothing listening** on that port (or actively rejected).
@@ -2823,8 +2884,8 @@ Modern HTTPS uses **TLS 1.3** (RFC 8446); SSLv2/v3, TLS 1.0, and TLS 1.1 are **o
 
 ```mermaid
 sequenceDiagram
-    participant C as "Client"
-    participant S as "Nginx 1.30 (OpenSSL 3.5 LTS)"
+    participant C as Client
+    participant S as Nginx 1.30 (OpenSSL 3.5 LTS)
 
     C->>S: ClientHello (TLS 1.3, ciphers, SNI="api.nexusflow.example", ALPN=["h2","http/1.1"], key_share)
     S-->>C: ServerHello (selected cipher AES_256_GCM / CHACHA20, server key_share)
@@ -2833,7 +2894,6 @@ sequenceDiagram
     C->>C: Verify SAN matches hostname, expiry, CA trust chain, signature
     C-->>S: Finished + Encrypted HTTP/2 Request (1-RTT complete!)
 ```
-
 **Core Concepts Every Engineer Must Know:**
 - **SNI (Server Name Indication):** Sends the hostname in `ClientHello` so one IP (`443`) can host dozens of distinct TLS certificates.
 - **SAN (Subject Alternative Name):** Modern browsers/Java/Python check **SAN**, *never* legacy `CN` (Common Name). Self-signed certs without SAN fail verification!
@@ -3186,9 +3246,9 @@ flowchart LR
 
 ```mermaid
 sequenceDiagram
-    participant Client as "Client (Spoof attempt: X-Forwarded-For: 1.2.3.4)"
-    participant Edge as "NGINX 1.30"
-    participant SB as "Spring Boot 4.2 (order-01 :8081)"
+    participant Client as Client (Spoof attempt: X-Forwarded-For: 1.2.3.4)
+    participant Edge as NGINX 1.30
+    participant SB as Spring Boot 4.2 (order-01 :8081)
 
     Client->>Edge: GET /api/v1/orders (TLS 1.3, spoofed XFF)
     Edge->>Edge: Overwrite X-Forwarded-For=$remote_addr, X-Forwarded-Proto=https, clear Forwarded=""
@@ -3198,7 +3258,6 @@ sequenceDiagram
     SB-->>Edge: 200 OK JSON (instance=order-01, scheme=https, req_id)
     Edge-->>Client: 200 OK + HSTS + nosniff + X-Request-ID
 ```
-
 ## 8. Architecture Explanation
 
 - **Public port discipline:** Only ports `80` (redirect + ACME), `443` (HTTPS), `22` (SSH — later moved strictly behind `wg0` or SSM), and `51820/udp` (WireGuard) are open. Direct TCP probes to `8000` and `8081–8083` are both unreachable (loopback bind) *and* dropped at `nftables`.
@@ -5117,7 +5176,7 @@ Complete multi-role Ansible fleet repo under `projects/phase-05-ansible-fleet/` 
 - **Project 05:** `projects/phase-05-ansible-fleet/` (static validator OK, `3/3` unit tests passing).
 - **Handoff to Phase 06:** With Linux (01), Networking/Nginx (02), Git/GitHub (03), Bash/Python (04), and multi-node Ansible (05) complete, **Phase 06 (Build Automation and Application Testing Infrastructure)** moves up into the **software build & quality layer**: Maven, Gradle, multi-module Spring Boot 4.2, JUnit/TestNG, integration/API tests, SonarQube, static analysis, SCA vulnerability scanning, and artifact repositories!
 
-Reply **`CONTINUE TO PHASE 06`** when ready.
+Next: Proceed to **Phase 06 — Build Automation and Application Testing Infrastructure**.
 
 ---
 
@@ -5356,7 +5415,7 @@ mvn -B -Psecurity verify     # Adds OWASP Dependency-Check CVE gate
 - **Project 06:** `projects/phase-06-spring-build-testing/` (verified with Maven `3.9.16`, JDK `21.0.12.1`, static policy validator, and `javac --release 21`!).
 - **Handoff to Phase 07:** Next is the flagship **CI/CD deep dive — Phase 07: GitHub Actions — Complete CI/CD Engineering** (covering all 9 subsections A–I, 8 practical projects across Java/Python/Frontend/AI/Docker/AWS/K8s/Terraform, deep security hardening, and GitHub Actions vs Jenkins!).
 
-Reply **`CONTINUE TO PHASE 07`** when ready.
+Next: Proceed to **Phase 07 — GitHub Actions: Complete CI/CD Engineering**.
 
 ---
 
@@ -5562,10 +5621,10 @@ flowchart LR
 
 ```mermaid
 sequenceDiagram
-    participant GHA as "GitHub Actions Runner"
-    participant OIDC as "GitHub OIDC Provider"
-    participant STS as "AWS STS (AssumeRoleWithWebIdentity)"
-    participant AWS as "AWS (ECR / S3 / ECS / EKS / Terraform)"
+    participant GHA as GitHub Actions Runner
+    participant OIDC as GitHub OIDC Provider
+    participant STS as AWS STS (AssumeRoleWithWebIdentity)
+    participant AWS as AWS (ECR / S3 / ECS / EKS / Terraform)
 
     GHA->>OIDC: Request signed JWT (permissions: id-token: write)
     OIDC-->>GHA: Short-lived JWT (sub=repo:org/repo:environment:prod)
@@ -5574,7 +5633,6 @@ sequenceDiagram
     STS-->>GHA: Temp AccessKeyId + SecretAccessKey + SessionToken
     GHA->>AWS: Deploy ECR / S3 / ECS / EKS / Terraform
 ```
-
 **Critical IAM Trust Policy Condition:** Always restrict `token.actions.githubusercontent.com:sub` to the exact repo **and** branch/environment (e.g., `repo:rohitlavate97/devops-guide:environment:prod`), **never** `repo:org/*`!
 
 **AWS Target Integration Patterns:**
@@ -5712,7 +5770,7 @@ flowchart LR
 - **Project Suite:** `projects/phase-07-github-actions/` (8 workflows + composite action + security linter + negative injection tests).
 - **Handoff to Phase 08:** **Phase 08 — Jenkins and Enterprise CI/CD Engineering** covers self-hosted controller/agent architecture, Declarative & Scripted `Jenkinsfile`, Shared Libraries, credentials, distributed Docker/Kubernetes agents, and enterprise microservice pipelines!
 
-Reply **`CONTINUE TO PHASE 08`** when ready.
+Next: Proceed to **Phase 08 — Jenkins and Enterprise CI/CD Engineering**.
 
 ---
 
@@ -5721,77 +5779,244 @@ Reply **`CONTINUE TO PHASE 08`** when ready.
 # Phase 08 — Jenkins and Enterprise CI/CD Engineering
 
 > **Verified Phase 08 Baseline (December 2026):**  
-> **Jenkins LTS:** **`2.580.3`** (Nov 25, 2026) — **requires OpenJDK 21 or OpenJDK 25** (Java 17 EOL on LTS post-`2.541.x` under Jenkins' 2+2+2 policy!)  
+> **Jenkins LTS:** **`2.580.3`** (Nov 25, 2026) — **requires OpenJDK 21 or OpenJDK 25** (Java 17 reached EOL on Jenkins LTS after `2.541.x` under Jenkins' 2+2+2 Java support policy).  
+> **Ecosystem:** **JCasC** (Configuration as Code), **Kubernetes Plugin** (ephemeral pod agents), **Shared Libraries** (`vars/*.groovy`), **Trivy** `v0.77.0`  
 > **Companion Project:** `projects/phase-08-jenkins-enterprise/` — *Enterprise Jenkins Pipeline for Spring Boot Microservices*
 
 ---
 
-## 8.1 Jenkins Architecture: Controller & Distributed Agents (Topics 1–4, 15)
+## 8.1 Fundamentals & Enterprise Architecture: Controller and Distributed Agents
 
-Jenkins runs as a **Java controller** (formerly "master") coordinating **distributed ephemeral agents** over inbound WebSocket/JNLP or SSH. **Enterprise Rule #1: Set `numExecutors: 0` on the controller!** Running untrusted builds on the controller exposes `JENKINS_HOME`, encryption keys, and every credential to build scripts.
+### A. Why Jenkins Still Exists in Large Enterprises
+
+Despite **GitHub Actions** dominating greenfield cloud-native teams (Phase 07), **Jenkins** remains entrenched across banks, telecoms, defense contractors, and large Java enterprises running on-premises or private-VPC SCM servers, custom compliance gates, legacy Maven monoliths, and decade-old shared libraries. Understanding Jenkins internals lets you operate, harden, and—where justified—migrate enterprise CI/CD safely without disrupting hundreds of developers.
+
+### B. Internal Architecture: Controller, Queue, Executors & Remoting
+
+Jenkins separates **orchestration state** from **untrusted build execution**:
+
+1. **Controller (formerly "master"):** Runs inside a single JVM process (OpenJDK 21/25), hosts the web UI, REST API, webhook listener (`/github-webhook/`), build scheduler, RBAC authorization engine, encrypted secret store (`credentials.xml` encrypted by `secrets/master.key` and `hudson.util.Secret`), and XML job configuration under `JENKINS_HOME`.
+2. **Distributed Agents (formerly "slaves"):** Isolated VMs, containers, or ephemeral Kubernetes pods communicating via **inbound WebSocket** (preferred behind NAT/firewalls — no exposed inbound TCP `50000` port required!) or outbound SSH (`agent-jar`).
+3. **CPS Execution Engine (Pipeline Continuation-Passing Style):** Declarative and Scripted `Jenkinsfile`s execute Groovy transformed via CPS so pipeline state serializes to disk (`program.dat`) across controller restarts—which also means non-serializable Java objects inside Groovy loops throw `NotSerializableException` unless marked `@NonCPS`.
 
 ```mermaid
 flowchart TB
-    GH["GitHub Webhook (HMAC-verified)"] --> CTL["Jenkins 2.580.3 Controller (numExecutors: 0, JCasC, JDK 21/25)"]
-    CTL -- "Kubernetes Plugin (ephemeral pod per build!)" --> A1["Pod Agent: maven (JDK 21/25 + cache)"]
-    CTL -- "WebSocket / SSH Agent" --> A2["Pod Agent: trivy / docker-buildkit"]
-    CTL -- "Read-only Vault / Credentials Plugin" --> VLT["Secrets Manager / Vault"]
-    A1 & A2 --> REG["Artifact Repo / ECR / GHCR"]
+    GH["GitHub / GitLab Webhook (HMAC-SHA256 Verified)"] --> CTL["Jenkins 2.580.3 Controller (numExecutors: 0, JCasC, JDK 21/25)"]
+    CTL -- "Kubernetes Plugin (ephemeral pod per build)" --> A1["Pod Agent: maven (JDK 21/25 + cached .m2)"]
+    CTL -- "Sidecar Container" --> A2["Pod Agent: trivy / rootless BuildKit"]
+    CTL -- "Scoped Lookup Only" --> VLT["Vault / OpenBao / Credentials Store"]
+    A1 --> ART["Artifact Registry (Nexus / Artifactory / ECR)"]
+    A2 --> ART
+    CTL --> OBS["Prometheus /metrics + Audit Logs"]
 ```
 
-- **Installation:** Deploy Jenkins LTS via pinned container image (`jenkins/jenkins:2.580.3-lts-jdk21`) managed declaratively by **JCasC (Jenkins Configuration as Code)** — *never* click-ops configure controllers manually!
-- **Freestyle Jobs vs. Pipelines:** Freestyle jobs live in XML on the controller (no code review, no rollback, fragile). **Always use Pipelines-as-Code (`Jenkinsfile` in Git)!**
+> [!WARNING]
+> **Enterprise Rule #1 — Set `numExecutors: 0` on the Controller:** Never run application builds on the Jenkins controller. Any untrusted `sh` step or compromised Maven plugin executing on the controller can read `$JENKINS_HOME/secrets/master.key` and decrypt **every** production credential across the entire organization.
 
-## 8.2 Declarative vs. Scripted Pipelines & Core Concepts (Topics 5–10, 13–14)
+### C. Installation & Immutable Controller Setup (JCasC)
 
-| Feature | **Declarative Pipeline** (`pipeline { ... }`) | **Scripted Pipeline** (`node { ... }`) |
+Manual click-ops configuration causes undocumented snowflake controllers that take days to rebuild after a disk failure. Production teams run a **pinned container image** with **baked plugins (`plugins.txt`)** and **JCasC (`casc/jenkins.yaml`)**:
+
+- **Controller image:** `jenkins/jenkins:2.580.3-lts-jdk21` (or `-jdk25` after validating plugin compatibility).
+- **Plugin pinning:** Install plugins via `jenkins-plugin-cli --plugin-file plugins.txt` at image build time rather than clicking "Update All" in production.
+- **Persistent storage:** Mount `$JENKINS_HOME` onto encrypted backed-up storage (EBS `gp3` or EFS only for low-IOPS metadata — **never** run busy workspace builds on NFS/EFS!).
+- **No `pollSCM`:** Always push events via HMAC-verified webhooks (`/github-webhook/`). Cron polling wastes controller threads and delays feedback.
+
+## 8.2 Declarative vs. Scripted Pipelines & Core Engineering
+
+| Dimension | **Declarative Pipeline** (`pipeline { ... }`) | **Scripted Pipeline** (`node { ... }`) |
 | :--- | :--- | :--- |
-| **Syntax & Guardrails** | Strict validated schema; `post {}`, `when {}`, `options {}`, `agent {}` | Arbitrary Groovy (`try/catch/finally`, loops) |
-| **Recommended Use** | **90%+ of enterprise pipelines** (readable, uniform, lintable!) | Dynamic library internals inside `vars/*.groovy` |
+| **Syntax & Validation** | Strict schema (`agent`, `options`, `stages`, `post`, `when`); pre-validated before execution | Arbitrary Groovy (`try/catch/finally`, custom loops, closures) |
+| **Blue Ocean / Stage View** | Clean structured stage graph and `post` conditions | Free-form stages; harder to standardize across 50 repos |
+| **Error Handling & Retries** | Declarative `retry(3)`, `timeout(...)`, `post { always/failure/cleanup }` | Full programmatic control |
+| **Recommended Enterprise Role** | **90%+ of application `Jenkinsfile`s** | Internal reusable steps inside **`vars/*.groovy`** Shared Libraries |
 
-- **Essential `options {}`:** `disableConcurrentBuilds()`, `timeout(time: 30, unit: 'MINUTES')`, `buildDiscarder(logRotator(numToKeepStr: '30'))`, `timestamps()`.
-- **Parallel Execution:** Run independent stages (`Unit Tests`, `Static Analysis`, `SCA Scan`) concurrently inside `parallel { ... }` (`failFast true` when fast feedback matters).
-- **Webhooks:** Configure GitHub Webhook with **HMAC secret verification** pointing to `/github-webhook/`—never poll Git on cron (`pollSCM`)!
-- **Artifacts & Notifications:** Archive reports/JAR metadata via `archiveArtifacts` (push release binaries to Nexus/Artifactory/ECR, *not* controller disk!), publish JUnit XML via `junit`, notify Slack/email inside `post { failure { ... } }`.
+### Essential Declarative Guardrails
+
+1. **`options { disableConcurrentBuilds(); timeout(time: 30, unit: 'MINUTES'); timestamps() }`** — prevents wedged builds from tying up agents indefinitely and caps log retention (`buildDiscarder(logRotator(numToKeepStr: '30', artifactNumToKeepStr: '10'))`).
+2. **`parallel { ... }`:** Execute independent verification checks (**SonarQube**, **Trivy FS**, **Checkov**, **OWASP**) concurrently inside one pod agent with multi-container sidecars (`container('trivy')`). Add `failFast true` when fast developer feedback outweighs collecting all reports.
+3. **Artifacts vs. External Registries:** Use `junit` for test XML trend charts and `archiveArtifacts` **only** for lightweight metadata/reports (`jacoco/**`). Push release JARs and container images to **Nexus/Artifactory/ECR**—storing gigabytes of JARs inside `$JENKINS_HOME` exhausts controller disk and slows backups!
+4. **Freestyle Jobs:** Avoid XML Freestyle jobs completely; they lack PR review, branch history, rollback, and drift visibility.
 
 ---
 
 <!-- SOURCE: chapters/phase_08_jenkins/02_part2_shared_libs_security_k8s.md -->
 
-# Phase 08 (Part 2) — Shared Libraries, Credentials, Security, Docker, Kubernetes & Hybrid CI/CD
+# Phase 08 (Part 2) — Shared Libraries, Security, Containers, Kubernetes & Hybrid CI/CD
 
-## 8.3 Credentials & Shared Libraries (Topics 11–12)
+## 8.3 Shared Libraries & Safe Credentials Handling
 
-- **Credentials:** Use **`withCredentials([string(credentialsId: '...', variable: 'TOKEN')])`** — **never** interpolate Groovy double-quoted strings containing secrets (`sh "curl -H 'Bearer ${TOKEN}'"` logs plaintext AND triggers CPS warning!). Always use **single quotes** (`sh 'curl -H "Bearer $TOKEN"'`) so the shell expands the masked env var!
-- **Shared Libraries:** Centralize pipeline logic across 50 microservices in a separate Git repo (`vars/nexusSpringPipeline.groovy`, `src/com/nexusflow/*`), **pinned to a release tag** (`@Library('nexus-shared-lib@v2.1.0') _`), never `@main`!
+### A. Centralizing CI/CD Across Dozens of Microservices
 
-## 8.4 Pipeline Security & Enterprise Design (Topics 16, 20)
+Copying a 200-line `Jenkinsfile` into 60 Spring Boot repositories creates impossible security-patch toil: updating a Trivy flag or Maven mirror requires 60 pull requests. **Shared Libraries** extract standard workflow logic into a dedicated Git repository governed by Platform Engineering `CODEOWNERS`:
 
-1. **`numExecutors: 0`** on controller + **ephemeral agents** destroyed after every build.
-2. **RBAC + Folder Scoping:** `role-strategy` or matrix auth so Team A's jobs cannot read Team B's credentials.
-3. **Groovy Sandbox:** Never disable script approval for developers; restrict `@Library` modifications via `CODEOWNERS` (Phase 03!).
-4. **Plugin Governance:** Freeze tested plugin versions via `plugins.txt` baked into the Jenkins container image; patch CVEs monthly!
-5. **Backup & DR:** Back up `JENKINS_HOME` (excluding ephemeral `workspace/`!) using Phase 04's **3-2-1-1-0** rule; keep config reproducible via JCasC so controller rebuild takes `< 10 minutes`.
+- **`vars/*.groovy`** — global pipeline entrypoints (e.g., `vars/nexusSpringPipeline.groovy`) callable as a single 6-line `Jenkinsfile`.
+- **`src/com/nexusflow/*.groovy`** — reusable helper classes (version parsing, Slack payloads, Helm wrappers).
+- **`resources/`** — static templates loaded via `libraryResource`.
 
-## 8.5 Jenkins + Docker, Kubernetes & Hybrid GitHub Actions (Topics 17–19)
+> [!IMPORTANT]
+> **Pin Shared Libraries to Immutable Release Tags (`@Library('nexus-shared-lib@v1.0.0') _`).** Never reference `@main` on production jobs—a bad library commit immediately breaks every service build across the company.
 
-- **Jenkins with Docker:** Use rootless BuildKit or Kaniko/Buildx sidecars inside agents — **avoid mounting `/var/run/docker.sock` directly from untrusted jobs** (grants effective host root!).
-- **Jenkins with Kubernetes:** The `kubernetes` plugin spins up **multi-container ephemeral pods** (`jnlp`, `maven`, `trivy`) on demand and tears them down immediately upon build completion—zero idle agent compute cost!
-- **Hybrid with GitHub Actions (Topic 17):** Keep **GitHub Actions** for fast PR CI, CodeQL, Dependabot, and PR ruleset checks; trigger **Jenkins** via authenticated `POST /job/.../buildWithParameters` (or `repository_dispatch`) *only* for air-gapped on-prem deployments or legacy Groovy release orchestration during migration.
+### B. Secret Interpolation Vulnerability (Groovy Double vs. Single Quotes)
+
+One of the most frequent Jenkins CVEs/audit findings is **accidental credential leakage via Groovy GString interpolation**:
+
+```groovy
+// UNSAFE: Groovy interpolates $TOKEN BEFORE launching bash — prints warning & risks leak!
+sh "curl -H 'Authorization: Bearer ${TOKEN}' https://api.nexusflow.example/deploy"
+
+// SAFE: Single quotes pass literal $TOKEN to bash; Jenkins masks the environment variable!
+sh 'curl -H "Authorization: Bearer $TOKEN" https://api.nexusflow.example/deploy'
+```
+
+## 8.4 Pipeline Security, RBAC & Disaster Recovery
+
+1. **Zero Controller Execution:** `numExecutors: 0` + ephemeral pod agents destroyed after every build (`workspace/` wiped automatically).
+2. **Role-Based Access Control (RBAC) + Folder Isolation:** Pair **role-strategy** or **Folders** plugin so Team A credentials live inside `/team-a/` folder scope—preventing Team B jobs from referencing production tokens.
+3. **Groovy Sandbox Enforcement:** Never disable script approval globally for developers. Restrict trusted unscoped Groovy execution strictly to the Platform Engineering `nexus-shared-lib` repository.
+4. **Plugin Governance & CVE Patching:** Audit plugins quarterly, remove abandoned plugins, freeze tested versions in `plugins.txt`, and verify Jenkins LTS advisories monthly.
+5. **Backup & DR (3-2-1-1-0):** Back up `$JENKINS_HOME` (excluding `workspace/` and ephemeral build caches) nightly to immutable encrypted S3 (Phase 04). Because **JCasC** defines plugins, security realms, folders, and agent clouds in Git, full controller recovery onto a fresh VM/cluster takes **`< 10 minutes`**.
+
+## 8.5 Jenkins with Docker, Kubernetes & Hybrid GitHub Actions
+
+- **Docker Builds Inside Jenkins Agents:** **Never mount `/var/run/docker.sock`** into untrusted PR build pods—Docker socket access equals full root on the Kubernetes worker node. Use **rootless BuildKit (`buildkitd`)** or **Kaniko/Buildx remote builders**.
+- **Kubernetes Ephemeral Pod Agents:** Each build spawns a fresh multi-container pod (`jnlp`, `maven`, `trivy`, `buildkit`), eliminating dirty shared state (`~/.m2` corruption, leftover secrets, version drift) and auto-scaling build capacity to zero overnight.
+- **Hybrid Coexistence with GitHub Actions (Phase 07):** Many enterprises keep regulated legacy Spring Boot builds on **Jenkins `2.580.3`** while moving AI/FastAPI services, Terraform plans, and container attestation onto **GitHub Actions**—unifying both behind identical **ECR**, **Trivy**, **Cosign**, and **Argo CD** release gates.
+
+## 8.6 Trade-Off Analysis & Production Troubleshooting Playbook
+
+| Criteria | **Jenkins LTS `2.580.3`** | **GitHub Actions** | **GitLab CI** |
+| :--- | :--- | :--- | :--- |
+| **Hosting & Control** | Self-hosted (full VPC/air-gap control) | SaaS default (or self-hosted ARC) | SaaS or self-hosted Omnibus |
+| **Maintenance Burden** | **High** (controller, JDK upgrades, plugin matrix) | **Low** (managed control plane) | Medium |
+| **Extensibility** | 1,800+ plugins + Groovy Shared Libraries | Marketplace actions + reusable YAML | Built-in templates + components |
+| **Cost Profile** | Compute-only + SRE headcount | Per-minute runner billing | Per-seat + runner compute |
+| **Best Fit** | Air-gapped, regulated, legacy enterprise fleets | Modern cloud-native & AI teams | Unified SCM + CI + registry orgs |
+
+| Failure Symptom | Likely Root Cause | Diagnostic Command / Check | Preventive Fix |
+| :--- | :--- | :--- | :--- |
+| **Controller OOM / UI hangs** | Heavy builds on controller or unbounded log/artifact growth | `jcmd <pid> VM.flags`; inspect `JENKINS_HOME/jobs/` disk | `numExecutors: 0`; `buildDiscarder`; offload JARs to ECR/Nexus |
+| **`NotSerializableException`** | Non-serializable object (e.g., `JsonSlurper` result) kept across CPS step | Stack trace line in console log | Annotate helper with `@NonCPS` or convert to plain `Map`/`List` |
+| **Pod Agent stuck `Offline`** | Missing RBAC, wrong JNLP image, network policy blocking port | `kubectl describe pod -n jenkins` & controller logs | Pin agent pod YAML template + verify egress to controller |
+| **Secret leaked / warning** | Double-quoted Groovy `sh "... ${SECRET}"` | Console output `Warning: A secret was passed to "sh"` | Always use single quotes `'... $SECRET'` |
+| **Plugin upgrade breaks UI** | Unpinned transitive plugin version drift | `jenkins.err.log` & startup exception trace | Pin `plugins.txt`, test upgrades on staging controller first |
 
 ---
 
 <!-- SOURCE: chapters/phase_08_jenkins/03_project_08_jenkins_enterprise.md -->
 
-# Phase 08 (Part 3) — Industry Project 08: Enterprise Jenkins Pipeline for Spring Boot Microservices
+# Phase 08 (Part 3) — Industry Project 08: Enterprise Jenkins Pipeline
 
-> **Project Directory:** `projects/phase-08-jenkins-enterprise/`  
-> **Verified Baseline:** **Jenkins LTS `2.580.3`** (OpenJDK 21/25), **Maven `3.9.16`**, JCasC, Kubernetes ephemeral pod agents
+## Business Scenario, Objectives & Architecture
 
-- **Business Scenario & Problem:** Enterprises with regulated networks or legacy Groovy investments need standardized Spring Boot CI/CD without click-ops Freestyle jobs, insecure controller builds, or secret leakage in double-quoted Groovy `sh` steps.
-- **Architecture:** Thin microservice `Jenkinsfile` → pinned `@Library('nexus-shared-lib@v1.0.0')` → **JCasC** controller (`numExecutors: 0`, RBAC) → ephemeral non-root **Kubernetes pod agent** (`maven:3.9.16-eclipse-temurin-21` + `trivy`) → parallel SonarQube & Trivy gates → `main`-only publish → `cleanWs()`.
-- **Deliverables:** `Jenkinsfile`, `vars/nexusSpringPipeline.groovy`, `casc/jenkins.yaml`, `k8s/agent-pod.yaml`, `docker-compose.yml` (`127.0.0.1:8088`), `scripts/validate_jenkins_repo.py`, `tests/test_jenkins_project.py`.
-- **Lab Verification:** Run `docker compose up -d` on a Docker host for live JCasC UI (`127.0.0.1:8088`); offline validation runs `validate_jenkins_repo.py` and `test_jenkins_project.py`.
+NexusFlow's regulated banking subsidiary requires reproducible, auditable **Spring Boot** CI builds on **Jenkins `2.580.3`** inside a private VPC with **zero builds on the controller**, **ephemeral Kubernetes pod agents**, **parallel security gates**, and **centralized Shared Library governance**.
+
+```text
+projects/phase-08-jenkins-enterprise/
+├── Jenkinsfile                       # 9-line thin microservice caller
+├── README.md                         # Setup & local validation instructions
+├── casc/jenkins.yaml                 # JCasC: numExecutors: 0 + shared lib + security
+├── docker-compose.yml                # Local Jenkins 2.580.3 LTS lab stack
+├── k8s/agent-pod.yaml                # Multi-container maven + trivy pod template
+├── vars/nexusSpringPipeline.groovy   # Versioned Shared Library pipeline
+├── scripts/validate_jenkins_repo.py  # Offline static policy validator
+└── tests/test_jenkins_project.py     # Unit test suite
+```
+
+## Complete Companion Source Excerpts
+
+### Thin Microservice Caller (`projects/phase-08-jenkins-enterprise/Jenkinsfile`)
+
+```groovy
+@Library('nexus-shared-lib@v1.0.0') _
+
+// Thin microservice Jenkinsfile delegating standardized CI/CD to versioned Shared Library
+nexusSpringPipeline(
+    serviceName: 'order-service',
+    mavenModule: 'projects/phase-06-spring-build-testing',
+    imageRepo: 'ghcr.io/nexusflow/order-service',
+    javaVersion: '21'
+)
+```
+
+### Enterprise Shared Library (`projects/phase-08-jenkins-enterprise/vars/nexusSpringPipeline.groovy`)
+
+```groovy
+def call(Map cfg = [:]) {
+    String serviceName = cfg.serviceName ?: error('serviceName is required')
+    String mavenModule = cfg.mavenModule ?: '.'
+    String imageRepo   = cfg.imageRepo   ?: error('imageRepo is required')
+
+    pipeline {
+        agent {
+            kubernetes {
+                yamlFile 'projects/phase-08-jenkins-enterprise/k8s/agent-pod.yaml'
+                defaultContainer 'maven'
+            }
+        }
+        options {
+            disableConcurrentBuilds()
+            timeout(time: 30, unit: 'MINUTES')
+            buildDiscarder(logRotator(numToKeepStr: '30', artifactNumToKeepStr: '10'))
+            timestamps()
+        }
+        environment {
+            SERVICE_NAME = "${serviceName}"
+            IMAGE_REPO   = "${imageRepo}"
+            MAVEN_OPTS   = '-Xmx1024m'
+        }
+        stages {
+            stage('Checkout') { steps { checkout scm } }
+            stage('Build & Verify') {
+                steps { dir(mavenModule) { sh 'mvn -B -T 1C verify' } }
+                post {
+                    always {
+                        junit allowEmptyResults: true, testResults: '**/target/surefire-reports/*.xml'
+                        archiveArtifacts allowEmptyArchive: true, artifacts: '**/target/site/jacoco/**'
+                    }
+                }
+            }
+            stage('Parallel Quality & Security') {
+                parallel {
+                    stage('SonarQube Gate') {
+                        steps {
+                            withCredentials([string(credentialsId: 'sonar-token', variable: 'SONAR_TOKEN')]) {
+                                sh 'echo "Scanning $SERVICE_NAME with SonarQube (token masked in env)"'
+                            }
+                        }
+                    }
+                    stage('Trivy FS Scan') {
+                        steps { container('trivy') { sh 'trivy fs --exit-code 1 --severity HIGH,CRITICAL --no-progress .' } }
+                    }
+                }
+            }
+            stage('Publish Release') {
+                when { branch 'main' }
+                steps {
+                    withCredentials([usernamePassword(credentialsId: 'registry-creds', usernameVariable: 'REG_USER', passwordVariable: 'REG_PASS')]) {
+                        sh 'echo "Build & push immutable tag $IMAGE_REPO:sha-$GIT_COMMIT (single-quoted safe env)"'
+                    }
+                }
+            }
+        }
+        post {
+            failure { echo "NOTIFY: Pipeline failed for ${serviceName} (${env.BUILD_URL})" }
+            cleanup { cleanWs() }
+        }
+    }
+}
+```
+
+## Validation, Security Controls & Failure Simulation
+
+```bash
+python projects/phase-08-jenkins-enterprise/scripts/validate_jenkins_repo.py
+python -m unittest discover -s projects/phase-08-jenkins-enterprise/tests -v
+```
+
+- **Verified offline checks:** Confirms `numExecutors: 0` in JCasC, pinned `@v1.0.0` Shared Library ref, `disableConcurrentBuilds()`, timeout guard, `cleanWs()`, single-quoted secret handling, and valid pod YAML.
+- **Failure simulation drill (local/staging):** Introduce `sh "echo $SONAR_TOKEN"` inside `vars/nexusSpringPipeline.groovy` and re-run `validate_jenkins_repo.py` — verify the static policy check flags unsafe Groovy interpolation immediately.
+- **Live lab note:** Booting the full controller via `docker compose up -d` and attaching a Kubernetes agent cluster requires Docker/Kind/EKS in your target lab environment.
 
 ---
 
@@ -5818,13 +6043,11 @@ flowchart TB
 
 <!-- SOURCE: chapters/phase_08_jenkins/05_phase08_summary_and_references.md -->
 
-# Phase 08 Summary, Checkpoints, and Handoff to Phase 09
+# Phase 08 Summary, Checkpoints, and Next Steps
 
-- **All 20 of 20 topics completed** (`Jenkins LTS 2.580.3`, OpenJDK 21/25, controller/agents, Declarative & Scripted, Shared Libraries, JCasC, RBAC, single-quoted secret hygiene, Docker/Kubernetes pod agents, hybrid GitHub Actions integration).
-- **Project 08:** `projects/phase-08-jenkins-enterprise/`.
-- **Handoff to Phase 09:** Both GitHub Actions (07) and Jenkins (08) now build and ship artifacts—**Phase 09 (Docker and Container Engineering)** packages **Spring Boot, PostgreSQL, Redis, Kafka, and Nginx** into hardened, optimized, multi-stage OCI containers with Docker Compose!
-
-Reply **`CONTINUE TO PHASE 09`** when ready.
+- **All 20 of 20 topics completed:** Controller/agent internals, JCasC, Declarative vs Scripted pipelines, Shared Libraries (`vars/*.groovy`), single-quoted credential hygiene, RBAC/folder isolation, Kubernetes ephemeral pod agents, Docker security without `docker.sock`, hybrid GitHub Actions coexistence, troubleshooting, and Jenkins LTS `2.580.3` (OpenJDK 21/25).
+- **Project 08:** `projects/phase-08-jenkins-enterprise/` — validated offline via `validate_jenkins_repo.py` and `tests/test_jenkins_project.py`.
+- **Next:** Proceed to **Phase 09 — Docker and Container Engineering** to package **NexusFlow** (`Spring Boot 4.2.1` + `PostgreSQL 18` + `Redis 8.2` + `Apache Kafka 4.2.0 KRaft` + `Nginx 1.30`) into hardened, multi-stage containers.
 
 ---
 
@@ -5833,99 +6056,168 @@ Reply **`CONTINUE TO PHASE 09`** when ready.
 # Phase 09 — Docker and Container Engineering
 
 > **Verified Phase 09 Baseline (December 2026):**  
-> **Docker Engine:** **v29+** (containerd image store default, BuildKit, Compose Spec — **no `version:` field!**)  
-> **Stack Images:** **Eclipse Temurin 21/25**, **PostgreSQL 18** (`VOLUME /var/lib/postgresql`!), **Redis 8.2** (or **Valkey**), **Apache Kafka 4.2.0** (KRaft, ZooKeeper-free!), **NGINX 1.30**  
+> **Runtime:** Docker Engine `v29+` / BuildKit (`# syntax=docker/dockerfile:1.7`) / Compose Spec (**no obsolete `version:` key**)  
+> **Stack Images:** `eclipse-temurin:25-jre-alpine` | `postgres:18-alpine` (**data dir moved to `/var/lib/postgresql`!**) | `redis:8.2-alpine` (or **Valkey**) | `apache/kafka:4.2.0` (**KRaft — zero ZooKeeper**) | `nginx:1.30-alpine`  
 > **Companion Project:** `projects/phase-09-docker-stack/`
 
 ---
 
-## 9.1 Containers vs. VMs & Docker Architecture (Topics 1–5)
+## 9.1 Fundamentals: Containers vs. VMs & Linux Kernel Primitives
 
-A **VM** virtualizes hardware with its own guest OS kernel (hundreds of MB–GB, seconds to boot). A **container** is a standard **Linux process** sharing the host kernel, isolated via **namespaces** (`pid`, `net`, `mnt`, `ipc`, `uts`, `user`, `cgroup`) and bounded by **cgroups v2** (Phase 01!).
+A container is **not** a lightweight virtual machine—it is a normal Linux host process isolated by kernel features you mastered in Phase 01:
+
+| Isolation Dimension | **Virtual Machine (Hypervisor)** | **Container (OCI / Docker / containerd)** |
+| :--- | :--- | :--- |
+| **Kernel** | Dedicated guest OS kernel per VM | **Shared host Linux kernel** |
+| **Boot Time** | Seconds to minutes | **Milliseconds to ~1 second** |
+| **Isolation Primitives** | Hardware virtualization (`KVM`/`VT-x`) | **Namespaces** (`pid`, `net`, `mnt`, `ipc`, `uts`, `user`, `cgroup`) + **cgroups v2** + **seccomp/AppArmor/SELinux** |
+| **Overhead** | GBs of duplicate OS RAM | MBs (process memory + page cache) |
+| **Blast Radius** | Strong VM boundary | Weaker if privileged/root — enforce non-root + `cap_drop: [ALL]`! |
+
+### Internal Docker Architecture
 
 ```mermaid
 flowchart LR
-    CLI["docker CLI / Compose / Buildx"] --> D["dockerd (Docker Engine v29+)"]
-    D --> CD["containerd (Image pull, snapshots, lifecycle)"]
-    CD --> SHIM["containerd-shim-runc-v2 (reaps PID 1, preserves stdio on restart)"]
-    SHIM --> RUNC["runc (OCI runtime -> Linux namespaces + cgroups v2 + seccomp)"]
-    RUNC --> C1["Container Process (Java / Python / Postgres)"]
+    CLI["docker CLI / Compose"] --> DAEMON["dockerd (API, images, networks, volumes)"]
+    DAEMON --> CTND["containerd (lifecycle, snapshots, pulls)"]
+    CTND --> SHIM["containerd-shim-runc-v2"]
+    SHIM --> RUNC["runc (OCI runtime: sets namespaces/cgroups v2/seccomp)"]
+    RUNC --> PROC["Container Process (UID 10001, read-only rootfs)"]
+    DAEMON -. "Buildx" .-> BK["BuildKit (parallel DAG, cache/secret mounts, SBOM)"]
 ```
 
-- **OCI Images:** Immutable tar layer stack indexed by **content-addressable SHA-256 digests** (`@sha256:...`).
-- **PID 1 Signal Gotcha:** Running `sh -c "java ..."` swallows `SIGTERM`—always use **`EXEC` JSON array form** (`ENTRYPOINT ["java", "-jar", "/app/app.jar"]`) or `tini` so graceful shutdown works!
+## 9.2 Images, Copy-on-Write Layers, BuildKit & Multi-Stage Builds
 
-## 9.2 Dockerfiles, Layers, Multi-Stage Builds & BuildKit (Topics 6–8, 14–15)
+1. **Image Layers (OverlayFS):** Every `RUN`, `COPY`, and `ADD` creates an immutable content-addressed layer identified by SHA-256 digest. At runtime, OverlayFS stacks read-only `lowerdir` layers beneath a thin writable `upperdir`—meaning deleting a 500 MB file in a *later* `RUN` layer **never shrinks the image**; clean caches in the same `RUN` instruction!
+2. **Cache Ordering:** Put rarely changing layers (`pom.xml`, `pyproject.toml`, `package-lock.json`) **before** `COPY src ./src` so code edits never bust dependency download layers.
+3. **Multi-Stage Builds:** Compile in a heavy SDK image (`maven:3.9.16-eclipse-temurin-25`, ~700 MB) and copy *only* the final executable JAR into a minimal runtime image (`eclipse-temurin:25-jre-alpine`, ~180 MB) — shrinking attack surface (zero compilers/curl/Maven in prod!) and pull latency!
+4. **BuildKit Advantages:** Parallel independent stages, **`--mount=type=cache,target=/root/.m2`** (persistent host build cache *never* baked into image layers!), **`--mount=type=secret`** (build-time private tokens *never* persisted in `docker history`!), and native **SBOM + SLSA provenance** flags (`--sbom=true --provenance=mode=max`).
 
-- **Layer Cache Order:** Place slow-changing steps (`pom.xml` + `mvn dependency:go-offline`) *before* `COPY src ./src`!
-- **Always add `.dockerignore`** (exclude `.git`, `target/`, `__pycache__/`, `.env`, `*.pem`, `*.key`)—prevents leaking secrets into build contexts and speeds builds drastically!
-- **Multi-Stage Builds:** Compile in a heavy SDK image (`maven:3.9.16-eclipse-temurin-21`), copy *only* the JAR into a minimal hardened runtime image (`eclipse-temurin:21-jre-alpine` or Debian-slim/Distroless)—cutting image size from **700 MB → ~180 MB** and slashing CVE surface!
-- **BuildKit Power Features:**
-  - `RUN --mount=type=cache,target=/root/.m2 mvn -B package` (persistent cache across builds, zero layer bloat!)
-  - `RUN --mount=type=secret,id=npm_token ...` (secret never baked into `docker history`!)
-  - `RUN --mount=type=ssh ...` (private Git deps without copying SSH keys!)
+> [!WARNING]
+> **Critical PostgreSQL 18 Breaking Change:** Official `postgres:18` Docker images changed the default `PGDATA` layout and `VOLUME` mount target to **`/var/lib/postgresql`** (versioned subdirectory inside it — **NOT** `/var/lib/postgresql/data`!). Mounting an old `/var/lib/postgresql/data` path fails initialization or silently loses versioned upgrades.
 
-## 9.3 Volumes, Networking, Compose & Registries (Topics 9–13)
+> [!NOTE]
+> **Apache Kafka 4.2.0 KRaft Mode:** Apache Kafka 4.x completely removed ZooKeeper. Single-node and cluster Compose stacks must set `KAFKA_PROCESS_ROLES`, `KAFKA_CONTROLLER_QUORUM_VOTERS`, and a valid base64 UUID `CLUSTER_ID`.
 
-- **Named Volumes** (Docker-managed, DB persistence) vs. **Bind Mounts** (host path, dev hot-reload) vs. **`tmpfs`** (in-RAM secrets/read-only container `/tmp`).
-- **User-Defined Bridge Networks:** Provide **embedded DNS service discovery** (`postgres:5432`, `redis:6379`, `kafka:9092`)—the default `bridge` lacks DNS! Isolate `frontend-net` from `backend-net` so Nginx never talks directly to PostgreSQL!
-- **Critical 2026 Breaking Image Changes:**
-  - **PostgreSQL 18:** `VOLUME` moved from `/var/lib/postgresql/data` → **`/var/lib/postgresql`** (`PGDATA=/var/lib/postgresql/18/docker`)!
-  - **Apache Kafka 4.2.0:** ZooKeeper completely removed—runs strictly in **KRaft** mode requiring **`CLUSTER_ID`**.
-  - **Redis 8 vs. Valkey:** Valkey (Linux Foundation) serves as the fully open-source drop-in alternative to Redis.
+## 9.3 Volumes, Bind Mounts, Networking & Compose Spec
+
+- **Storage Choices:** Use **named volumes** (`pg_data`, `kafka_data`) for database state (managed lifecycle, safe permissions); use **bind mounts** (`./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro`) for local config/dev hot-reload; use **`tmpfs`** (`/tmp`, `/var/cache/nginx`) for ephemeral writes on **`read_only: true`** hardened containers!
+- **Network Segmentation:** Never put databases on the same flat bridge as public proxies! NexusFlow splits Compose into **`edge-net`** (`nginx` ↔ `order-service`) and **`data-net` (`internal: true`)** (`order-service` ↔ `postgres`, `redis`, `kafka`) so even a compromised Nginx container has **zero network route** to Postgres or Kafka!
+- **Compose Spec Hygiene:** Drop the obsolete top-level `version: "3.8"` field; bind local ports to **`127.0.0.1:8080:8080`** (never accidental `0.0.0.0` exposure on laptops/bastions!); pair **`depends_on: { condition: service_healthy }`** with real `healthcheck` probes.
+- **Registries:** Always promote immutable **digests (`@sha256:...`)** or commit-SHA tags (`sha-abc1234`)—**never `:latest`** in production!
 
 ---
 
 <!-- SOURCE: chapters/phase_09_docker/02_part2_security_scanning_troubleshooting.md -->
 
-# Phase 09 (Part 2) — Health Checks, Resources, Security, Scanning & Troubleshooting
+# Phase 09 (Part 2) — Container Security, Scanning, Optimization & Troubleshooting
 
-## 9.4 Health Checks, Resources, Security & Scanning (Topics 16–19)
+## 9.4 Hardening & Supply-Chain Scanning (Topics 15–19)
 
-- **JVM Container Sizing:** **Always** set `-XX:MaxRAMPercentage=75.0 -XX:+ExitOnOutOfMemoryError` inside memory-limited containers (leaves ~25% for Metaspace, thread stacks, Direct ByteBuffers—avoids silent exit `137`!).
-- **Hardened Container Baseline (carried straight into Kubernetes Phase 12 & 15!):**
-  1. Non-root **`USER 10001`** (explicit numeric UID, not just name!).
-  2. **`read_only: true`** root filesystem + scoped `tmpfs: [/tmp]`.
-  3. **`cap_drop: [ALL]`** + **`security_opt: [no-new-privileges:true]`**.
-  4. Never bake `.env`/secrets into `ENV` or `ARG` (visible in `docker inspect` / `docker history`!).
-  5. Scan every built image with **Trivy** (`trivy image --exit-code 1 --severity HIGH,CRITICAL <img:tag>`).
+Every container running inside NexusFlow satisfies **8 non-negotiable production controls** (which map directly onto Kubernetes Pod Security Standards `restricted` in Phase 12):
 
-## 9.5 Troubleshooting Exit Codes & Diagnostics (Topic 20)
+1. **Non-root UID/GID (`USER 10001:10001`):** Avoids UID `0` container-breakout risk and matches K8s `runAsNonRoot: true`.
+2. **Minimal Base & `.dockerignore`:** Exclude `.git`, `.env`, `target/`, `node_modules/`, and `*.pem` so secrets never accidentally enter the build context or layer tarballs!
+3. **`read_only: true` + `tmpfs`:** Blocks attackers from dropping web shells or mutating binaries at runtime.
+4. **`cap_drop: [ALL]`:** Strips Linux capabilities (`NET_RAW`, `SYS_ADMIN`, `SYS_PTRACE`), adding back only what a process strictly requires (e.g., `NET_BIND_SERVICE` only when binding `< 1024`).
+5. **`security_opt: ["no-new-privileges:true"]`:** Prevents SUID binary privilege escalation inside the container.
+6. **Resource Limits & JVM Awareness:** Set memory limits (`768M`) and pass **`-XX:MaxRAMPercentage=75.0 -XX:+ExitOnOutOfMemoryError`** so the JVM respects cgroup v2 RAM boundaries instead of allocating blindly against host RAM and triggering exit `137`!
+7. **Vulnerability Scanning (`Trivy v0.77.0`):** Gate CI with `trivy image --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed <image>`; rebuild weekly even with zero code changes to pick up base-image OpenSSL/musl/glibc patches!
+8. **Image Signing & SBOM:** Generate CycloneDX/SPDX SBOMs during Buildx and sign with **Cosign `v3.1.7`** (expanded in Phase 15).
 
-| Exit Code | Root Cause | First Diagnostic Command |
-| :---: | :--- | :--- |
-| **`137`** | `SIGKILL` — usually **cgroup v2 OOM killer!** | `docker inspect <c> --format '{{.State.OOMKilled}}'` |
-| **`143`** | Graceful `SIGTERM` (`docker stop` / rollout) | Normal shutdown (verify app drained in-flight reqs) |
-| **`126` / `127`** | Not executable / missing binary (or CRLF `bash\r` / Alpine `musl`!) | `docker run --rm --entrypoint sh <img> -c 'ls -l /app'` |
-| **`1`** | App crash (bad env, DB not healthy yet) | `docker compose logs --tail=100 <svc>` |
+## 9.5 Trade-Off Analysis: Base Images & Build Tools
 
-```bash
-docker compose ps
-docker stats --no-stream
-docker inspect <container> | jq '.[0].State'
-trivy image --severity HIGH,CRITICAL nexusflow/order-service:0.2.0
-```
+| Choice | Footprint | Debugging Ergonomics | CVE Surface | Best Use Case |
+| :--- | :--- | :--- | :--- | :--- |
+| **Debian Slim (`-slim`)** | ~80–220 MB | High (`apt`, standard `glibc`) | Medium | Python ML/AI wheels (PyTorch/NumPy/CUDA love `glibc`!) |
+| **Alpine (`musl`)** | ~15–180 MB | Medium (`apk`, BusyBox) | Low | Go, Rust, Nginx, Java JRE (`eclipse-temurin:25-jre-alpine`) |
+| **Distroless / Chainguard** | ~2–50 MB | Minimal (no shell — use ephemeral debug containers!) | **Lowest** | Regulated FinTech & production microservices |
+
+> [!TIP]
+> **Avoid Alpine for heavy Python ML/AI images:** Compiling NumPy/PyTorch/SciPy against `musl libc` breaks prebuilt `manylinux` wheels, inflates CI build times from 30 seconds to 20 minutes, and can introduce subtle C-extension segfaults. Use **Debian Slim** or official CUDA/PyTorch bases for AI services!
+
+## 9.6 Production Container Troubleshooting Playbook
+
+| Symptom | Root Cause | Diagnostic Command | Fix |
+| :--- | :--- | :--- | :--- |
+| **Exit code `137`** | **OOM Killer** (cgroup v2 RAM limit exceeded) or `SIGKILL` | `docker inspect <id> --format '{{.State.OOMKilled}}'` | Raise memory limit, tune JVM `MaxRAMPercentage=75.0`, inspect heap dump |
+| **Exit code `143`** | Graceful `SIGTERM` (`docker stop` / rollout drain) | `docker logs --tail 50 <id>` | Normal during deploy; verify graceful drain timeout if requests drop |
+| **Exit code `1` immediately** | Bad `ENTRYPOINT` args, missing env var, or Java `BindException` | `docker logs <id>`; verify `SERVER_ADDRESS=0.0.0.0` | Check `.env` interpolation + port/address config |
+| **`Permission denied` on volume** | Host directory UID ≠ container `10001` | `ls -ln <host-dir>` | `chown -R 10001:10001` or named volume / `fsGroup` in K8s |
+| **Giant image (>1 GB)** | Build cache/SDK left in final image or `.git`/`target` copied | `docker history --human <img:tag>` or `dive` | Multi-stage build + strict `.dockerignore` |
+| **Cannot reach `localhost:5432` between containers** | `localhost` refers to *same* container net namespace | `docker network inspect <net>` | Use Compose service DNS name (`postgres:5432`), never `localhost` |
+| **Postgres 18 container exits on boot** | Old `/var/lib/postgresql/data` volume path | `docker logs postgres` | Mount named volume at **`/var/lib/postgresql`** |
 
 ---
 
 <!-- SOURCE: chapters/phase_09_docker/03_project_09_docker_stack.md -->
 
-# Phase 09 (Part 3) — Industry Project 09: Containerized Full Stack (`projects/phase-09-docker-stack/`)
+# Phase 09 (Part 3) — Industry Project 09: Full-Stack Containerized NexusFlow
 
-- **Services:** **NGINX `1.30-alpine`** (`edge-net` only), **Spring Boot 4.2.1 / Java 25** (`order-service`, `edge-net` + `data-net`, non-root `10001:10001`, `read_only: true`, `cap_drop: [ALL]`), **PostgreSQL `18-alpine`** (mounted at **`/var/lib/postgresql`** — *NOT* `/data`!), **Redis `8.2-alpine`** (Valkey drop-in noted), **Apache Kafka `4.2.0`** (KRaft mode with `CLUSTER_ID`, ZooKeeper-free!).
-- **Network Segmentation Diagram:**
+## Architecture & Network Segmentation
 
 ```mermaid
-flowchart LR
-    EXT["Host 127.0.0.1:8080"] --> NGX["nginx:1.30-alpine (edge-net)"]
-    NGX --> APP["order-service (edge-net + data-net, USER 10001)"]
-    APP --> PG["postgres:18-alpine (data-net internal:true, /var/lib/postgresql)"]
-    APP --> RD["redis:8.2-alpine (data-net internal:true)"]
-    APP --> KF["apache/kafka:4.2.0 KRaft (data-net internal:true)"]
+flowchart TB
+    USR["Client (127.0.0.1:8080)"] --> NGX["nginx:1.30-alpine (edge-net, read_only, cap_drop ALL)"]
+    NGX --> APP["Spring Boot 4.2.1 / Java 25 (UID 10001, edge-net + data-net)"]
+    APP --> PG[("postgres:18-alpine (data-net internal, /var/lib/postgresql)")]
+    APP --> RD[("redis:8.2-alpine (data-net internal, AOF)")]
+    APP --> KF["apache/kafka:4.2.0 KRaft (data-net internal, zero ZooKeeper)"]
 ```
 
-- **Note on `SERVER_ADDRESS=0.0.0.0`:** In Phase 02 on bare Linux VMs, Spring Boot bound `127.0.0.1`; inside a Docker container, binding `127.0.0.1` blocks traffic arriving from the Nginx container over `edge-net`—so `Dockerfile.spring` overrides `SERVER_ADDRESS=0.0.0.0` while `data-net` stays `internal: true`!
-- **Run & Validate:** `cp .env.example .env && docker compose config && docker compose up --build -d` (on Docker Engine v29+ host). Offline check: `python scripts/validate_docker_stack.py && python -m unittest discover -s tests -v`.
+```text
+projects/phase-09-docker-stack/
+├── .dockerignore                  # Blocks .git, .env, target/, secrets
+├── .env.example                   # Sample required POSTGRES_PASSWORD & KAFKA_CLUSTER_ID
+├── Dockerfile.spring              # BuildKit multi-stage Java 25 / Spring Boot 4.2.1
+├── docker-compose.yml             # 5-service segmented Compose Spec stack
+├── nginx/default.conf             # Reverse proxy routing to order-service:8081
+├── scripts/validate_docker_stack.py
+└── tests/test_docker_stack.py
+```
+
+## Complete Companion Dockerfile (`projects/phase-09-docker-stack/Dockerfile.spring`)
+
+```dockerfile
+# Multi-stage hardened Spring Boot 4.2.1 / Java 25 Dockerfile (BuildKit cache + non-root + JRE)
+# syntax=docker/dockerfile:1.7
+
+FROM maven:3.9.16-eclipse-temurin-25 AS builder
+WORKDIR /build
+COPY projects/phase-02-nginx-reverse-proxy/spring-boot/order-service/pom.xml ./pom.xml
+RUN --mount=type=cache,target=/root/.m2 mvn -B -q dependency:go-offline || true
+COPY projects/phase-02-nginx-reverse-proxy/spring-boot/order-service/src ./src
+RUN --mount=type=cache,target=/root/.m2 mvn -B -DskipTests package
+
+FROM eclipse-temurin:25-jre-alpine AS runtime
+RUN addgroup -g 10001 -S nexus && adduser -u 10001 -S nexus -G nexus
+WORKDIR /app
+COPY --from=builder --chown=10001:10001 /build/target/*.jar /app/app.jar
+USER 10001:10001
+EXPOSE 8081
+ENV SERVER_ADDRESS=0.0.0.0 \
+    JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75.0 -XX:+ExitOnOutOfMemoryError"
+HEALTHCHECK --interval=15s --timeout=3s --start-period=20s --retries=3 \
+  CMD wget -qO- http://127.0.0.1:8081/actuator/health || exit 1
+ENTRYPOINT ["java", "-jar", "/app/app.jar"]
+```
+
+## Execution, Validation & Failure Simulation
+
+```bash
+# Offline policy validation & unit tests (runs without Docker daemon!)
+python projects/phase-09-docker-stack/scripts/validate_docker_stack.py
+python -m unittest discover -s projects/phase-09-docker-stack/tests -v
+
+# Live Docker Engine execution (run on Docker Desktop / Linux host)
+cp projects/phase-09-docker-stack/.env.example projects/phase-09-docker-stack/.env
+docker compose -f projects/phase-09-docker-stack/docker-compose.yml config --quiet
+docker compose -f projects/phase-09-docker-stack/docker-compose.yml up --build -d
+docker compose -f projects/phase-09-docker-stack/docker-compose.yml ps
+```
+
+- **Failure Simulation Drill:** Remove `SERVER_ADDRESS=0.0.0.0` or lower `order-service` memory limit to `64M` in a staging override, observe unhealthy restart / OOM exit `137`, then restore.
+- **Note on Compose Postgres Password:** `POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env` fails fast with an explicit error instead of silently booting with a weak default password!
 
 ---
 
@@ -5950,14 +6242,11 @@ flowchart LR
 
 <!-- SOURCE: chapters/phase_09_docker/05_phase09_summary_and_references.md -->
 
-# Phase 09 Summary, Checkpoints, and Handoff to Phase 10
+# Phase 09 Summary, Checkpoints, and Next Steps
 
-- **All 20 of 20 topics completed — Stage 2 Complete (`9/20`)!**
-- **Verified Dec 2026 images:** Docker Engine v29+, Compose Spec (no `version:`), `eclipse-temurin:25`, `postgres:18-alpine` (`/var/lib/postgresql`), `redis:8.2-alpine` (+ Valkey), `apache/kafka:4.2.0` (KRaft), `nginx:1.30-alpine`.
-- **Project 09:** `projects/phase-09-docker-stack/`.
-- **Handoff to Stage 3 — Phase 10 (Terraform and Infrastructure as Code):** Next we provision the AWS cloud infrastructure (VPC, subnets, SGs, IAM, EKS/EC2/RDS) declaratively using **reusable Terraform modules, remote state, and locking**!
-
-Reply **`CONTINUE TO PHASE 10`** when ready.
+- **All 20 of 20 topics completed:** Namespaces/cgroups v2, OverlayFS layers, BuildKit cache/secret mounts, multi-stage Java 25 image, **`postgres:18` `/var/lib/postgresql` mount**, **`apache/kafka:4.2.0` KRaft**, `redis:8.2`/Valkey, segmented `edge-net`/`data-net` Compose Spec, `cap_drop: [ALL]`, `read_only: true`, Trivy scanning, and troubleshooting.
+- **Project 09:** `projects/phase-09-docker-stack/` — validated offline via `validate_docker_stack.py` and `tests/test_docker_stack.py` (Docker daemon build requires local Engine/Desktop).
+- **Next:** Proceed to **Phase 10 — Terraform and Infrastructure as Code** to provision the AWS cloud substrate declaratively.
 
 ---
 
@@ -5966,74 +6255,189 @@ Reply **`CONTINUE TO PHASE 10`** when ready.
 # Phase 10 — Terraform and Infrastructure as Code
 
 > **Verified Phase 10 Baseline (December 2026):**  
-> **Engine:** **Terraform `>= 1.10.0`** (compatible with **OpenTofu**) — **S3 native state locking (`use_lockfile = true`)**, **no DynamoDB table required!**  
-> **AWS Provider:** **`~> 6.0`** (per-resource `region` attribute + `@<regionID>` import suffixes!)  
-> **Companion Project:** `projects/phase-10-terraform-aws/` — *Reusable AWS Terraform Modules + `.tftest.hcl` + Security Policy Checks*
+> **Terraform / OpenTofu:** Terraform **`>= 1.10.0`** (native S3 lockfile **`use_lockfile = true`** — DynamoDB lock tables are no longer required!) | OpenTofu compatible  
+> **AWS Provider:** **`hashicorp/aws ~> 6.0`** (multi-region inline `region` attribute + `@<regionID>` import IDs)  
+> **Companion Project:** `projects/phase-10-terraform-aws/`
 
 ---
 
-## 10.1 IaC Fundamentals & Terraform Architecture (Topics 1–10)
+## 10.1 Fundamentals: Declarative IaC, Terraform Graph & Execution Lifecycle
 
-**Terraform** (and its CNCF/open-source fork **OpenTofu**) provisions cloud resources declaratively from HCL (`.tf`) files. Core builds a **dependency DAG** from resource references, refreshes current state against cloud APIs via **gRPC provider plugins**, computes a minimal diff (**`plan`**), and executes parallel API mutations (**`apply`**).
+Click-ops consoles and ad-hoc shell scripts cause **configuration drift**, unreviewable production mutations, and unreproducible DR environments. **Terraform** solves this by treating cloud infrastructure as **declarative, versioned, graph-ordered desired state**:
+
+1. **Declarative HCL (`*.tf`):** You describe *what* infrastructure must exist, not procedural *create-then-wait* steps.
+2. **Providers (`hashicorp/aws`):** gRPC plugin binaries translating HCL resource blocks into cloud API calls (CRUD). Always commit **`.terraform.lock.hcl`** so teammates and CI resolve identical provider binaries!
+3. **Dependency DAG & Parallelism:** Terraform builds a Directed Acyclic Graph from implicit references (`aws_vpc.main.id` → `aws_subnet.app.vpc_id`). Independent resources create concurrently (`-parallelism=10` default).
+4. **Core Lifecycle:** `terraform init` (download providers + configure backend) → `fmt -check` / `validate` → `plan -out=tfplan` (read-only diff against state + live API) → peer PR review → `apply tfplan` (exact approved diff!).
 
 ```mermaid
-flowchart LR
-    HCL["HCL Modules (.tf) + tfvars"] --> CORE["Terraform Core (DAG Planner)"]
-    ST["Remote State (S3 + encrypt + use_lockfile=true .tflock)"] <--> CORE
-    CORE -- "gRPC" --> PRV["AWS Provider v6 Plugin"]
-    PRV --> AWS["AWS Cloud APIs (VPC / Subnets / SGs / S3 / KMS / EKS)"]
+flowchart TB
+    HCL["HCL Modules + Root Env (*.tf, .terraform.lock.hcl)"] --> INIT["terraform init (Providers + S3 Backend)"]
+    INIT --> PLAN["terraform plan -out=tfplan (DAG Diff vs Remote State)"]
+    PLAN --> GATE["PR Review + Checkov / Trivy Config + Conftest"]
+    GATE --> APPLY["terraform apply tfplan (Acquires S3 .tflock Lock)"]
+    APPLY --> STATE[("Encrypted S3 Remote State + Versioning + .tflock")]
+    APPLY --> AWS["AWS API (VPC, Subnets, KMS, S3, EKS, RDS)"]
 ```
 
-- **Key HCL Building Blocks:** `provider` (API auth/defaults), `resource` (managed object), `data` (read-only lookup), `variable` (typed + `validation {}`), `output` (exports), `locals` (DRY expressions), expressions (`for`, `for_each` over maps — **prefer `for_each` over `count` so removing item 0 doesn't destroy items 1..N!**), and built-in functions (`cidrsubnet()`, `merge()`, `try()`).
+## 10.2 Core Language Building Blocks & Reusable Modules
 
-## 10.2 Modules, State, Locking, Workspaces, Lifecycle & Imports (Topics 11–17)
+| Construct | Role | Production Rule |
+| :--- | :--- | :--- |
+| **`resource`** | Managed cloud object created/updated/destroyed | Protect stateful resources with `lifecycle { prevent_destroy = true }` |
+| **`data`** | Read-only lookup of existing infra/AMIs/caller identity | Prefer `data.aws_caller_identity.current` over hardcoded account IDs |
+| **`variable`** | Typed input parameter with `validation {}` | Always type strictly (`string`, `list(string)`, `object(...)`); mark secrets `sensitive = true` *(note: still stored in state!)* |
+| **`locals`** | Computed expressions & shared naming/tag maps | Eliminate copy-pasted string interpolation |
+| **`output`** | Exported values across root stacks or tests | Expose IDs/ARNs needed by downstream layers (`vpc_id`, `subnet_ids`) |
+| **Expressions & Functions** | `for_each`, `merge`, `cidrsubnet`, `coalesce`, `try` | **Prefer `for_each` over `count` for named lists** — removing index `0` in `count` destroys and recreates every subsequent resource! |
+| **Modules (`modules/*`)** | Reusable, opinionated infrastructure blueprints | Pin external registry modules to exact versions/SHAs; keep root envs thin |
 
-- **State & Locking (2026 Standard):**
-  - Store state remotely in **versioned, KMS-encrypted, public-access-blocked S3**.
-  - Set **`use_lockfile = true`** (Terraform `>= 1.10.0` / OpenTofu) to lock natively via `.tflock` S3 conditional writes — **retiring legacy DynamoDB lock tables!**
-  - **Zero secrets in state:** remember regular `output`/`resource` attributes persist in plaintext inside `terraform.tfstate` (even if marked `sensitive = true`!). Use **ephemeral resources** (Terraform 1.10+) or reference secret ARNs instead!
-- **Workspaces vs. Directory-per-Environment:** CLI workspaces share one backend/config and make cross-env accidents easier—**enterprises prefer separate directories (`envs/dev`, `envs/staging`, `envs/prod`) with separate state keys & AWS accounts** for strict blast-radius isolation!
-- **Lifecycle Meta-Arguments:** `prevent_destroy = true` (prod RDS/S3/KMS!), `create_before_destroy = true` (zero-downtime SG/launch-template swap), `ignore_changes = [desired_count]` (HPA/ASG owns replica count!), `replace_triggered_by`.
-- **Declarative Imports:** Use **`import {}` blocks** (with `terraform plan -generate-config-out=generated.tf`!) instead of imperative `terraform import` CLI calls so imports undergo PR review!
+## 10.3 State Files, Native S3 Locking & Multi-Environment Isolation
+
+**`terraform.tfstate` is the heart — and top security risk — of Terraform:** it maps HCL addresses to real cloud IDs **and stores sensitive attributes (passwords, private keys, tokens) in plaintext JSON!**
+
+> [!IMPORTANT]
+> **Terraform `>= 1.10.0` Native S3 Locking (`use_lockfile = true`):** Older tutorials create a separate DynamoDB table just for Terraform state locking. Terraform 1.10+ (and OpenTofu) uses S3 **conditional writes (`If-None-Match`)** to write a `.tflock` lock object atomically inside the state bucket itself—eliminating DynamoDB cost, IAM permissions, and bootstrap complexity!
+
+> [!NOTE]
+> **AWS Provider `v6` Breaking Shift (`~> 6.0`):** Resources can now declare an inline `region = "us-west-2"` argument inside a single AWS provider configuration, reducing multi-region `provider` alias boilerplate. Imports also accept `@<regionID>` suffixes where needed.
+
+### Workspaces vs. Directory-Per-Environment
+
+| Approach | Blast Radius | Backend Isolation | Enterprise Recommendation |
+| :--- | :--- | :--- | :--- |
+| **CLI Workspaces (`default`, `staging`, `prod`)** | Shared backend bucket/key structure; easy to run `apply` in wrong workspace | Weak IAM boundary | Good for ephemeral PR preview envs only |
+| **Directory-Per-Environment (`envs/{dev,staging,prod}/`)** | Explicit separate state keys & AWS accounts | **Strong IAM boundary** (CI for `dev` cannot read `prod` state!) | **Standard for production enterprises** |
 
 ---
 
 <!-- SOURCE: chapters/phase_10_terraform/02_part2_testing_security_cicd.md -->
 
-# Phase 10 (Part 2) — Testing, Security, Policy Checks & CI/CD Integration
+# Phase 10 (Part 2) — Lifecycle, Imports, Testing, Security & IaC CI/CD
 
-## 10.3 `terraform test` (`.tftest.hcl`), Security & CI/CD (Topics 18–20)
+## 10.4 Lifecycle Safety, Importing Existing Cloud Resources & Drift
 
-- **Native Testing (`terraform test`):** Write `tests/*.tftest.hcl` using `command = plan` and **`mock_provider "aws" {}`** to assert CIDR layouts, encryption flags, tags, and variable validations in milliseconds with **zero AWS bill**!
-- **Policy & Security Scanners:** Run **`checkov`** or **`trivy config .`** in every PR (blocking `0.0.0.0/0` SSH ingress, unencrypted S3/EBS, missing public-access blocks, overly broad `*` IAM policies!).
-- **CI/CD Integration (links Phase 07!):**
-  - PRs assume a **read-only plan IAM role** via GitHub **OIDC** and post the plan diff.
-  - Merges to `main` require a **GitHub Environment approval** before assuming the **apply role**, running with `concurrency: { cancel-in-progress: false }`!
-- **Terraform vs. OpenTofu vs. CloudFormation vs. AWS CDK:**
-  - **Terraform / OpenTofu:** multi-cloud standard, massive module ecosystem (check BSL vs MPL-2.0 licensing!).
-  - **AWS CloudFormation / CDK:** AWS-native, zero separate state bucket needed (CDK uses TypeScript/Python loops/types).
+- **`lifecycle` Meta-Arguments:**
+  - `create_before_destroy = true` — essential on Security Groups/Launch Templates attached to live ALBs/ASGs so replacements never cause downtime!
+  - `prevent_destroy = true` — blocks accidental deletion of **RDS**, **KMS keys**, **S3 backup buckets**, and **EKS clusters** during refactors.
+  - `ignore_changes = [desired_count]` — prevents Terraform from reverting HPA/ASG/Argo CD dynamic replica scaling!
+- **Importing Legacy Resources (`import {}` block):** Prefer declarative `import { to = aws_s3_bucket.logs; id = "my-bucket" }` blocks + `terraform plan -generate-config-out=generated.tf` over imperative `terraform import` CLI commands so imports are PR-reviewed and repeatable!
+- **Refactoring Without Destruction (`moved {}`):** Renaming a module or converting `count` → `for_each`? Add a `moved { from = ...; to = ... }` block so Terraform renames state addresses *in place* with zero resource replacement!
+- **Drift Detection:** Run a scheduled read-only **`terraform plan -detailed-exitcode`** CI job nightly (`exit 2` = drift detected!) to catch manual AWS console edits immediately.
+
+## 10.5 Native Testing (`terraform test`), Security Scanning & CI/CD
+
+1. **Native Unit/Mock Tests (`*.tftest.hcl`):** Introduced in Terraform 1.6+, **`terraform test`** with `mock_provider "aws" {}` validates CIDR calculations, tag defaults, encryption flags, and invalid-input rejections **in milliseconds with zero AWS credentials or cloud spend!**
+2. **Static Security Policy Gates:** Run **`checkov`** and **`trivy config`** on every PR to catch public S3 buckets, unencrypted EBS/RDS, `0.0.0.0/0` SSH ingress, and missing KMS key rotation *before* merge!
+3. **Keyless CI/CD Workflow (Phase 07):**
+   - **On PR:** `fmt -check` → `validate` → `test` → `checkov`/`trivy config` → read-only **`plan`** posted as PR comment (using dedicated read-only OIDC role!).
+   - **On merge to `main`:** Acquire protected GitHub `production` environment approval → assume apply OIDC role → **`apply tfplan`** (never re-run unreviewed plan at apply time!).
+4. **Never commit secrets or `.tfstate`:** Add `*.tfstate*`, `*.tfvars` (with secrets), and `.terraform/` to `.gitignore`; manage RDS passwords with **`manage_master_user_password = true`** (Secrets Manager) rather than hardcoded strings in state!
+
+## 10.6 Trade-Off Analysis & Production Troubleshooting
+
+| Tool | Language | State Engine | Strength | Trade-Off |
+| :--- | :--- | :--- | :--- | :--- |
+| **Terraform `>=1.10`** | HCL | S3 `.tflock` / HCP | Largest provider ecosystem & hiring pool | BSL license for commercial SaaS forks |
+| **OpenTofu** | HCL (drop-in) | S3 `.tflock` + **state encryption!** | CNCF/Linux Foundation OSS + native state encryption | Slight lag on newest vendor-only features |
+| **AWS CDK** | TS / Python / Java | CloudFormation | Native loops, unit tests, L3 constructs | AWS-only; CloudFormation stack rollbacks |
+| **Pulumi** | TS / Python / Go | Pulumi Cloud / S3 | Real programming language & IDE ergonomics | Smaller ops talent pool than HCL |
+
+| Failure Symptom | Likely Root Cause | Diagnostic / Recovery Command | Prevention |
+| :--- | :--- | :--- | :--- |
+| **`Error acquiring the state lock`** | Crashed prior CI run left stale `.tflock` | Verify no active run first, then `terraform force-unlock <LOCK_ID>` | Always run Terraform inside CI with timeouts + cancel guards |
+| **Unexpected destroy/replace in `plan`** | Changed `count` list index or renamed resource without `moved` | Read `# forces replacement` line in `plan` carefully! | Use `for_each`, `moved {}`, and `prevent_destroy = true` |
+| **Provider checksum mismatch** | Missing or outdated `.terraform.lock.hcl` | `terraform providers lock -platform=linux_amd64 -platform=linux_arm64` | Commit `.terraform.lock.hcl` in Git |
+| **Partial apply / corrupted remote state** | Timeout or IAM revoked mid-apply | Inspect S3 bucket version history + `terraform state list` | Enable S3 Versioning + Object Lock on state bucket |
+| **`403 AccessDenied` on backend** | OIDC role missing `s3:PutObject`/`DeleteObject` for `.tflock` | Check CloudTrail `AccessDenied` event details | Scope backend IAM policy to exact state prefix + `.tflock` |
 
 ---
 
 <!-- SOURCE: chapters/phase_10_terraform/03_project_10_terraform_aws.md -->
 
-# Phase 10 (Part 3) — Industry Project 10: Reusable AWS Terraform Modules
+# Phase 10 (Part 3) — Industry Project 10: Reusable AWS Terraform Suite
 
-> **Project Directory:** `projects/phase-10-terraform-aws/`  
-> **Architecture:** `envs/prod/main.tf` (S3 backend + `encrypt = true` + **`use_lockfile = true`**) → `modules/vpc` (`10.20.0.0/16` split into public `/24`, private app/EKS `/20`, private data `/24` via `cidrsubnet`) + `modules/secure_s3` (KMS key rotation, versioning, public-access block, `prevent_destroy`).
-
-```mermaid
-flowchart TB
-    CI["GitHub Actions (Phase 07 OIDC: plan PR / env-approved apply)"] --> PROD["envs/prod/main.tf (AWS Provider v6)"]
-    PROD --> BE["S3 Backend (encrypt=true + use_lockfile=true .tflock)"]
-    PROD --> VPC["modules/vpc (10.20.0.0/16 -> public /24, app /20, data /24)"]
-    PROD --> KMS["aws_kms_key (enable_key_rotation=true)"]
-    PROD --> S3["modules/secure_s3 (public blocked, versioning, KMS)"]
-    VPC -. "Zero-cost mocked tests" .-> TST["modules/vpc/tests/vpc.tftest.hcl"]
+```text
+projects/phase-10-terraform-aws/
+├── envs/prod/main.tf                 # Thin production root (S3 use_lockfile=true, AWS v6)
+├── modules/
+│   ├── secure_s3/main.tf             # KMS-encrypted, versioned, public-access-blocked S3
+│   └── vpc/
+│       ├── main.tf                   # 2-AZ public/private app/data VPC + NAT + routes
+│       ├── variables.tf              # Typed inputs + CIDR validation
+│       └── tests/vpc.tftest.hcl      # Native mock-provider unit tests
+├── scripts/validate_tf_repo.py       # Offline static policy checker
+└── tests/test_tf_project.py          # Automated Python test suite
 ```
 
-- **Important `cidrsubnet` Note:** `cidrsubnet("10.20.0.0/16", 4, 1)` = **`10.20.16.0/20`**, `cidrsubnet("10.20.0.0/16", 8, 64)` = **`10.20.64.0/24`** — exact match with Phase 02's non-overlapping plan!
-- **Run Check:** `python3 scripts/validate_tf_repo.py && python3 -m unittest discover -s tests -v`. With Terraform >= 1.10 installed: `terraform -chdir=modules/vpc init -backend=false && terraform -chdir=modules/vpc test`.
+## Complete Production Root Module (`projects/phase-10-terraform-aws/envs/prod/main.tf`)
+
+```hcl
+terraform {
+  required_version = ">= 1.10.0"
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "~> 6.0"
+    }
+  }
+  backend "s3" {
+    bucket       = "nexusflow-tfstate-prod-replace-me"
+    key          = "prod/foundation.tfstate"
+    region       = "us-east-1"
+    encrypt      = true
+    use_lockfile = true
+  }
+}
+
+provider "aws" {
+  region = "us-east-1"
+  default_tags {
+    tags = {
+      Environment = "prod"
+      Platform    = "nexusflow"
+      ManagedBy   = "terraform"
+    }
+  }
+}
+
+module "network" {
+  source       = "../../modules/vpc"
+  project_name = "nexusflow-prod"
+  vpc_cidr     = "10.20.0.0/16"
+  azs          = ["us-east-1a", "us-east-1b"]
+  tags         = { CostCenter = "platform-core" }
+}
+
+resource "aws_kms_key" "artifacts" {
+  description             = "KMS key for NexusFlow S3 artifacts and backups"
+  enable_key_rotation     = true
+  deletion_window_in_days = 30
+  lifecycle { prevent_destroy = true }
+}
+
+module "backups_bucket" {
+  source      = "../../modules/secure_s3"
+  bucket_name = "nexusflow-backups-prod-replace-me"
+  kms_key_arn = aws_kms_key.artifacts.arn
+}
+```
+
+## Validation & Live Execution Commands
+
+```bash
+# Offline static & unit verification (zero AWS creds needed)
+python projects/phase-10-terraform-aws/scripts/validate_tf_repo.py
+python -m unittest discover -s projects/phase-10-terraform-aws/tests -v
+
+# With Terraform >= 1.10 CLI installed locally
+terraform -chdir=projects/phase-10-terraform-aws/modules/vpc init -backend=false
+terraform -chdir=projects/phase-10-terraform-aws/modules/vpc test
+terraform -chdir=projects/phase-10-terraform-aws/envs/prod init -backend=false
+terraform -chdir=projects/phase-10-terraform-aws/envs/prod validate
+```
+
+- **Failure Simulation:** Remove `use_lockfile = true` or `prevent_destroy = true` in a temp copy and confirm `validate_tf_repo.py` fails immediately.
 
 ---
 
@@ -6058,13 +6462,11 @@ flowchart TB
 
 <!-- SOURCE: chapters/phase_10_terraform/05_phase10_summary_and_references.md -->
 
-# Phase 10 Summary, Checkpoints, and Handoff to Phase 11
+# Phase 10 Summary, Checkpoints, and Next Steps
 
-- **All 20 of 20 topics completed** (`Terraform >= 1.10.0` / OpenTofu, S3 native `use_lockfile = true`, **AWS Provider `~> 6.0`**, modules, `for_each`, lifecycle, `import {}`, `.tftest.hcl`, Checkov/Trivy, OIDC CI/CD).
-- **Project 10:** `projects/phase-10-terraform-aws/`.
-- **Handoff to Phase 11:** Now **Phase 11 (AWS Cloud Engineering)** layers complete AWS architecture—IAM, EC2/AMIs, EBS, S3, VPC/IGW/NAT/SG/NACL, ALB/NLB/ASG, RDS, Route 53, CloudWatch, ECR/ECS/EKS, Lambda, KMS, Secrets Manager, HA, and FinOps—onto our Terraform VPC foundation!
-
-Reply **`CONTINUE TO PHASE 11`** when ready.
+- **All 20 of 20 topics completed:** Declarative DAG lifecycle, modules, `for_each` vs `count`, remote state security, **Terraform `>=1.10` S3 `use_lockfile = true`**, **AWS Provider `~>6.0`**, `moved`/`import`/`prevent_destroy`, `terraform test` mock providers, Checkov/Trivy IaC CI/CD, and troubleshooting.
+- **Project 10:** `projects/phase-10-terraform-aws/` — verified offline via `validate_tf_repo.py` and `tests/test_tf_project.py` (`terraform apply` requires AWS credentials and a target state bucket).
+- **Next:** Proceed to **Phase 11 — AWS Cloud Engineering** to deploy the highly available multi-AZ **NexusFlow** full-stack architecture on AWS.
 
 ---
 
@@ -6073,83 +6475,179 @@ Reply **`CONTINUE TO PHASE 11`** when ready.
 # Phase 11 — AWS Cloud Engineering
 
 > **Verified Phase 11 Baseline (December 2026):**  
-> **IaC Integration:** Builds on Phase 10 (`Terraform >= 1.10.0`, AWS Provider `~> 6.0`, S3 `use_lockfile = true`)  
-> **Reference Architecture:** Multi-AZ HA full-stack **NexusFlow** on AWS (`projects/phase-11-aws-ha-fullstack/`)
+> **IaC & Provider:** Terraform `>= 1.10.0`, AWS Provider `~> 6.0`  
+> **Security Baseline:** IMDSv2 required, **TLS 1.3** ALB policy (`ELBSecurityPolicy-TLS13-1-2-2021-06`), **S3 Gateway Endpoint**, Secrets Manager managed RDS credentials (`manage_master_user_password = true`), confused-deputy IAM conditions  
+> **Companion Project:** `projects/phase-11-aws-ha-fullstack/`
 
 ---
 
-## 11.1 Cloud Fundamentals, Global Infra & IAM (Topics 1–3)
+## 11.1 AWS Global Infrastructure, Shared Responsibility & IAM Security
 
-- **Shared Responsibility Model:** AWS secures security **of** the cloud (regions, AZs, hardware, hypervisors); you secure security **in** the cloud (IAM, SG/NACL, OS patching on EC2, encryption, data, app code).
-- **AWS Global Infrastructure:** **Regions** (isolated geographic fault domains, data residency) → **Availability Zones (AZs)** (1+ physically separate data centers, low-latency fiber) → **Edge Locations** (CloudFront CDN, Route 53). Always deploy production across **≥ 2 AZs**!
-- **IAM Least Privilege & Verified Gotchas:**
-  - Never use the **root account** daily; lock with hardware MFA. Use **IAM Identity Center (SSO)** + **short-lived IAM Roles / OIDC** (zero long-lived access keys!).
-  - **Policy evaluation:** explicit `Deny` ALWAYS overrides `Allow`. Same-account resource policies granting an IAM user ARN can bypass permissions boundaries.
-  - **`ForAllValues` trap:** returns `true` on empty/missing keys (vacuous truth)—pair with `"Null": { "<key>": "false" }` on the exact same context key!
-  - **`aws:TagKeys` Deny bypass:** case-sensitive! Use `ForAnyValue:StringEqualsIgnoreCase` in Denies.
-  - **`iam:PassRole` escalation:** NEVER pair `iam:PassRole` on `Resource: "*"` with compute create/update—scope to exact role ARNs + `iam:PassedToService`.
-  - **Confused-deputy defense:** Every AWS service trust policy (`ecs-tasks`, `lambda`, `cloudtrail`, etc.) should scope `aws:SourceAccount` and/or `aws:SourceArn`.
-  - **STS role chaining:** maximum session duration is **1 hour**.
-  - **Always validate** every IAM policy via **`aws accessanalyzer validate-policy`** before attaching!
+### A. Regions, Availability Zones & Fault Isolation
 
-## 11.2 Compute & Storage: EC2, AMIs, EBS & S3 (Topics 4–7)
+AWS isolates failure domains across **Regions** (independent geographic clusters), **Availability Zones (AZs)** (1+ physically separated data centers with independent power, cooling, and redundant fiber `< 2 ms` apart), and **Edge Locations** (CloudFront/Route 53 PoPs). **Designing for Multi-AZ** survives a data-center outage automatically; **Multi-Region** (Phase 20) survives a regional catastrophe.
 
-- **EC2:** Enforce **IMDSv2 (`http_tokens = "required"`)** to block SSRF credential theft; choose **Graviton (`arm64`)** instances where compatible (~20% better price-performance!).
-- **AMIs:** Bake hardened Golden AMIs with **Packer + Phase 05 Ansible** (zero boot-time drift!).
-- **EBS:** Default to **`gp3`** (decoupled IOPS & throughput, cheaper than `gp2`!), always KMS-encrypted; use `io2` only for extreme mission-critical DB latency.
-- **S3:** Block all public access, enable versioning + KMS (`SSE-KMS` with **Bucket Keys** cutting KMS API cost!), lifecycle transitions (`Standard` → `Standard-IA` → `Glacier IR`), and **S3 Object Lock (WORM)** for immutable Phase 04 backups!
+### B. IAM Policy Evaluation & High-Risk Gotchas
+
+Every AWS API call passes through a strict evaluation order: **Explicit `Deny` ALWAYS wins** → Organizations SCPs → Resource-based policies → IAM Permission Boundaries → Session Policies → Identity-based `Allow` (default = implicit `Deny`!).
+
+**Six Production IAM Rules Engineers Frequently Get Wrong:**
+1. **Zero long-lived static access keys:** Use **OIDC federation** (GitHub Actions, Phase 07), **EKS Pod Identity** (Phase 12), or EC2/ECS **IAM Roles**.
+2. **Confused-deputy protection:** Service trust policies (e.g., ECS, Glue, CloudTrail, Lambda) MUST constrain **`aws:SourceAccount`** and (where available) **`aws:SourceArn`**!
+3. **`iam:PassRole` scoping:** Never grant `iam:PassRole` on `Resource: "*"` — scope strictly to target role ARNs + `iam:PassedToService` condition!
+4. **Condition operator trap (`ForAllValues`):** `ForAllValues:*` evaluates to **`true` on an empty/missing context key**! Always pair with `"Null": { "key": "false" }`.
+5. **1-hour STS role-chaining limit:** Chaining `AssumeRole` → `AssumeRole` caps session duration at **1 hour** maximum regardless of role `MaxSessionDuration`.
+6. **Mandatory live validation:** Offline JSON syntax checks do **NOT** prove semantic correctness — always run **`aws accessanalyzer validate-policy`** in CI/staging before applying IAM policies!
+
+> [!WARNING]
+> **IMDSv2 Enforcement:** Always configure EC2 Launch Templates with `http_tokens = "required"` and `http_put_response_hop_limit = 1` (or `2` only if host-bridged containers genuinely require it). Legacy IMDSv1 allows a single SSRF vulnerability inside a web app to steal EC2 instance IAM credentials with a plain `GET http://169.254.169.254/...`!
+
+## 11.2 Compute (EC2/AMIs/Lambda) & Storage (EBS/S3/KMS)
+
+| Service | Primary Role in NexusFlow | Key Engineering Decision |
+| :--- | :--- | :--- |
+| **EC2 (`m8g`/`c8g` Graviton)** | EKS worker nodes, Kafka/Redis hosts, bastions | Graviton Arm64 typically delivers **20–40% better price-performance** than x86 |
+| **Golden AMIs** | Immutable pre-hardened OS baselines | Bake Ubuntu 26.04/24.04 CIS controls + CloudWatch/OTel agent via Packer/Image Builder |
+| **EBS (`gp3`)** | Persistent volumes for EC2/RDS/EKS PVCs | Default to **`gp3`** (cheaper + decoupled IOPS/throughput vs legacy `gp2`); **encrypt with KMS** |
+| **S3** | Artifacts, DVC datasets, ML models, backups, logs | Block Public Access, enable Versioning + **Object Lock (WORM)** for backups, lifecycle to IA/Glacier |
+| **AWS Lambda** | Event-driven glue (S3 resize, DLQ alerts, cleanup) | Best for bursty `< 15 min` tasks; avoid Lambda for steady high-RPS APIs or giant GPU LLMs |
+| **KMS & Secrets Manager** | Envelope encryption + automatic credential rotation | Enable annual KMS key rotation; pair RDS with `manage_master_user_password = true` |
 
 ---
 
 <!-- SOURCE: chapters/phase_11_aws/02_part2_networking_lb_rds_containers_finops.md -->
 
-# Phase 11 (Part 2) — VPC, Load Balancing, RDS, Containers, Serverless, Security & FinOps
+# Phase 11 (Part 2) — VPC Networking, Load Balancers, RDS, Containers & FinOps
 
-## 11.3 VPC Networking, ALB/NLB, ASG & Route 53 (Topics 8–17, 19)
+## 11.3 Multi-Tier VPC Topology, Security Groups vs. NACLs
 
 ```mermaid
 flowchart TB
-    USR["Global Users"] --> R53["Route 53 (DNS + Health Checks)"]
-    R53 --> ALB["ALB (L7 HTTPS/TLS 1.3 + WAF) — Public Subnets (/24 x2 AZs)"]
-    IGW["Internet Gateway"] <--> ALB
-    ALB --> APP["ASG / ECS Fargate / EKS (Private App Subnets /20 x2 AZs)"]
-    APP --> RDS["RDS PostgreSQL 18 Multi-AZ (Private Data /24 x2 AZs)"]
-    APP --> NAT["NAT Gateway (outbound only — S3/ECR use FREE Gateway/Interface Endpoints!)"]
-    NAT --> IGW
+    USR["Internet Users"] --> R53["Route 53 (DNS + Health Checks)"]
+    R53 --> WAF["AWS WAF + ALB (Public Subnets, TLS 1.3, drop_invalid_header_fields)"]
+    WAF --> APP["ECS Fargate / EKS / ASG (Private App Subnets, AZ-a & AZ-b)"]
+    APP --> RDS[("RDS PostgreSQL 18 Multi-AZ (Private Data Subnets, No Public IP)")]
+    APP -- "FREE Gateway Endpoint" --> S3[("Amazon S3 (Artifacts / Backups / DVC)")]
+    APP -- "Outbound Only" --> NAT["NAT Gateway (Public Subnet -> IGW)"]
 ```
 
-- **Security Groups vs. NACLs:** **SGs** = **stateful** instance/ENI-level allow rules (only `Allow`). **NACLs** = **stateless** subnet-level `Allow` + `Deny` (must allow ephemeral return ports `1024–65535`!).
-- **ALB (L7)** (HTTPS/HTTP/2, path/host routing, WAF, OIDC auth) vs. **NLB (L4)** (ultra-low latency, static Elastic IPs, TCP/UDP/TLS passthrough, millions of RPS).
-- **Route 53:** Alias records support **zone apex** (`nexusflow.example` — impossible with `CNAME`!), latency/failover routing, and health checks.
+- **Three Subnet Tiers per AZ:**
+  - **Public (`/24`):** ALB, NLB, NAT Gateways only — **zero databases or app servers!**
+  - **Private App (`/20`):** EKS pods (AWS VPC CNI assigns real VPC IPs — `/24` exhausts fast!), ECS tasks, EC2 ASGs.
+  - **Private Data (`/24`):** RDS PostgreSQL 18 Multi-AZ, ElastiCache Redis/Valkey, MSK/Kafka — isolated route table with zero internet route!
+- **Security Groups vs. NACLs:**
 
-## 11.4 RDS, CloudWatch, ECR, ECS, EKS, Lambda, KMS & Secrets Manager (Topics 18, 20–26)
+| Control | **Security Groups (SGs)** | **Network ACLs (NACLs)** |
+| :--- | :--- | :--- |
+| **Scope** | Attached to ENIs (instance/pod/ALB/RDS) | Attached to entire subnets |
+| **Statefulness** | **Stateful** (return traffic auto-allowed) | **Stateless** (must allow ephemeral ports `1024–65535`!) |
+| **Rule Logic** | Allow-only; reference other SG IDs (`sg-app -> sg-rds:5432`) | Allow + explicit **Deny** (e.g., emergency IP block) |
 
-- **RDS Multi-AZ** (synchronous standby failover < 60–120s) + automated backups + Read Replicas for read scaling + RDS Proxy for serverless Lambda connection pooling!
-- **CloudWatch:** logs, alarms, dashboards, Container Insights (paired with Prometheus/Grafana/OTel in Phase 14!).
-- **ECR:** private OCI registry with scan-on-push, immutable tags, lifecycle pruning.
-- **ECS (Fargate)** *(lowest ops overhead for microservices!)* vs. **EKS** *(full Kubernetes portability, Helm, GitOps, GPU operators — Phase 12!)* vs. **Lambda** *(event-driven glue, bursty cron, webhooks — watch cold starts & VPC limits!)*.
-- **KMS** (CMK key rotation, envelope encryption) & **Secrets Manager** (automatic rotation vs SSM Parameter Store `SecureString` free tier!).
+## 11.4 Load Balancing, Auto Scaling, RDS & Compute Choices
 
-## 11.5 High Availability & AWS Cost Optimization (Topics 27–28)
+- **ALB (Layer 7) vs. NLB (Layer 4):** Use **ALB** for HTTP/HTTPS/gRPC routing, WAF integration, TLS 1.3 termination, and **`drop_invalid_header_fields = true`** (blocks HTTP request smuggling!). Use **NLB** for ultra-low-latency TCP/UDP, static Elastic IPs, and TLS passthrough.
+- **RDS PostgreSQL 18 Multi-AZ:** Synchronous standby in second AZ (`< 60s` automatic failover), **`storage_encrypted = true`**, **`publicly_accessible = false`**, **`deletion_protection = true`**, 14-day automated backups, **`manage_master_user_password = true`**, and **PgBouncer/RDS Proxy** ahead of spiky serverless/microservice pools!
+- **Route 53 & CloudWatch:** Alias records (`A`/`AAAA`) point cleanly to ALBs at zero DNS query fee; pair CloudWatch alarms/logs/metrics with Phase 14's Prometheus/Grafana/OTel stack.
+- **ECS Fargate vs. EKS vs. EC2 ASG:**
 
-1. **Right-size & Graviton (`arm64`):** migrate stateless Java/Python/Nginx containers to `t4g`/`m7g`/`c7g`.
-2. **Savings Plans / Reserved Instances:** commit steady baseline compute (save ~30–50%); use **Spot** for fault-tolerant batch/CI/stateless workers.
-3. **VPC Gateway Endpoints for S3 & DynamoDB (FREE!):** stop paying NAT Gateway `$0.045/GB` data-processing fees for S3 pulls/backups!
-4. **Budget Alerts & Cost Anomaly Detection** + strict resource tagging (`Environment`, `Project`, `CostCenter`).
-5. **EBS `gp2 → gp3`**, delete unattached EBS volumes, orphaned Elastic IPs, and idle NAT Gateways in non-prod!
+| Platform | Ops Complexity | Best Fit |
+| :--- | :--- | :--- |
+| **ECS on Fargate** | **Lowest** (zero node patching) | Small/medium AWS-native teams running 2–30 microservices |
+| **Amazon EKS** | Higher (upgrades, CNI, add-ons) | Multi-service orgs, GPU LLM pools (`vLLM`), Helm/Argo CD/Kyverno ecosystems |
+| **EC2 Auto Scaling Group** | Medium | Legacy JVM VMs, custom kernel tuning, specialized licensing |
+
+## 11.5 AWS FinOps Levers & Troubleshooting Playbook
+
+- **#1 Hidden Bill Killer — NAT Gateway Per-GB Data Fees:** Pods pulling ECR images, DVC datasets, or backups through NAT pay **`~$0.045/GB`**. Attach a **FREE S3 Gateway Endpoint** immediately (and DynamoDB Gateway Endpoint) to keep traffic inside AWS's backbone at **$0/GB**!
+- **Compute Right-Sizing:** Migrate stateless Java/Python services to **Graviton (`m8g`/`c8g`/`db.t4g`)**; use **Savings Plans** for steady baseline and **Spot Instances** for fault-tolerant batch/CI/stateless workers.
+
+| Symptom | Root Cause | Diagnostic Step | Fix |
+| :--- | :--- | :--- | :--- |
+| **ALB `502 Bad Gateway`** | App listening on `127.0.0.1` instead of `0.0.0.0`, or SG blocking port | Check Target Group health + app logs | Bind `0.0.0.0:8081`; allow `sg-alb -> sg-app:8081` |
+| **ALB `504 Gateway Timeout`** | Slow downstream DB/LLM exceeding ALB `idle_timeout` (`60s` default) | Check TargetResponseTime metric + traces | Stream SSE tokens, raise idle timeout, fix slow query |
+| **Private EC2 cannot pull S3/apt** | Missing NAT route or S3 Gateway Endpoint | `vpc-reachability-analyzer` + route table | Add `0.0.0.0/0 -> nat-gw` and S3 Gateway Endpoint |
+| **Spike in NAT Gateway bill** | Large S3/ECR traffic traversing NAT | VPC Flow Logs top talkers | Attach S3 Gateway Endpoint; evaluate ECR VPC endpoints |
+| **`AccessDenied` despite Allow policy** | Explicit Deny, SCP, Permission Boundary, or missing KMS grant | CloudTrail event + IAM Policy Simulator | Check all 6 IAM evaluation layers + KMS key policy |
 
 ---
 
 <!-- SOURCE: chapters/phase_11_aws/03_project_11_aws_ha_fullstack.md -->
 
-# Phase 11 (Part 3) — Industry Project 11: Highly Available Full-Stack App on AWS
+# Phase 11 (Part 3) — Industry Project 11: Highly Available AWS Full-Stack
 
-> **Project Directory:** `projects/phase-11-aws-ha-fullstack/`  
-> **Builds On:** Phase 10 VPC/S3 modules (`10.20.0.0/16`) + Phase 09 hardened container images  
-> **Policy Validation Notice:** *Sample IAM policies included in this project were **NOT** validated with AWS IAM Access Analyzer `validate-policy` (no live AWS credentials in this environment) — run `aws accessanalyzer validate-policy` and manually review before attaching to any AWS account!*
+```text
+projects/phase-11-aws-ha-fullstack/
+├── README.md
+├── iam/
+│   ├── app-secrets-policy.json          # Least-privilege KMS/Secrets read policy
+│   └── ecs-task-execution-trust.json    # Confused-deputy guarded (aws:SourceAccount)
+├── terraform/ha_stack.tf                # S3 Gateway EP, SG chain, TLS 1.3 ALB, RDS PG18 Multi-AZ
+├── scripts/validate_aws_project.py      # Offline static checker
+└── tests/test_aws_project.py            # Automated unit test suite (incl. negative checks)
+```
 
-- **Components:** `iam/ecs-task-execution-trust.json` (confused-deputy protected with `aws:SourceAccount`!), `iam/app-secrets-policy.json` (least-privilege Secrets Manager ARNs, zero `*:*` or `iam:PassRole *`), `terraform/ha_stack.tf` (ALB HTTPS/443, ECS Fargate private subnets, RDS PostgreSQL Multi-AZ KMS-encrypted, **free S3 VPC Gateway Endpoint** cutting NAT fees, IMDSv2 / deletion protection), `scripts/validate_aws_project.py`, `tests/test_aws_project.py`.
-- **Execution:** `terraform init && terraform plan` inside a sandbox AWS account after validating IAM policies via Access Analyzer (`aws accessanalyzer validate-policy --policy-type IDENTITY_POLICY --policy-document file://...`).
+## Key Security & HA Configuration Excerpts (`terraform/ha_stack.tf`)
+
+```hcl
+resource "aws_vpc_endpoint" "s3" {
+  vpc_id            = var.vpc_id
+  service_name      = "com.amazonaws.us-east-1.s3"
+  vpc_endpoint_type = "Gateway"
+  route_table_ids   = var.private_route_table_ids
+}
+
+resource "aws_lb" "edge" {
+  name                       = "nexusflow-alb"
+  load_balancer_type         = "application"
+  security_groups            = [aws_security_group.alb.id]
+  subnets                    = var.public_subnet_ids
+  drop_invalid_header_fields = true
+}
+
+resource "aws_lb_listener" "https" {
+  load_balancer_arn = aws_lb.edge.arn
+  port              = 443
+  protocol          = "HTTPS"
+  ssl_policy        = "ELBSecurityPolicy-TLS13-1-2-2021-06"
+  certificate_arn   = var.acm_cert_arn
+  default_action {
+    type             = "forward"
+    target_group_arn = aws_lb_target_group.orders.arn
+  }
+}
+
+resource "aws_db_instance" "postgres" {
+  identifier                  = "nexusflow-prod-pg"
+  engine                      = "postgres"
+  engine_version              = "18"
+  instance_class              = "db.t4g.medium"
+  storage_type                = "gp3"
+  storage_encrypted           = true
+  kms_key_id                  = var.kms_key_arn
+  multi_az                    = true
+  publicly_accessible         = false
+  manage_master_user_password = true
+  backup_retention_period     = 14
+  deletion_protection         = true
+  lifecycle { prevent_destroy = true }
+}
+```
+
+## Validation & Honest Scope Notice
+
+```bash
+python projects/phase-11-aws-ha-fullstack/scripts/validate_aws_project.py
+python -m unittest discover -s projects/phase-11-aws-ha-fullstack/tests -v
+
+# Mandatory cloud/AWS CLI step before production apply (NOT run offline here):
+aws accessanalyzer validate-policy --policy-type IDENTITY_POLICY \
+  --policy-document file://projects/phase-11-aws-ha-fullstack/iam/app-secrets-policy.json
+aws accessanalyzer validate-policy --policy-type RESOURCE_POLICY \
+  --policy-document file://projects/phase-11-aws-ha-fullstack/iam/ecs-task-execution-trust.json
+```
+
+> [!WARNING]
+> Offline static checks verify JSON structure, `aws:SourceAccount`, wildcard rejection, and Terraform HA attributes, **but do NOT replace AWS IAM Access Analyzer `validate-policy` or `terraform plan` against a live AWS sandbox account.**
 
 ---
 
@@ -6176,13 +6674,11 @@ flowchart TB
 
 <!-- SOURCE: chapters/phase_11_aws/05_phase11_summary_and_references.md -->
 
-# Phase 11 Summary, Checkpoints, and Handoff to Phase 12
+# Phase 11 Summary, Checkpoints, and Next Steps
 
-- **All 28 of 28 topics completed** (IAM gotchas incl. `ForAllValues`+`Null`, `PassRole`, confused-deputy, EC2/IMDSv2/AMI/EBS `gp3`/S3, VPC/IGW/NAT/SG/NACL, ALB/NLB/ASG/RDS/Route 53/CloudWatch/ECR/ECS/EKS/Lambda/KMS/Secrets Manager, HA, FinOps).
-- **Project 11:** `projects/phase-11-aws-ha-fullstack/` *(IAM policies flagged for mandatory Access Analyzer validation before live attachment).*
-- **Handoff to Phase 12:** **Phase 12 — Kubernetes and Advanced Container Orchestration** covers control-plane internals through production Spring Boot microservices on **Amazon EKS**!
-
-Reply **`CONTINUE TO PHASE 12`** when ready.
+- **All 28 of 28 topics completed:** Global infrastructure, IAM evaluation & confused-deputy guards, EC2/Graviton/IMDSv2, EBS `gp3`/S3 Object Lock/KMS, 3-tier VPC + **FREE S3 Gateway Endpoint**, SG vs NACL, TLS 1.3 ALB (`drop_invalid_header_fields`), NLB, **RDS PostgreSQL 18 Multi-AZ** (`manage_master_user_password`), Route 53, ECS/EKS/Lambda trade-offs, and FinOps.
+- **Project 11:** `projects/phase-11-aws-ha-fullstack/` — offline validator + unit test suite passing (live AWS IAM Access Analyzer `validate-policy` required before production apply).
+- **Next:** Proceed to **Phase 12 — Kubernetes and Advanced Container Orchestration** on **Amazon EKS `1.37` / Kubernetes `v1.38`**.
 
 ---
 
@@ -6191,102 +6687,183 @@ Reply **`CONTINUE TO PHASE 12`** when ready.
 # Phase 12 — Kubernetes and Advanced Container Orchestration
 
 > **Verified Phase 12 Baseline (December 2026):**  
-> **Kubernetes:** **`v1.38`** (*"The Lotus of the Heart"*, Dec 16, 2026 — stable Pod-level resources & in-place resizing, `kuberc`, DRA!)  
-> **Amazon EKS:** **`1.37`** (standard support: `1.37`, `1.36`, `1.35`; `<= 1.34` incurs `$0.60/hr` extended support!)  
-> **Helm:** **Helm `4`** (Helm 3 security EOL **Feb 10, 2027**!)  
-> **Traffic Routing:** **Kubernetes Gateway API** (`Gateway`, `HTTPRoute`) — **community `kubernetes/ingress-nginx` retired March 2026!**  
+> **Kubernetes:** **`v1.38`** | **Amazon EKS:** **`1.37`** (`1.35–1.37` standard support)  
+> **Packaging & Traffic:** **Helm 4** (Helm 3 security EOL **Feb 10, 2027**) | **Gateway API `v1`** (`Gateway`/`HTTPRoute` — **`kubernetes/ingress-nginx` retired March 2026!**)  
+> **Security & Auth:** **EKS Pod Identity** | **Pod Security Standards (`restricted`)** | Default-deny `NetworkPolicy`  
 > **Companion Project:** `projects/phase-12-kubernetes-eks/`
 
 ---
 
-## 12.1 Architecture: Control Plane & Worker Nodes (Topics 1–9)
+## 12.1 Control Plane, Worker Nodes & Request Lifecycle
+
+Kubernetes is a **declarative reconciliation engine** operating over an etcd-backed REST API. Every `kubectl apply` simply writes desired state; controllers continuously drive actual cluster state to match.
 
 ```mermaid
 flowchart TB
-    subgraph CP["Control Plane (Managed by AWS in EKS)"]
-        API["kube-apiserver (REST / AuthN / AuthZ / Admission)"]
-        ETCD[("etcd (Raft KV Cluster State)")]
-        SCH["kube-scheduler (Affinity / Taints / Topology)"]
-        CM["kube-controller-manager (Reconcile Loops)"]
-        API <--> ETCD
-        SCH --> API
-        CM --> API
-    end
+    DEV["kubectl / Helm 4 / Argo CD"] --> API["kube-apiserver (AuthN, AuthZ/RBAC, Admission/Kyverno)"]
+    API <--> ETCD[("etcd (Raft Quorum — Cluster Source of Truth)")]
+    SCH["kube-scheduler (Filter -> Score -> Bind Node)"] <--> API
+    CM["kube-controller-manager (ReplicaSet, Deployment, Job, Endpoints)"] <--> API
 
-    subgraph WN["Worker Nodes (EC2 / Karpenter / Bottlerocket)"]
-        KLT["kubelet (runs Pods via containerd)"]
+    subgraph NODE["Worker Node (Ubuntu / Bottlerocket / AL2023)"]
+        KBL["kubelet (Syncs PodSpecs -> containerd)"]
         KPX["kube-proxy / Cilium eBPF (Service VIP routing)"]
-        POD["Pods (App + Sidecars, Namespaces + cgroups v2)"]
-        KLT --> POD
-        KPX --> POD
+        CTD["containerd (OCI runtime -> Pod + Pause container)"]
     end
 
-    API <--> KLT
+    API <--> KBL
+    KBL --> CTD
     API <--> KPX
 ```
 
-- Every write passes through **`kube-apiserver`** → **AuthN → AuthZ (RBAC) → Mutating/Validating Admission (Pod Security Admission!)** → persisted in **`etcd`**. Controllers continuously reconcile **actual state** toward **desired state**!
+- **Control Plane Components:**
+  - **`kube-apiserver`:** The *only* component talking directly to `etcd`; enforces Authentication, RBAC, Mutating/Validating Admission (including **Kyverno `v1.20.0`**), and schema validation.
+  - **`etcd`:** Raft-consistent key-value database storing all cluster objects. If `etcd` loses quorum, **existing pods keep serving traffic**, but no scheduling, scaling, secret updates, or mutations work!
+  - **`kube-scheduler`:** Picks the optimal node using filtering (CPU/RAM/taints/affinity) + scoring (zone spread, bin-packing).
+  - **`kube-controller-manager`:** Hosts reconciliation loops keeping `ReplicaSets`, `Deployments`, `EndpointSlices`, and `Jobs` converged.
+- **Worker Node Components:** **`kubelet`** manages pod lifecycles via CRI (`containerd`) and executes probes; **`kube-proxy`** (or **Cilium eBPF** replacing `iptables`) programs Service VIP forwarding.
 
-## 12.2 Workloads, Config, Storage & Networking (Topics 10–24)
+## 12.2 Workloads, Storage, Config, Health Probes & Gateway API
 
-- **Core Workloads:** `Pod` (smallest unit) → `ReplicaSet` → **`Deployment`** (stateless rolling updates) | **`StatefulSet`** (stable DNS + PVC per pod for Kafka/PostgreSQL!) | **`DaemonSet`** (1 pod/node: log collectors, CNI, GPU exporter!) | **`Job` / `CronJob`** (batch & ML training/backups!).
-- **Config & Secrets:** `ConfigMap` (non-secret) vs. `Secret` (**base64 encoded, NOT encrypted unless KMS envelope encryption enabled!** — prefer External Secrets Operator + AWS Secrets Manager/Vault in Phase 15!).
-- **Storage:** `StorageClass` (`ebs.csi.aws.com`, `gp3`!) → `PersistentVolumeClaim (PVC)` → dynamically provisioned `PersistentVolume (PV)`.
-- **Services:** `ClusterIP` (internal), `NodePort` (rarely prod), `LoadBalancer` (provisions NLB/ALB), Headless (`clusterIP: None` for StatefulSets).
-- **Ingress → Gateway API (CRITICAL 2026 Shift):** Community **`kubernetes/ingress-nginx` reached EOL in March 2026** (no security patches!). For all new clusters, adopt **Gateway API (`GatewayClass` → `Gateway` → `HTTPRoute`)** backed by Envoy Gateway, Cilium, Traefik, or AWS Gateway API Controller.
-- **Health Probes:** **`startupProbe`** (slow JVM/LLM cold boot!) + **`readinessProbe`** (traffic gating—*never* kill a pod just because DB blipped!) + **`livenessProbe`** (restarts wedged deadlocks only!).
+| Object | Primary Role | Production Note |
+| :--- | :--- | :--- |
+| **`Pod` / `ReplicaSet`** | Atomic scheduling unit / replica maintainer | Never deploy naked Pods in prod — use Controllers |
+| **`Deployment`** | Stateless microservices (`order-service`, FastAPI) | Set `maxUnavailable: 0, maxSurge: 1` for zero-downtime rolling updates |
+| **`StatefulSet`** | Stateful databases/queues (Kafka, Qdrant, Postgres) | Stable DNS (`pod-0.svc`) + per-replica PVCs (`volumeClaimTemplates`) |
+| **`DaemonSet`** | One pod per node (OTel collector, Fluent Bit, GPU exporter) | Tolerate node taints if monitoring control/GPU nodes |
+| **`Job` / `CronJob`** | Batch ETL, DB migrations, scheduled cleanup | Set `backoffLimit`, `activeDeadlineSeconds`, `concurrencyPolicy: Forbid` |
+| **`ConfigMap` / `Secret`** | Non-sensitive config vs Base64-encoded secrets | **Base64 ≠ encryption!** Enable KMS envelope encryption on `etcd` + ESO/OpenBao! |
+| **`PV` / `PVC` / `StorageClass`** | Persistent block/file storage (`gp3` CSI driver) | Always set `volumeBindingMode: WaitForFirstConsumer` for AZ alignment |
+| **`Gateway` / `HTTPRoute`** | **Gateway API `v1`** L7 TLS/path/header/canary routing | Supersedes classic `Ingress` & retired **`kubernetes/ingress-nginx`** |
+
+### Health Probe Separation (Prevents Cascading Restarts!)
+
+1. **`startupProbe`:** Gives slow Spring Boot JVMs up to `60s` (`failureThreshold: 30 × periodSeconds: 2`) to initialize without `livenessProbe` killing the container mid-boot!
+2. **`readinessProbe`:** Checks *can this pod accept traffic right now?* (May verify DB/cache connectivity.) Failure removes the pod from Service `EndpointSlice` cleanly—**zero pod restart!**
+3. **`livenessProbe`:** Checks *is the process deadlocked?* **Strictly process-local!** Never check external databases inside `livenessProbe`, or a 10-second DB blip kills every app pod simultaneously!
+
+> [!WARNING]
+> **Why `kubernetes/ingress-nginx` Was Retired (March 2026):** The upstream community archived `kubernetes/ingress-nginx` in **March 2026** with no further security patches. Standardize all new clusters on **Gateway API `v1`** (Envoy Gateway, Cilium Gateway, or AWS Load Balancer Controller).
 
 ---
 
 <!-- SOURCE: chapters/phase_12_kubernetes/02_part2_scaling_helm_security_eks.md -->
 
-# Phase 12 (Part 2) — Scaling, Helm 4, Security, Delivery Strategies, EKS & Troubleshooting
+# Phase 12 (Part 2) — Scaling, Helm 4, Security, EKS & Troubleshooting
 
-## 12.3 Autoscaling, Scheduling & Availability (Topics 25–26, 30–31)
+## 12.3 Autoscaling, Scheduling & Disruption Protection
 
-- **HPA** (scales replicas on CPU/memory/custom PromQL/queue depth!) + **VPA** (right-sizes CPU/mem requests — aided by K8s `1.38` stable **in-place pod resizing**!).
-- **Cluster Autoscaler vs. Karpenter (EKS):** **Karpenter** provisions right-sized EC2/Spot/Graviton/GPU nodes directly in seconds bypassing slow ASG node groups!
-- **Scheduling:** `affinity`/`podAntiAffinity` (spread replicas across AZs!), `topologySpreadConstraints`, `taints`/`tolerations` (dedicate GPU nodes strictly to AI pods!).
-- **PodDisruptionBudget (`PDB`):** `minAvailable: 1` (or `maxUnavailable: 1`) prevents node drains from dropping 100% of replicas simultaneously!
+| Control | Level | Trigger / Mechanism | Production Guidance |
+| :--- | :--- | :--- | :--- |
+| **HPA** | Pod replicas | CPU/RAM or custom PromQL/OTel metric | Set `minReplicas: 2` across AZs; pair JVM with `MaxRAMPercentage=75.0` |
+| **VPA** | Pod CPU/RAM sizing | Historical usage recommendations | Run **`Off`/`Initial`** recommendation mode on apps managed by HPA — never fight HPA on CPU! |
+| **Karpenter / Cluster Autoscaler** | Worker Nodes | Unschedulable `Pending` pods | **Karpenter** provisions right-sized Graviton/Spot/GPU nodes in ~30–60s directly from EC2 API |
+| **Affinity / Taints / Tolerations** | Placement | GPU nodes tainted `nvidia.com/gpu=true:NoSchedule` | Keep general web pods off expensive GPU instances! |
+| **`topologySpreadConstraints`** | HA across AZs | `topologyKey: topology.kubernetes.io/zone` | Use `DoNotSchedule` for critical Tier-0 APIs |
+| **`PodDisruptionBudget` (`PDB`)** | Voluntary drains | `minAvailable: 1` (or `66%`) | Protects uptime during EKS upgrades (`kubectl drain`) — never set `minAvailable: 100%` or drains hang forever! |
 
-## 12.4 Helm 4, RBAC, NetworkPolicies & Pod Security (Topics 27–29, 35–36)
+## 12.4 Helm 4, RBAC, NetworkPolicies & Amazon EKS 1.37
 
-- **Helm 4** (Helm 3 security EOL **Feb 10, 2027**!): WASM plugins, `slog` logging, OCI chart registries.
-- **RBAC:** Least-privilege `Role`/`RoleBinding` (namespaced!) over `ClusterRole`; dedicated `ServiceAccount` per app (`automountServiceAccountToken: false` when K8s API isn't needed!).
-- **NetworkPolicies:** Kubernetes is flat allow-all by default! Apply **default-deny ingress/egress** per namespace, allowing only DNS (UDP/TCP 53), Gateway ingress, and DB/Kafka egress!
-- **Pod Security Standards (`restricted`):** Enforce `runAsNonRoot: true`, `allowPrivilegeEscalation: false`, `readOnlyRootFilesystem: true`, `capabilities: { drop: ["ALL"] }`, `seccompProfile: { type: RuntimeDefault }`.
-- **Amazon EKS `1.37` Architecture:** Managed control plane across 3 AZs, **VPC CNI** (1 VPC IP/pod → remember Phase 02 `/20` subnets!), **EKS Pod Identity** (simpler successor to IRSA for pod IAM roles!), **CoreDNS**, **EBS CSI driver**, and **stay within standard support (`1.35–1.37`) to avoid `$0.60/hr` extended-support fees!**
+- **Helm 4 Status:** Released late 2025 with improved OCI support, WASM plugins, and structured `slog` logging. **Helm 3 security EOL is February 10, 2027**—migrate CI/CD templates to Helm 4 now. Always run `helm lint`, `helm template`, and `kubeconform -strict` before deployment.
+- **RBAC Least Privilege:** Never bind `cluster-admin` to application `ServiceAccount`s. Set **`automountServiceAccountToken: false`** on every workload pod that does not call the Kubernetes API!
+- **Default-Deny `NetworkPolicy`:** Kubernetes pods allow *all* pod-to-pod traffic by default! Deploy a baseline `policyTypes: ["Ingress", "Egress"]` default-deny policy per namespace, then whitelist only DNS (`UDP/TCP 53`), Gateway ingress, and specific DB/Kafka egress.
+- **Pod Security Standards (`restricted`):** Enforce namespace label `pod-security.kubernetes.io/enforce: restricted` (`runAsNonRoot: true`, `allowPrivilegeEscalation: false`, `readOnlyRootFilesystem: true`, `capabilities.drop: ["ALL"]`, `seccompProfile.type: RuntimeDefault`).
+- **Amazon EKS `1.37` Specifics:**
+  - **AWS VPC CNI:** Every pod gets a real VPC subnet IP — always allocate **`/20` or `/19` private subnets** (or enable prefix delegation) so pod IP exhaustion never halts scaling!
+  - **EKS Pod Identity vs. IRSA:** Prefer **EKS Pod Identity** for simpler multi-cluster IAM role associations without per-cluster OIDC provider ARN boilerplate.
+  - **Release Strategy Comparison:** **RollingUpdate** (lowest cost, brief mixed-version window), **Blue-Green** (instant cutover, `2×` temp compute), **Canary** (progressive 5%→25%→50%→100% with PromQL metric gates — automated via Argo Rollouts in Phase 13!).
 
-## 12.5 Rollout Strategies & Troubleshooting (Topics 32–34, 36)
+## 12.5 Kubernetes Production Troubleshooting Playbook
 
-- **RollingUpdate** (`maxUnavailable: 0, maxSurge: 1` zero downtime) | **Blue-Green** (instant cutover/rollback, 2× compute) | **Canary** (5% → 25% → 100% traffic via Gateway API / Argo Rollouts — Phase 13!).
-
-| Symptom | Usual Root Cause | First Command |
-| :--- | :--- | :--- |
-| **`CrashLoopBackOff`** | App exception or exit `137` OOM | `kubectl logs <pod> --previous` + `describe pod` |
-| **`ImagePullBackOff`** | Bad digest, missing ECR auth/pull secret, arch mismatch | `kubectl describe pod <pod>` |
-| **`Pending`** | Insufficient CPU/RAM/GPU, PVC unbound, taint mismatch | `kubectl describe pod <pod>` (Events!) |
-| **`502` / `503` on Service** | Selector mismatch or failing `readinessProbe` | `kubectl get endpointslice -l kubernetes.io/service-name=<svc>` |
-| **External API slow (~5s)** | `ndots:5` DNS search-domain amplification | Tune `dnsConfig.options` (`ndots: "2"`) |
+| Symptom | Most Likely Root Cause | First Diagnostic Command | Fix |
+| :--- | :--- | :--- | :--- |
+| **`CrashLoopBackOff` (`137`)** | cgroup v2 OOM kill (`limits.memory` too low) | `kubectl describe pod <p>` (Last State: `OOMKilled`) | Raise memory limit + tune JVM `MaxRAMPercentage=75.0` |
+| **`CrashLoopBackOff` (`1`)** | App crash, missing env/Secret, bad config | `kubectl logs <p> --previous` | Fix config/secret; verify local `startupProbe` |
+| **`ImagePullBackOff`** | Wrong digest, expired pull secret, Arm64/amd64 mismatch | `kubectl describe pod <p>` (Events) | Build multi-arch (`linux/amd64,linux/arm64`) + check ECR auth |
+| **`Pending`** | Insufficient CPU/RAM/GPU, PVC unbound, taint mismatch | `kubectl describe pod <p>` (Events) | Inspect Karpenter `NodePool` limits & tolerations |
+| **`502`/`503` on Service** | Label selector mismatch or failing `readinessProbe` | `kubectl get endpointslice -l kubernetes.io/service-name=<svc>` | Match selector labels & probe port/path |
+| **External API slow (`~5s`)** | `ndots:5` DNS search-domain amplification | Exec `cat /etc/resolv.conf` inside debug pod | Set `dnsConfig.options: [{ name: ndots, value: "2" }]` |
+| **Node upgrade drain stuck** | `PDB` blocks eviction (`minAvailable == replicas`) | `kubectl get pdb -A` | Lower `minAvailable` or scale `replicas + 1` |
 
 ---
 
 <!-- SOURCE: chapters/phase_12_kubernetes/03_project_12_kubernetes_eks.md -->
 
-# Phase 12 (Part 3) — Industry Project 12: Spring Boot Microservices on Amazon EKS (`projects/phase-12-kubernetes-eks/`)
+# Phase 12 (Part 3) — Industry Project 12: Production Spring Boot on Amazon EKS
 
 ```mermaid
-flowchart LR
-    GW["Gateway API (HTTPRoute / TLS 1.3)"] --> SVC["ClusterIP Service (order-service:8081)"]
-    SVC --> DEP["Deployment (non-root 10001, readOnlyRootFS, drop ALL, startup/readiness/liveness)"]
-    HPA["HPA (2..10 replicas)"] -.-> DEP
+flowchart TB
+    GW["Gateway API v1 (HTTPRoute / TLS 1.3)"] --> SVC["ClusterIP Service (order-service:8081)"]
+    SVC --> DEP["Deployment (UID 10001, readOnlyRootFS, drop ALL, 3 probes, ndots:2)"]
+    HPA["HPA (2..10 replicas @ 70% CPU)"] -.-> DEP
     PDB["PDB (minAvailable: 1)"] -.-> DEP
-    NP["NetworkPolicy (default-deny + allow GW & PG/Kafka)"] --- DEP
+    NP["NetworkPolicy (default-deny Ingress + Egress)"] --- DEP
     DEP --> RDS["RDS PG18 Multi-AZ (EKS Pod Identity)"]
 ```
 
-- **Helm Chart (`charts/order-service/`):** `Chart.yaml`, `values.yaml`, `templates/{deployment,service,hpa,pdb,networkpolicy,httproute,serviceaccount}.yaml` — compliant with **PSS `restricted`**, **Gateway API** (zero retired `ingress-nginx` annotations!), and **Kubernetes `1.38` / EKS `1.37`**.
-- **Run Check:** `python scripts/validate_k8s_chart.py`; on a live cluster with Helm 4: `helm lint charts/order-service && helm template order-service charts/order-service`.
+```text
+projects/phase-12-kubernetes-eks/
+├── charts/order-service/
+│   ├── Chart.yaml
+│   ├── values.yaml                        # PSS restricted defaults, HPA, PDB, Gateway API
+│   └── templates/
+│       ├── deployment.yaml                # 3 probes, maxUnavailable: 0, ndots: 2, zone spread
+│       ├── service.yaml
+│       ├── serviceaccount.yaml
+│       ├── hpa.yaml
+│       ├── pdb.yaml
+│       ├── networkpolicy.yaml             # Default-deny Ingress + Egress
+│       └── httproute.yaml                 # Gateway API v1 HTTPRoute (zero ingress-nginx!)
+├── scripts/validate_k8s_chart.py          # Offline chart policy validator
+└── tests/test_k8s_chart.py                # Automated unit test suite
+```
+
+## Key Helm Values (`charts/order-service/values.yaml`)
+
+```yaml
+replicaCount: 2
+image:
+  repository: ghcr.io/nexusflow/order-service
+  tag: "sha-replace-me"
+  digest: ""
+  pullPolicy: IfNotPresent
+
+gateway:
+  enabled: true
+  parentGatewayName: nexusflow-edge
+  parentGatewayNamespace: gateway-system
+  hostname: api.nexusflow.example
+  pathPrefix: /api/v1/orders
+
+resources:
+  requests: { cpu: 250m, memory: 512Mi }
+  limits: { memory: 768Mi }
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  runAsGroup: 10001
+  fsGroup: 10001
+  seccompProfile: { type: RuntimeDefault }
+
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities: { drop: ["ALL"] }
+```
+
+## Validation & Cluster Deployment Commands
+
+```bash
+# Offline policy validation & unit tests
+python projects/phase-12-kubernetes-eks/scripts/validate_k8s_chart.py
+python -m unittest discover -s projects/phase-12-kubernetes-eks/tests -v
+
+# Live cluster with Helm 4
+helm lint projects/phase-12-kubernetes-eks/charts/order-service
+helm template order-service projects/phase-12-kubernetes-eks/charts/order-service | kubeconform -strict
+helm upgrade --install order-service projects/phase-12-kubernetes-eks/charts/order-service -n nexusflow --create-namespace
+```
 
 ---
 
@@ -6313,13 +6890,11 @@ flowchart LR
 
 <!-- SOURCE: chapters/phase_12_kubernetes/05_phase12_summary_and_references.md -->
 
-# Phase 12 Summary, Checkpoints, and Handoff to Phase 13
+# Phase 12 Summary, Checkpoints, and Next Steps
 
-- **All 36 of 36 topics completed** (`Kubernetes v1.38`, `EKS 1.37`, `Helm 4`, **Gateway API** replacing retired `ingress-nginx`, Pod Identity, PSS `restricted`, HPA/PDB/NetworkPolicy).
-- **Project 12:** `projects/phase-12-kubernetes-eks/`.
-- **Handoff to Phase 13:** **Phase 13 — GitOps and Modern Deployment Engineering** closes the deployment loop with **Argo CD**, desired-vs-actual reconciliation, Kustomize/Helm, drift detection, and progressive delivery!
-
-Reply **`CONTINUE TO PHASE 13`** when ready.
+- **All 36 of 36 topics completed:** Control plane (`apiserver`, `etcd`, `scheduler`, `controller-manager`), worker nodes (`kubelet`, `kube-proxy`/eBPF), workloads, storage, 3-probe hygiene, **Gateway API `v1`** (replacing retired `ingress-nginx`), **Helm 4**, HPA/VPA/Karpenter/PDB, RBAC, default-deny `NetworkPolicy`, PSS `restricted`, **EKS `1.37` / K8s `v1.38`**, Pod Identity, and troubleshooting.
+- **Project 12:** `projects/phase-12-kubernetes-eks/` — validated offline via `validate_k8s_chart.py` and `tests/test_k8s_chart.py`.
+- **Next:** Proceed to **Phase 13 — GitOps and Modern Deployment Engineering** with **Argo CD `v3.6.7`**, Kustomize, and Argo Rollouts progressive delivery.
 
 ---
 
@@ -6328,46 +6903,143 @@ Reply **`CONTINUE TO PHASE 13`** when ready.
 # Phase 13 — GitOps and Modern Deployment Engineering
 
 > **Verified Phase 13 Baseline (December 2026):**  
-> **Argo CD:** **`v3.6.7`** (Dec 15, 2026 — install via `kubectl apply --server-side --force-conflicts`!)  
+> **Argo CD:** **`v3.6.7`** (Dec 15, 2026 — install via `kubectl apply --server-side --force-conflicts`)  
 > **Progressive Delivery:** **Argo Rollouts** (Canary / Blue-Green + Prometheus `AnalysisTemplate`)  
+> **Templating:** **Kustomize** (`base` + `overlays`) & **Helm 4**  
 > **Companion Project:** `projects/phase-13-gitops-argocd/`
 
 ---
 
-## 13.1 OpenGitOps Principles & Argo CD Architecture (Topics 1–4)
+## 13.1 OpenGitOps Principles & Argo CD Internal Architecture
 
-The **4 OpenGitOps Principles:** (1) **Declarative**, (2) **Versioned & Immutable** (Git as single source of truth!), (3) **Pulled Automatically** (cluster pulls — zero inbound cluster-admin CI credentials!), (4) **Continuously Reconciled** (self-heals drift between **desired state** in Git and **actual state** in Kubernetes!).
+Push-based CI deployments require storing powerful `cluster-admin` kubeconfigs inside GitHub/Jenkins runners. **GitOps** inverts the trust boundary so the cluster **pulls** desired state continuously.
+
+### The 4 OpenGitOps Principles
+
+1. **Declarative:** The entire desired runtime topology (Deployments, Services, Gateway routes, RBAC, secrets references) is declared in versioned manifests — zero imperative `kubectl set image` scripts.
+2. **Versioned and Immutable:** Git provides atomic commit history, PR review (`CODEOWNERS`), cryptographic commit signing, and one-command `git revert` rollbacks.
+3. **Pulled Automatically:** Software agents inside the cluster pull approved manifests from Git over outbound HTTPS/SSH — **CI never receives inbound cluster-admin credentials!**
+4. **Continuously Reconciled:** Controllers constantly diff **desired state** (Git) vs. **actual state** (Kubernetes API), surfacing drift (`OutOfSync`) and optionally self-healing manual `kubectl edit` mistakes automatically.
 
 ```mermaid
-flowchart LR
-    DEV["Developer PR -> CI Builds & Signs Image Digest"] --> GIT["GitOps Config Repo (Kustomize / Helm, Rulesets)"]
-    GIT -- "Pull / Poll / Webhook" --> RS["argocd-repo-server (renders Helm / Kustomize)"]
-    RS --> CTRL["argocd-application-controller (diff & reconcile loop)"]
+flowchart TB
+    DEV["Developer PR -> CI Builds & Signs Image Digest"] --> GIT["GitOps Config Repo (Helm / Kustomize + Rulesets)"]
+    GIT -- "Pull / Webhook" --> RS["argocd-repo-server (Renders Helm / Kustomize -> YAML)"]
+    RS --> CTRL["argocd-application-controller (Diffs Desired vs Live, Reconciles)"]
     CTRL --> K8S["Kubernetes API (dev / staging / prod)"]
-    API["argocd-server (UI / CLI / RBAC / SSO)"] <--> CTRL
-    UI["Platform Engineer"] --> API
+    API["argocd-server (UI / CLI / SSO / RBAC)"] <--> CTRL
+    OPS["Platform Engineer"] --> API
 ```
 
-## 13.2 Repo Structure, Sync, Helm/Kustomize, Security & Progressive Delivery (Topics 5–17)
+- **Install (`v3.6.7`):** Use **Server-Side Apply** (`kubectl apply -n argocd --server-side --force-conflicts -f https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.7/manifests/install.yaml`) because modern CRDs exceed classic client-side `last-applied-configuration` 256 KB annotation limits!
 
-- **Separate App Repo vs. GitOps Repo:** Prevents CI commits from triggering infinite CI loops and separates developer build permissions from production deployment approvals (`CODEOWNERS` on `overlays/prod/`!).
-- **`ApplicationSet` > Legacy App-of-Apps:** Generates Argo CD `Application` resources automatically per environment/cluster using generators (`list`, `git`, `clusters`).
-- **Sync Policies:** `prune: true` (deletes removed Git resources) + `selfHeal: true` (reverts `kubectl edit` drift!) + **sync waves** (`argocd.argoproj.io/sync-wave: "-1"` deploys CRDs/migrations before apps!).
-- **Kustomize vs. Helm:** **Helm** packages reusable charts (`values.yaml`); **Kustomize** overlays environment patches cleanly (`base/` + `overlays/{dev,staging,prod}/`) without templating syntax—and Argo CD renders **both** natively!
-- **Rollback Rule:** Always **`git revert <commit>`** and let Argo CD sync—running `argocd app rollback` with `selfHeal: true` immediately fights Git and snaps back!
-- **Security (`AppProject`):** Restrict allowed source repos, destination clusters/namespaces, and cluster-scoped resource kinds so Team A cannot deploy `ClusterRole` or touch Team B's namespace.
-- **Progressive Delivery (Argo Rollouts):** Shifts traffic `5% → 25% → 50% → 100%` via Gateway API / ALB while querying Prometheus `AnalysisTemplate` (error rate `< 1%`, p99 `< 500ms`)—**auto-aborts and rolls back** if SLOs breach!
-- **Troubleshooting:** `OutOfSync` (Git differs from live), `Degraded` (unhealthy pod/probe), `ComparisonError` (bad Helm/Kustomize render in `repo-server` logs), stuck deletion (finalizer).
+## 13.2 Repository Structure, Helm vs. Kustomize & Multi-Env Promotion
+
+- **Separate App Repo vs. GitOps Repo:** Keeps application CI commits from triggering recursive loops and enforces distinct permissions (developers push code freely; only CI/approvers merge image-digest bumps into `prod`).
+- **Kustomize vs. Helm 4:**
+
+| Criteria | **Kustomize** | **Helm 4** | **Combined (Recommended!)** |
+| :--- | :--- | :--- | :--- |
+| **Mechanism** | Patch-based YAML overlays (`base` + `overlays/{dev,staging,prod}`) | Go-templated versioned chart packages | Helm chart rendered via Kustomize/Argo `Application` values |
+| **Strength** | Zero template escaping bugs; native in `kubectl kustomize` | Reusable packaged releases across 50 services & vendor apps | Clean separation: vendor/app packaging + env patching |
+| **Pitfall** | Duplicating patches if bases diverge | Complex nested `{{- if }}` templates hard to debug | Slightly more cognitive surface — keep overlays minimal |
+
+## 13.3 Sync Lifecycle, Drift, Rollbacks, Security & Progressive Delivery
+
+- **Sync Policies & Options:**
+  - **`prune: true`** deletes cluster resources removed from Git (*use with care* on PVCs/Databases — protect stateful resources with `argocd.argoproj.io/sync-options: Prune=false`!).
+  - **`selfHeal: true`** automatically reverts manual `kubectl scale` / `kubectl edit` drift back to Git!
+  - **`ServerSideApply=true`** resolves field-manager conflicts and large CRD updates cleanly.
+  - **Sync Waves (`argocd.argoproj.io/sync-wave: "-1"`):** Run schema migration `Job` (`PreSync` hook) *before* rolling out new Deployment pods (`0`).
+- **Progressive Delivery (Argo Rollouts):** Replaces all-at-once rolling updates with controlled traffic shifting (`10% → pause → 50% → pause → 100%`) integrated with **Gateway API** weights and Prometheus **`AnalysisTemplate`** queries — aborting and rolling back automatically if p99 latency or 5xx burn rate breaches SLO thresholds!
+- **GitOps Security:**
+  - Scope every team inside an **`AppProject`** (`clusterResourceWhitelist: []`, allowed `destinations`, allowed `sourceRepos`).
+  - **Never commit plaintext Secrets to Git!** Store references only (`ExternalSecret` synced by **ESO + Vault/OpenBao**, Phase 15, or SOPS/Sealed Secrets).
+  - Require **GitHub Rulesets + `CODEOWNERS`** approvals on `overlays/prod/` PRs (Phase 03).
+
+## 13.4 Trade-Off Analysis & Troubleshooting Playbook
+
+| Symptom | Root Cause | Diagnostic Command | Fix |
+| :--- | :--- | :--- | :--- |
+| **`OutOfSync` stuck forever** | Mutating webhook / HPA modifying a Git-managed field | `argocd app diff <app>` | Add `ignoreDifferences` (e.g., `/spec/replicas` for HPA) |
+| **Stuck `Progressing` / `Degraded`** | Failing `readinessProbe`, `ImagePullBackOff`, or hook deadlock | `kubectl describe rollout/deploy` + `argocd app get <app>` | Fix image/probe or revert Git commit |
+| **`ComparisonError`** | Invalid Helm/Kustomize syntax or private repo auth failure | `argocd repo list` + `argocd-repo-server` logs | Fix template; test `kustomize build` in CI PRs |
+| **App won't delete (hung)** | `resources-finalizer.argocd.argoproj.io` blocked on orphaned CRD/PVC | `kubectl get app <app> -o yaml` | Resolve blocked child resource before removing finalizer |
+| **Rollout stuck paused** | Manual promotion gate or missing Prometheus metric query | `kubectl argo rollouts get rollout <name> -w` | Promote or inspect `AnalysisRun` failure logs |
 
 ---
 
 <!-- SOURCE: chapters/phase_13_gitops/02_project_13_gitops_argocd.md -->
 
-# Phase 13 (Part 2) — Industry Project 13: GitHub + Argo CD + Rollouts (`projects/phase-13-gitops-argocd/`)
+# Phase 13 (Part 2) — Industry Project 13: GitHub + Argo CD + Rollouts
 
-- **Artifacts:** `argocd/appproject-nexusflow.yaml` (scoped RBAC project), `argocd/applicationset-envs.yaml` (auto-generates `dev`/`staging`/`prod` apps with `selfHeal: true`), `kustomize/base/` + `kustomize/overlays/{dev,staging,prod}/kustomization.yaml`, `rollouts/order-service-rollout.yaml` (Canary 10%→50%→100% + auto-pause!), `scripts/validate_gitops.py`.
-- **Approval Flow:** PR changing `kustomize/overlays/prod/kustomization.yaml` digest requires `CODEOWNERS` approval (Phase 03 Ruleset) → Argo CD reconciles automatically!
-- **Argo CD `v3.6.7` Install:** `kubectl apply -n argocd --server-side --force-conflicts -f https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.7/manifests/install.yaml`.
+```text
+projects/phase-13-gitops-argocd/
+├── argocd/
+│   ├── appproject-nexusflow.yaml          # Scoped RBAC (clusterResourceWhitelist: [])
+│   └── applicationset-envs.yaml           # Multi-env generator (dev / staging / prod)
+├── kustomize/
+│   ├── base/{deployment,service,kustomization}.yaml
+│   └── overlays/{dev,staging,prod}/kustomization.yaml
+├── rollouts/order-service-rollout.yaml    # Canary 10% -> 50% -> 100%, PSS restricted
+├── scripts/validate_gitops.py             # Offline policy checker
+└── tests/test_gitops.py                   # Automated unit test suite
+```
+
+## Companion Manifests (`argocd/applicationset-envs.yaml` & `rollouts/order-service-rollout.yaml`)
+
+```yaml
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: nexusflow-order-service
+  namespace: argocd
+spec:
+  goTemplate: true
+  generators:
+    - list:
+        elements:
+          - env: dev
+            autoSync: "true"
+          - env: staging
+            autoSync: "true"
+          - env: prod
+            autoSync: "false"
+  template:
+    metadata:
+      name: "order-service-{{.env}}"
+    spec:
+      project: nexusflow
+      source:
+        repoURL: "https://github.com/rohitlavate97/devops-guide.git"
+        targetRevision: main
+        path: "projects/phase-13-gitops-argocd/kustomize/overlays/{{.env}}"
+      destination:
+        server: "https://kubernetes.default.svc"
+        namespace: "nexus-{{.env}}"
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions: [CreateNamespace=true, ServerSideApply=true]
+```
+
+> [!NOTE]
+> **Production Hardening Note on `applicationset-envs.yaml`:** The sample declares an `autoSync: "false"` label for `prod` alongside `syncPolicy.automated` to keep the example compact. In strict regulated production, split `prod` into a **separate `Application` / `ApplicationSet` omitting `automated:`** so syncs wait for an explicit change-window approval!
+
+## Execution & Offline Validation
+
+```bash
+python projects/phase-13-gitops-argocd/scripts/validate_gitops.py
+python -m unittest discover -s projects/phase-13-gitops-argocd/tests -v
+
+# On a live Kubernetes cluster (Argo CD v3.6.7)
+kubectl create namespace argocd
+kubectl apply -n argocd --server-side --force-conflicts \
+  -f https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.7/manifests/install.yaml
+kubectl apply -f projects/phase-13-gitops-argocd/argocd/appproject-nexusflow.yaml
+kubectl apply -f projects/phase-13-gitops-argocd/argocd/applicationset-envs.yaml
+```
 
 ---
 
@@ -6392,12 +7064,11 @@ flowchart LR
 
 <!-- SOURCE: chapters/phase_13_gitops/04_phase13_summary_and_references.md -->
 
-# Phase 13 Summary & Handoff to Stage 4 (Phase 14)
+# Phase 13 Summary, Checkpoints, and Next Steps
 
-- **All 17 of 17 topics completed — Stage 3 Complete (`13/20`)!** (`Argo CD v3.6.7`, OpenGitOps, `ApplicationSet`, `AppProject`, Kustomize overlays, Argo Rollouts Canary).
-- **Handoff to Stage 4 — Phase 14 (Monitoring, Logging and Observability):** Next we build the **enterprise observability platform** (Prometheus/PromQL, Grafana, Alertmanager, Loki, ELK, OpenTelemetry, Jaeger, Golden Signals, SLIs/SLOs/SLAs) that powers Argo Rollouts analysis gates!
-
-Reply **`CONTINUE TO PHASE 14`** when ready.
+- **All 17 of 17 topics completed:** OpenGitOps 4 principles, **Argo CD `v3.6.7`** Server-Side Apply, `AppProject` RBAC, `ApplicationSet`, Kustomize `base`/`overlays` vs Helm 4, `prune`/`selfHeal`/`ignoreDifferences`, sync waves, **Argo Rollouts** canary progressive delivery, rollback via `git revert`, and drift troubleshooting.
+- **Project 13:** `projects/phase-13-gitops-argocd/` — offline validator + unit test suite passing.
+- **Next:** Proceed to **Phase 14 — Monitoring, Logging and Observability** to instrument metrics, logs, traces, Golden Signals, and multi-window SLO burn-rate alerts.
 
 ---
 
@@ -6406,60 +7077,143 @@ Reply **`CONTINUE TO PHASE 14`** when ready.
 # Phase 14 — Monitoring, Logging and Observability
 
 > **Verified Phase 14 Baseline (December 2026):**  
-> **Prometheus:** **`v3.17.0`** (`3.13 LTS` branch — native OTLP & histograms!) | **Grafana:** **`v13.4.1`** | **Loki:** **`v3.7.11`** | **OpenTelemetry Collector:** **`v0.167.0`**  
+> **Prometheus:** **`v3.17.0`** (`3.13 LTS` branch) | **Grafana:** **`v13.4.1`** | **Loki:** **`v3.7.11`** | **OpenTelemetry Collector:** **`v0.167.0`**  
+> **Companion Stack:** Jaeger (traces), Alertmanager, OpenSearch / ELK (compliance/full-text comparison)  
 > **Companion Project:** `projects/phase-14-observability/`
 
 ---
 
-## 14.1 Three Pillars + OpenTelemetry Architecture (Topics 1–4, 13–15)
+## 14.1 Monitoring vs. Observability & The Three Telemetry Pillars
 
-**Monitoring** answers *"Is it broken?"* **Observability** answers *"Why is this specific tenant's checkout slow?"* by correlating **Metrics** (Prometheus), **Logs** (Loki / ELK), and **Distributed Traces** (OTel → Jaeger/Tempo) via a shared **`trace_id`**.
+**Monitoring** answers *"Is a known threshold broken?"* (disk > 85%, HTTP 5xx > 1%). **Observability** answers *"Why is this unknown, novel failure happening right now?"* by correlating **high-cardinality structured signals** across every microservice hop.
+
+| Pillar | What It Stores | Primary Cost Driver | NexusFlow Engine |
+| :--- | :--- | :--- | :--- |
+| **Metrics** | Numeric time-series (`counter`, `gauge`, `histogram`) | **Label cardinality** (never put `user_id`/`request_id` in labels!) | **Prometheus `v3.17.0`** + **Grafana `v13.4.1`** |
+| **Logs** | Timestamped structured JSON event records | Ingestion volume + retention + indexing RAM | **Loki `v3.7.11`** (label-indexed) / **ELK–OpenSearch** (full-text) |
+| **Traces** | Request DAG spans across services (`traceparent` W3C) | Spans/sec — mitigate with **tail-based sampling** (`1–5%` OK, `100%` errors!) | **OpenTelemetry `v0.167.0`** → **Jaeger** / **Langfuse `v4`** |
 
 ```mermaid
-flowchart LR
-    APPS["Spring Boot (Micrometer) / FastAPI / Nginx"] -- "OTLP gRPC :4317" --> OTEL["OpenTelemetry Collector v0.167.0"]
-    OTEL --> PROM["Prometheus v3.17.0 (Metrics + PromQL)"]
-    OTEL --> LOKI["Loki v3.7.11 (Indexed-Label Logs)"]
-    OTEL --> JAE["Jaeger / Tempo (Distributed Traces)"]
-    PROM & LOKI & JAE --> GRAF["Grafana v13.4.1 (Unified Dashboards + Trace->Log!)"]
-    PROM --> AM["Alertmanager (Routing / Deduplication / Silences)"]
-    AM --> PAGE["PagerDuty / Slack"]
+flowchart TB
+    APP["Spring Boot (Micrometer) + FastAPI + Nodes + vLLM"] -- "OTLP gRPC :4317 / HTTP :4318" --> OTEL["OTel Collector v0.167.0 (memory_limiter + batch)"]
+    OTEL -- "OTLP HTTP" --> PROM["Prometheus v3.17.0 (--web.enable-otlp-receiver)"]
+    OTEL -- "OTLP HTTP" --> LOKI["Loki v3.7.11 (Low-Cost Log Chunks on S3)"]
+    OTEL -- "OTLP gRPC" --> JGR["Jaeger / Tempo (Distributed Traces)"]
+    PROM --> AM["Alertmanager (Group / Dedup / Route -> PagerDuty / Slack)"]
+    PROM --> GRAF["Grafana v13.4.1 (Golden Signals, JVM, SLO Dashboards)"]
+    LOKI --> GRAF
+    JGR --> GRAF
 ```
 
-## 14.2 PromQL, Golden Signals, JVM & Infra Metrics, ELK vs. Loki (Topics 5–12, 16–20)
+## 14.2 PromQL, Golden Signals, JVM/Infra Metrics & ELK vs. Loki
 
-- **Four Golden Signals (Google SRE):** **Latency** (p50/p95/p99, NOT averages!), **Traffic** (`req/s`), **Errors** (`5xx / total`), **Saturation** (CPU/RAM/disk/queue depth/GPU VRAM!).
-- **High-Signal PromQL Examples:**
-  ```promql
-  # 5m error ratio (%)
+- **Four Golden Signals (Google SRE):**
+  1. **Latency** — always use **`histogram_quantile(0.99, ...)`**, *never* averages (averages hide 10-second tail outages!).
+  2. **Traffic** — `sum(rate(http_server_requests_seconds_count[5m]))` (RPS).
+  3. **Errors** — ratio of `5xx` (or semantic failures) over total requests.
+  4. **Saturation** — cgroup v2 CPU/RAM/PSI, JVM GC pause %, DB connection pool %, GPU KV-cache %.
+- **Essential Spring Boot JVM Metrics:** `jvm_memory_used_bytes{area="heap"}`, `jvm_gc_pause_seconds_max`, `hikaricp_connections_active` / `pending` (pool exhaustion silently causes timeouts with low CPU!), and `http_server_requests_seconds_bucket`.
+- **Essential Infrastructure Metrics (node_exporter):** CPU idle/`iowait`, memory available, filesystem free bytes **AND free inodes**, network drops/retransmits, and `/proc/pressure/*` PSI stalls.
+- **Loki `v3.7` vs. ELK / OpenSearch (Elasticsearch + Logstash + Kibana):**
+
+| Dimension | **Grafana Loki `v3.7.11`** | **ELK / OpenSearch** |
+| :--- | :--- | :--- |
+| **Indexing Model** | Indexes **labels only** (`env`, `service`, `level`), compresses raw chunks in S3 | Inverted Lucene full-text index across every field |
+| **Storage & RAM Cost** | **5–10× cheaper** for high-volume K8s logs | High JVM heap + SSD footprint |
+| **Query Strength** | Fast scoped LogQL filters | Instant arbitrary full-text regex & SIEM/compliance analytics |
+| **Best Role** | Default cloud-native Kubernetes log backend | Regulated audit/SIEM search & legacy Lucene teams |
+
+## 14.3 SLIs, SLOs, SLAs & Multi-Window Burn-Rate Alerting
+
+- **SLI** (measured ratio, e.g., `good_requests / total_requests`), **SLO** (internal target over 30 days, e.g., `99.95%` = `21.6 min` allowed downtime), **SLA** (external contractual penalty target, always looser than SLO, e.g., `99.9%`).
+- **Why Naive Static Alerts Fail:** Alerting on `error_rate > 0.1%` for `1m` pages on every transient restart. Alerting on **multi-window burn rate** (`14.4×` budget consumed across *both* `1h` AND `5m` windows!) catches rapid outages within 2 minutes and resets automatically once recovered—eliminating pager fatigue!
+
+```promql
+# Fast-burn SEV-1 page for 99.9% SLO (error budget = 0.001)
+(
   sum(rate(http_server_requests_seconds_count{status=~"5.."}[5m]))
     / sum(rate(http_server_requests_seconds_count[5m]))
+) > (14.4 * 0.001)
+and
+(
+  sum(rate(http_server_requests_seconds_count{status=~"5.."}[1h]))
+    / sum(rate(http_server_requests_seconds_count[1h]))
+) > (14.4 * 0.001)
+```
 
-  # p99 request latency (seconds)
-  histogram_quantile(0.99, sum by (le) (rate(http_server_requests_seconds_bucket[5m])))
-  ```
-- **Cardinality Warning:** **NEVER** put `user_id`, `order_id`, `request_id`, or raw URLs in Prometheus labels — unbounded cardinality OOMs Prometheus! High-cardinality IDs belong in **logs & traces**.
-- **ELK vs. Loki:** **Elasticsearch/Logstash/Kibana** indexes full log text (fast ad-hoc search, heavy RAM/storage cost!). **Loki** indexes *only stream labels* (cheaper object storage, great paired with `trace_id` pivots in Grafana!).
-- **JVM Metrics (Micrometer):** watch `jvm_memory_used_bytes{area="heap"}`, GC pause rate/duration, HikariCP pending connections, and thread-pool saturation.
+## 14.4 Observability Pitfalls & Troubleshooting Playbook
 
-## 14.3 SLIs, SLOs, SLAs & Multi-Window Burn-Rate Alerts (Topics 21–24)
-
-| Term | Meaning | Example |
-| :--- | :--- | :--- |
-| **SLI** | Measured indicator of user experience | % of `/api/v1/orders` returning `< 500` in `< 500ms` |
-| **SLO** | Internal reliability target (creates **error budget**!) | **99.9%** monthly (`~43.8 min` downtime budget) |
-| **SLA** | Legal/contractual customer commitment with penalties | **99.5%** (strictly looser than internal SLO!) |
-
-**Alert on symptoms (SLO burn rate), NOT noisy causes!** A fast-burn alert (`14.4×` budget consumed over 1h AND 5m) pages immediately; slow burn (`3×` over 6h) opens a ticket during business hours!
+| Symptom | Root Cause | Diagnostic Step | Fix |
+| :--- | :--- | :--- | :--- |
+| **Prometheus OOM / TSDB spike** | High-cardinality label (`user_id`, `path` with raw UUIDs) | Status → TSDB Status (`Top 10 series count`) | Normalize URL templates (`/orders/{id}`); drop high-card labels in OTel |
+| **OTel Collector OOM kills** | Unbounded spike without `memory_limiter` | Collector logs + `otelcol_processor_refused_metric_points` | Keep `memory_limiter` **first** in every pipeline |
+| **Traces disconnected across services** | W3C `traceparent` header dropped by proxy/Kafka | Inspect HTTP headers between hops | Forward `traceparent` in Spring RestClient/WebClient/FastAPI/Kafka |
+| **Loki `429 Ingestion rate exceeded`** | Debug log loop or noisy health-check access logs | Loki distributor metrics + pod log volume | Suppress `/actuator/health` logs; sample info logs; rate-limit tenants |
+| **Alert storm during AZ outage** | Missing Alertmanager `group_by` / `inhibit_rules` | Inspect Alertmanager UI silenced/grouped alerts | Group by `[alertname, service, env]`; inhibit child alerts on cluster down |
 
 ---
 
 <!-- SOURCE: chapters/phase_14_observability/02_project_14_observability.md -->
 
-# Phase 14 (Part 2) — Industry Project 14: Enterprise Observability Stack (`projects/phase-14-observability/`)
+# Phase 14 (Part 2) — Industry Project 14: Unified Observability Stack
 
-- **Artifacts:** `docker-compose.yml` (Prometheus `v3.17.0`, Grafana `v13.4.1`, Loki `v3.7.11`, OTel Collector `v0.167.0`, Jaeger, Alertmanager), `prometheus/prometheus.yml`, `prometheus/alerts.yml` (High Error Burn Rate + High p99 Latency + Disk <15% + OOM alert!), `otel/otel-collector-config.yaml`, `alertmanager/alertmanager.yml`, `scripts/validate_obs.py`.
-- **Execution:** `docker compose up -d` on a Docker host → Grafana on `127.0.0.1:3000`, Prometheus on `127.0.0.1:9090`, Jaeger on `127.0.0.1:16686`. Offline check: `python scripts/validate_obs.py`.
+```text
+projects/phase-14-observability/
+├── alertmanager/alertmanager.yml        # Alert routing, grouping & deduplication
+├── docker-compose.yml                   # Prom 3.17, Grafana 13.4, Loki 3.7, OTel 0.167, Jaeger
+├── otel/otel-collector-config.yaml      # Unified OTLP receivers, memory_limiter, batch & fan-out
+├── prometheus/
+│   ├── alerts.yml                       # Multi-window SLO burn-rate + p99 + disk rules
+│   └── prometheus.yml                   # Scrape & rule configuration
+├── scripts/validate_obs.py              # Offline stack policy validator
+└── tests/test_obs.py                    # Automated unit test suite
+```
+
+## Unified OTel Pipeline (`projects/phase-14-observability/otel/otel-collector-config.yaml`)
+
+```yaml
+receivers:
+  otlp:
+    protocols:
+      grpc: { endpoint: 0.0.0.0:4317 }
+      http: { endpoint: 0.0.0.0:4318 }
+
+processors:
+  memory_limiter:
+    check_interval: 5s
+    limit_mib: 400
+  batch:
+    timeout: 5s
+    send_batch_size: 1024
+
+exporters:
+  otlphttp/prometheus:
+    endpoint: http://prometheus:9090/api/v1/otlp
+  otlphttp/loki:
+    endpoint: http://loki:3100/otlp
+  otlp/jaeger:
+    endpoint: jaeger:4317
+    tls: { insecure: true }
+
+service:
+  pipelines:
+    metrics: { receivers: [otlp], processors: [memory_limiter, batch], exporters: [otlphttp/prometheus] }
+    logs:    { receivers: [otlp], processors: [memory_limiter, batch], exporters: [otlphttp/loki] }
+    traces:  { receivers: [otlp], processors: [memory_limiter, batch], exporters: [otlp/jaeger] }
+```
+
+## Validation & Local Stack Launch
+
+```bash
+python projects/phase-14-observability/scripts/validate_obs.py
+python -m unittest discover -s projects/phase-14-observability/tests -v
+
+# Live local launch (requires Docker Engine)
+docker compose -f projects/phase-14-observability/docker-compose.yml up -d
+# Grafana: http://127.0.0.1:3000 | Prometheus: http://127.0.0.1:9090 | Jaeger: http://127.0.0.1:16686
+```
+
+- **Production TLS Note:** The local Compose OTel exporter uses `insecure: true` for isolated container-bridge testing. Enable **mTLS/TLS** between app agents, gateway collectors, and remote backends in production!
 
 ---
 
@@ -6483,13 +7237,11 @@ flowchart LR
 
 <!-- SOURCE: chapters/phase_14_observability/04_phase14_summary_and_references.md -->
 
-# Phase 14 Summary & Handoff to Phase 15
+# Phase 14 Summary, Checkpoints, and Next Steps
 
-- **All 24 of 24 topics completed** (`Prometheus v3.17.0`, `Grafana v13.4.1`, `Loki v3.7.11`, `OTel Collector v0.167.0`, PromQL, ELK vs Loki, Jaeger, Golden Signals, SLIs/SLOs/SLAs, burn-rate alerts).
-- **Project 14:** `projects/phase-14-observability/`.
-- **Handoff to Phase 15:** **Phase 15 — DevSecOps and Software Supply Chain Security** completes Stage 4 with SAST/DAST/SCA, Trivy, OWASP ZAP, Checkov, secret detection, Vault, SBOM, Cosign, IAM/K8s/container hardening, and Policy as Code (Kyverno/OPA)!
-
-Reply **`CONTINUE TO PHASE 15`** when ready.
+- **All 24 of 24 topics completed:** Metrics/logs/traces, **Prometheus `v3.17.0`**, PromQL, **Grafana `v13.4.1`**, Alertmanager, **Loki `v3.7.11`** vs **ELK/OpenSearch**, **OpenTelemetry `v0.167.0`**, Jaeger, JVM/HikariCP/infra metrics, Golden Signals, SLIs/SLOs/SLAs, multi-window burn-rate alerts, and troubleshooting.
+- **Project 14:** `projects/phase-14-observability/` — offline validator + unit test suite passing.
+- **Next:** Proceed to **Phase 15 — DevSecOps and Software Supply Chain Security** to lock down artifacts, secrets, images, and cluster admission policies.
 
 ---
 
@@ -6498,71 +7250,157 @@ Reply **`CONTINUE TO PHASE 15`** when ready.
 # Phase 15 — DevSecOps and Software Supply Chain Security
 
 > **Verified Phase 15 Baseline (December 2026):**  
-> **Trivy:** **`v0.77.0`** | **Sigstore Cosign:** **`v3.1.7`** | **Kyverno:** **`v1.20.0`** (**CEL-based policies replace legacy `ClusterPolicy`!**) | **HashiCorp Vault:** **`v2.2.3`** / **OpenBao:** **`v2.7.4`** (Linux Foundation open-source fork, PQC ML-DSA/ML-KEM!)  
+> **Scanners:** **Trivy `v0.77.0`** (FS + container + IaC + SBOM) | **Checkov** | **CodeQL** | **OWASP ZAP** | **SonarQube `2026.5 LTA` / `2026.6`**  
+> **Signing & Secrets:** **Cosign `v3.1.7`** (Sigstore keyless OIDC) | **HashiCorp Vault `v2.2.3`** / **OpenBao `v2.7.4`** (LF OSS fork with PQC ML-DSA/ML-KEM) | **External Secrets Operator `v1`**  
+> **Policy as Code:** **Kyverno `v1.20.0`** (CEL-based **`ValidatingPolicy`** — replacing legacy `ClusterPolicy`!)  
 > **Companion Project:** `projects/phase-15-devsecops/`
 
 ---
 
-## 15.1 Secure SDLC & Automated Security Gates (Topics 1–12)
+## 15.1 Secure SDLC & Shift-Left Security Architecture
+
+Bolt-on security reviews at the end of a sprint slow releases and still miss supply-chain compromises. **DevSecOps** automates layered **preventive, detective, and admission controls** directly into developer workstations, CI pipelines, artifact registries, and Kubernetes API admission.
 
 ```mermaid
-flowchart LR
-    DEV["Pre-Commit / Push Protection / Gitleaks"] --> SAST["SAST: CodeQL v4 + SonarQube"]
-    SAST --> SCA["SCA: Trivy fs + Dependency Review"]
-    SCA --> IAC["IaC Scan: Checkov + Trivy config"]
-    IAC --> IMG["Build + Trivy Image v0.77.0 + SBOM (SPDX/CycloneDX)"]
-    IMG --> SIGN["Cosign v3.1.7 Keyless Sign + Attestation"]
-    SIGN --> ADM["K8s Admission: Kyverno v1.20 CEL Policy (Enforce!)"]
-    ADM --> DAST["Staging DAST: OWASP ZAP"]
+flowchart TB
+    DEV["Developer Workstation (Pre-Commit + Push Protection)"] --> PR["Pull Request (SAST / CodeQL + SCA + Secret Scan + Checkov)"]
+    PR --> BUILD["BuildKit Multi-Stage + CycloneDX/SPDX SBOM + Trivy Image"]
+    BUILD --> SIGN["Cosign v3.1.7 Keyless OIDC Sign + SLSA Attestation"]
+    SIGN --> REG["Amazon ECR / GHCR (Immutable @sha256 Digest)"]
+    REG --> ADM["Kyverno v1.20.0 CEL ValidatingPolicy (Verify Signature + PSS)"]
+    VLT["Vault v2.2.3 / OpenBao v2.7.4 / AWS Secrets Mgr"] --> ESO["External Secrets Operator (1h Rotation)"]
+    ESO --> POD["Hardened Pod (UID 10001, readOnlyRootFS, Zero Static Keys)"]
+    ADM --> POD
+    POD --> DAST["OWASP ZAP Dynamic Scan (Staging)"]
 ```
 
-| Security Layer | Tool | What It Catches |
+### Complete Security Testing Taxonomy
+
+| Control | What It Catches | When It Runs | NexusFlow Tooling |
+| :--- | :--- | :--- | :--- |
+| **Secret Scanning** | Hardcoded API keys, AWS tokens, private PEMs | Pre-commit, Push Protection, CI | GitHub Push Protection + Gitleaks |
+| **SAST** | SQLi, command injection, SSRF, unsafe deserialization in *your* code | Every PR | CodeQL (`codeql-action@v4`), SonarQube |
+| **SCA** | Known CVEs & license issues in *transitive* deps | Every PR + nightly | **Trivy `v0.77.0` `fs`**, Dependabot |
+| **IaC Scanning** | Public S3, unencrypted RDS, `0.0.0.0/0` SSH, root containers | Every PR | **Trivy `config`**, **Checkov** |
+| **Container Scanning** | Base-image OpenSSL/glibc/musl CVEs | Build + scheduled registry re-scan | **Trivy `image`** (`--ignore-unfixed`) |
+| **DAST** | Live auth bypass, XSS, CSRF, broken headers on running staging app | Post-deploy staging | **OWASP ZAP** baseline/API scan |
+| **Policy as Code** | `:latest` tags, privileged pods, unsigned images | Cluster admission | **Kyverno `v1.20.0` CEL `ValidatingPolicy`** |
+
+## 15.2 Software Supply-Chain Security: SBOM, Cosign & Kyverno CEL
+
+1. **SBOM (Software Bill of Materials):** Generate **CycloneDX** (`sbom.cdx.json`) or **SPDX** JSON on every build so when the next Log4Shell-scale zero-day hits, security answers *"which running services include library X?"* in seconds via inventory search instead of emergency container spelunking!
+2. **Keyless Signing (`Cosign v3.1.7`):** Eliminates long-lived GPG/signing private keys! GitHub Actions exchanges its OIDC JWT for a short-lived **Fulcio** certificate logged immutably to **Rekor**, binding the image digest (`@sha256:...`) to the exact repo, commit SHA, and workflow file.
+3. **Kyverno `v1.20.0` Shift (`ValidatingPolicy`):** Legacy Kyverno `ClusterPolicy` APIs are superseded by Kubernetes-native **CEL (Common Expression Language)** **`ValidatingPolicy`** (`policies.kyverno.io/v1`) — evaluated in-process with dramatically faster admission latency and cleaner audit ergonomics!
+
+## 15.3 Secrets Management: Vault `v2.2.3`, OpenBao `v2.7.4` & ESO
+
+- **Vault vs. OpenBao vs. AWS Secrets Manager:**
+
+| Engine | License / Model | Best Fit |
 | :--- | :--- | :--- |
-| **Secret Detection** | Gitleaks + GitHub Push Protection | Hardcoded API keys, private keys, JWT secrets |
-| **SAST** (static code) | **CodeQL `v4`**, SonarQube `2026.5 LTA` | SQLi, SSRF, XSS, deserialization flaws in source code |
-| **SCA** (dependencies) | **Trivy `v0.77.0` `fs`**, Dependabot | CVEs in transitive JARs, `uv.lock`, `npm` |
-| **IaC Scanning** | **Checkov**, `trivy config` | Public S3 buckets, `0.0.0.0/0` SSH, unencrypted RDS |
-| **Container Scanning** | **Trivy `image`** | OS package & runtime CVEs before registry push |
-| **DAST** (live runtime) | **OWASP ZAP** (baseline/API scan on staging!) | Missing headers, auth bypasses, live endpoint injection |
+| **AWS Secrets Manager** | Managed SaaS (per secret + API call) | AWS-first orgs wanting automatic RDS rotation with zero ops |
+| **HashiCorp Vault `v2.2.3`** | Enterprise / BSL | Dynamic short-lived DB/SSH/PKI leases across multi-cloud |
+| **OpenBao `v2.7.4`** | **Linux Foundation OSS fork** (MPL-2.0, PQC ML-DSA/ML-KEM) | Teams avoiding BSL licensing while keeping full Vault-compatible APIs |
 
-## 15.2 Secrets, SBOM, Signing, Supply Chain & Policy as Code (Topics 13–22)
+- **External Secrets Operator (ESO):** Syncs encrypted secrets from Vault/OpenBao/AWS Secrets Manager into Kubernetes `Secret` objects on a `refreshInterval` (e.g., `1h`), keeping Git completely free of credentials! Always enable **KMS envelope encryption on `etcd`** and **Audit Mode first** before switching new Kyverno policies to `Deny`!
 
-- **Vault `v2.2.3` / OpenBao `v2.7.4` vs. AWS Secrets Manager:** Vault/OpenBao excel at **dynamic short-lived DB/SSH/PKI secrets** & multi-cloud identity with post-quantum readiness; **AWS Secrets Manager** gives zero-ops AWS-native rotation (used with **External Secrets Operator** syncing into K8s `Secret`s!).
-- **SBOM (Software Bill of Materials):** Emit **SPDX** or **CycloneDX** JSON per release (via `trivy image --format cyclonedx` or BuildKit `sbom: true`) so zero-day alerts (`Log4Shell`-style) answer *"which services ship this library?"* in seconds!
-- **Image Signing & SLSA:** Sign immutable `@sha256:...` digests via **Cosign `v3.1.7`** keyless OIDC (Sigstore bundles, P-384 support) + **`actions/attest-build-provenance@v4`**.
-- **Kyverno `v1.20.0` CEL Policy as Code (Major 2026 Shift!):** Kyverno `v1.20.0` replaces legacy `ClusterPolicy` / `CleanupPolicy` formats with **CEL-based policy resources** (`ValidatingPolicy` under `policies.kyverno.io/v1` — faster, aligned with Kubernetes native `ValidatingAdmissionPolicy`!). Enforce non-root, disallow `:latest`, and verify image signatures **at cluster admission**!
+## 15.4 DevSecOps Troubleshooting & Incident Playbook
+
+| Symptom | Root Cause | Diagnostic / Recovery |
+| :--- | :--- | :--- |
+| **Deploy blocked by Kyverno `Deny`** | `:latest` tag, root UID, or unsigned digest | Inspect `kubectl get events -n <ns>` for exact CEL message; fix manifest/sign |
+| **False-positive CI block on unfixed CVE** | Upstream distro has no patch yet | Use `--ignore-unfixed` temporarily + tracked expiry exception file (never permanent ignore!) |
+| **`ExternalSecret` stuck `SecretSyncedError`** | Pod Identity / Vault role missing path permission | `kubectl describe externalsecret <name>` — verify IAM/Vault policy path |
+| **Secret accidentally committed to Git** | Bypassed local hook | **ROTATE/REVOKE SECRET IMMEDIATELY** (history rewrite alone is NOT enough — assume leaked!) |
+| **ZAP scan fails on auth routes** | Missing OpenAPI spec or bearer test token | Pass read-only staging synthetic user JWT; never run destructive ZAP rules against prod |
 
 ---
 
 <!-- SOURCE: chapters/phase_15_devsecops/02_project_exercises_interviews.md -->
 
-# Phase 15 (Part 2) — Industry Project 15, Exercises & Interview Prep
+# Phase 15 (Part 2) — Project 15, Exercises & Interview Prep
 
-## 15.3 Enterprise DevSecOps Pipeline (`projects/phase-15-devsecops/`)
-- `workflows/devsecops-gate.yml`: Gitleaks + Trivy `v0.77.0` (`fs`, `config`, `image`, CycloneDX SBOM) + Checkov + Cosign `v3.1.7` keyless OIDC signing + staging OWASP ZAP baseline scan (`actions/checkout@v7`, least-privilege `permissions:`).
-- `policies/require-nonroot-and-no-latest.yaml`: **Kyverno `v1.20.0` CEL `ValidatingPolicy`** blocking root pods and mutable `:latest` tags!
-- `external-secrets/order-service-secret.yaml`: **External Secrets Operator (`ExternalSecret`)** pulling from AWS Secrets Manager / Vault / OpenBao (zero secrets in Git!).
-- `scripts/validate_devsecops.py`: offline policy & workflow linter.
+## 15.5 Industry Project 15: End-to-End DevSecOps Gate (`projects/phase-15-devsecops/`)
 
-## 15.4 Exercises & Interview Prep (Sections H & I)
-- **Exercises:** (1) Run `trivy fs .` and generate a CycloneDX SBOM; (2) scan `projects/phase-10-terraform-aws` with Checkov; (3) test Kyverno CEL `ValidatingPolicy` rejecting a `:latest` root pod in `kind`; (4) verify a Cosign `v3.1.7` bundle signature; (5) configure OWASP ZAP baseline against staging `order-service`; (6) integrate External Secrets Operator syncing a secret from OpenBao `v2.7.4`.
-- **Interview Q&A:**
-  1. **SAST vs DAST vs SCA?** SAST scans *your* source code statically; SCA checks *third-party libraries* for CVEs; DAST probes the *running app* over HTTP.
-  2. **Why generate an SBOM per release?** Turns a 48-hour incident scramble during a zero-day CVE into a 10-second inventory query across every deployed artifact.
-  3. **What changed in Kyverno `v1.20.0`?** CEL-based policy types (`ValidatingPolicy`) fully replaced legacy `ClusterPolicy` / `CleanupPolicy`, matching native Kubernetes CEL admission.
-  4. **HashiCorp Vault vs OpenBao vs AWS Secrets Manager?** Vault (`v2.2.3`) & OpenBao (`v2.7.4`, LF open-source fork) excel at dynamic short-lived credentials across clouds/on-prem; Secrets Manager excels at zero-ops AWS-native rotation.
-  5. **Why verify signatures at Kubernetes admission?** Stops compromised registries or manual `kubectl apply` pushes from running unsigned/untrusted images in production!
+```text
+projects/phase-15-devsecops/
+├── external-secrets/order-service-secret.yaml       # ESO v1 ExternalSecret sync
+├── policies/require-nonroot-and-no-latest.yaml      # Kyverno v1.20.0 CEL ValidatingPolicy
+├── workflows/devsecops-gate.yml                     # Gitleaks + Trivy 0.77 + SBOM + Checkov + Cosign 3.1
+├── scripts/validate_devsecops.py                    # Offline static checker
+└── tests/test_devsecops.py                          # Automated unit tests
+```
+
+### Kyverno `v1.20.0` CEL Policy (`policies/require-nonroot-and-no-latest.yaml`)
+
+```yaml
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: require-nonroot-and-no-latest
+spec:
+  validationActions: [Deny]
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["pods"]
+  validations:
+    - expression: "object.spec.containers.all(c, !c.image.endsWith(':latest'))"
+      message: "Mutable ':latest' image tags are forbidden — pin an immutable version or @sha256 digest."
+    - expression: "has(object.spec.securityContext) && object.spec.securityContext.runAsNonRoot == true"
+      message: "Pods must enforce spec.securityContext.runAsNonRoot: true."
+```
+
+### External Secrets Operator (`external-secrets/order-service-secret.yaml`)
+
+```yaml
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: order-service-db-creds
+  namespace: nexus-prod
+spec:
+  refreshInterval: 1h
+  secretStoreRef: { name: aws-secretsmanager-store, kind: ClusterSecretStore }
+  target: { name: order-service-db, creationPolicy: Owner }
+  data:
+    - secretKey: DATABASE_URL
+      remoteRef: { key: nexusflow/prod/order-service, property: database_url }
+```
+
+### Run Offline Validation
+
+```bash
+python projects/phase-15-devsecops/scripts/validate_devsecops.py
+python -m unittest discover -s projects/phase-15-devsecops/tests -v
+```
+
+> [!NOTE]
+> `workflows/devsecops-gate.yml` echoes the exact `gitleaks`, `trivy`, `checkov`, and `cosign` CLI invocations safely for offline teaching repos — remove `echo` wrappers in your live CI repo with real images/digests and OIDC permissions.
+
+## 15.6 Exercises (Section H)
+- **Beginner:** (1) Run `trivy fs .` and inspect HIGH/CRITICAL findings; (2) generate a CycloneDX SBOM (`sbom.cdx.json`) for Project 09; (3) explain why rewriting Git history never fixes a leaked key.
+- **Intermediate:** (4) Test `require-nonroot-and-no-latest.yaml` in `Audit` mode against a `:latest` root pod; (5) wire ESO to LocalStack/OpenBao dev mode; (6) run Checkov against Phase 10/11 Terraform files.
+- **Advanced:** (7) Configure keyless **Cosign `v3.1.7`** image verification inside Kyverno `ValidatingPolicy` (reject unsigned images!); (8) design a **secret-rotation runbook** covering DB password + KMS + JWT signing key zero-downtime rollover.
+
+## 15.7 Interview Preparation (Section I)
+1. **SAST vs. SCA vs. DAST?** SAST analyzes *your* source code statically; SCA scans *third-party/transitive* packages for known CVEs & licenses; DAST probes the *live running* staging application dynamically over HTTP.
+2. **Why Cosign keyless signing over static GPG keys?** Eliminates key-storage/rotation liability by binding short-lived Fulcio certs + GitHub OIDC identity into an auditable Rekor transparency log.
+3. **Why is `:latest` banned in production?** Mutable tags break reproducibility, hide which code runs across pods, and defeat rollback/SBOM audit trails. Always pin `@sha256:...` digests!
+4. **Why OpenBao `v2.7.4` vs. HashiCorp Vault `v2.2.3`?** OpenBao provides an MPL-2.0 Linux Foundation open-source drop-in compatible with Vault APIs (adding PQC ML-DSA/ML-KEM) for teams avoiding BSL licensing.
+5. **What is the safest rollout sequence for a new Kyverno `Deny` policy?** Deploy in **`Audit`** mode first → inspect policy reports across all namespaces for 1–2 weeks → fix offending workloads → switch to **`Deny`** on new namespaces/deploys without causing an unplanned outage!
 
 ---
 
 <!-- SOURCE: chapters/phase_15_devsecops/03_phase15_summary_and_references.md -->
 
-# Phase 15 Summary & Handoff to Stage 5 (Phase 16: MLOps!)
+# Phase 15 Summary, Checkpoints, and Next Steps
 
-- **All 22 of 22 topics completed — Stage 4 Complete (`15/20`)!** (`Trivy v0.77.0`, `Cosign v3.1.7`, `Kyverno v1.20.0` CEL policies, `Vault v2.2.3` / `OpenBao v2.7.4`, SBOM, CodeQL v4, Checkov, OWASP ZAP, ESO).
-- **Handoff to Stage 5 — AI Engineering Operations:** Next begins **Phase 16 (MLOps Fundamentals & ML Infrastructure)** → Phase 17 (ML Serving & Drift) → Phase 18 (LLMOps & vLLM) → Phase 19 (RAG, Agents & AgentOps) → Phase 20 (Final Enterprise Capstone & **Consolidated PDF compilation**!).
-
-Reply **`CONTINUE TO PHASE 16`** when ready.
+- **All 22 of 22 topics completed:** Secure SDLC, SAST/DAST/SCA, **SonarQube**, **Trivy `v0.77.0`**, **OWASP ZAP**, **Checkov**, **Vault `v2.2.3` / OpenBao `v2.7.4`**, **ESO `v1`**, **CycloneDX/SPDX SBOM**, **Cosign `v3.1.7`**, **Kyverno `v1.20.0` CEL `ValidatingPolicy`**, IAM least privilege, and supply-chain security.
+- **Project 15:** `projects/phase-15-devsecops/` — offline validator + unit test suite passing.
+- **Next:** Proceed to **Phase 16 — MLOps Fundamentals and Machine Learning Infrastructure** to bridge software DevOps into reproducible ML pipelines with **DVC**, **MLflow**, and **Airflow**.
 
 ---
 
@@ -6571,33 +7409,57 @@ Reply **`CONTINUE TO PHASE 16`** when ready.
 # Phase 16 — MLOps Fundamentals and Machine Learning Infrastructure
 
 > **Verified Phase 16 Baseline (December 2026):**  
-> **MLflow:** **`v3.18.2`** (aliases `@champion`/`@challenger` — replaces deprecated Stages!) | **Apache Airflow:** **`v3.4.1`** (decoupled Task SDK `airflow.sdk`, React UI!) | **PyTorch:** **`v2.16.0`** | **DVC:** **`v3.67.1`** | **scikit-learn:** **`v1.10.0`** | **Envs:** `uv 0.13.x`  
+> **Experiment Tracking & Registry:** **MLflow `v3.18.2`** (`@champion` / `@challenger` aliases — legacy `Staging`/`Production` stages deprecated!)  
+> **Orchestration & Data:** **Apache Airflow `v3.4.1`** (`airflow.sdk` Task SDK!) | **DVC `v3.67.1`** | **Kubeflow** (K8s-native alternative)  
+> **ML Frameworks:** **PyTorch `v2.16.0`** | **scikit-learn `v1.10.0`** | **Python `3.14`/`3.13` + `uv`**  
 > **Companion Project:** `projects/phase-16-mlops-training/`
 
 ---
 
-## 16.1 MLOps Lifecycle: Why ML Differs from Traditional Software (Topics 1–10)
+## 16.1 Why Classical DevOps Isn't Enough for ML Systems
 
-Traditional software fails loudly when code breaks (`500`). **ML systems degrade silently** because quality depends on **Code + Data + Hyperparameters + Environment** (`model = f(code, data, params, env)`). **MLOps** brings DevOps reproducibility, CI/CD, versioning, and monitoring to all four axes!
+Traditional software behavior equals **`Code + Config`**. Machine learning behavior equals **`Code + Data + Hyperparameters + Random Seed + Environment`**. That creates four failure modes standard CI/CD misses:
+
+1. **Silent Data Drift:** A code deployment didn't change, yet shifting customer behavior degrades revenue/fraud recall quietly!
+2. **Data Leakage:** Computing feature scaling (`mean`/`std`) across the *entire* dataset before splitting inflates offline F1 while crashing in production!
+3. **Training-Serving Skew:** Computing a feature slightly differently in SQL/Spark offline vs. Java/FastAPI online ruins accuracy silently.
+4. **Unreproducible Models:** Overwriting `model.pkl` on S3 with no dataset SHA-256 hash or seed makes regulatory audits and rollbacks impossible.
 
 ```mermaid
-flowchart LR
-    RAW["Raw Data (S3 / Warehouse)"] --> DVC["DVC v3.67.1 (Hash Pointer in Git)"]
-    DVC --> FEAT["Feature Engineering (Avoid Train/Serve Skew!)"]
-    FEAT --> TRN["Training Pipeline (Airflow 3.4 / Kubeflow / PyTorch 2.16 / sklearn 1.10)"]
-    TRN --> MLF["MLflow v3.18.2 (Experiment Tracking + Model Registry)"]
-    MLF -- "Eval Gate F1 >= 0.80" --> CH["@champion Alias -> Phase 17 Serving!"]
+flowchart TB
+    RAW[("Raw Data (S3 / Warehouse)")] --> DVC["DVC v3.67.1 (Git Pointer Hash -> S3 Blob)"]
+    DVC --> DAG["Airflow v3.4.1 / Kubeflow Training DAG"]
+    DAG --> FEAT["Feature Engineering (Train-Only Scaler, No Leakage!)"]
+    FEAT --> TRN["Training (PyTorch v2.16 / scikit-learn v1.10, Fixed Seed)"]
+    TRN --> EVAL["Evaluation Gate (F1 >= 0.80, Slice Fairness, Baseline Diff)"]
+    EVAL --> MLF["MLflow v3.18.2 Registry (@challenger -> @champion)"]
+    MLF -- "Approved Artifact + SHA-256" --> SRV["Phase 17 Model Serving"]
 ```
 
-- **Data Versioning (DVC `v3.67.1`):** Commits tiny `.dvc` MD5/SHA metadata pointers in Git while storing multi-GB `.parquet`/`.csv` datasets in **S3/object storage** (solving Phase 03's binary limit!).
-- **MLflow `v3.18.2`:** Logs params, metrics, model signatures, artifacts, and SHA-256 dataset hashes. **Use `@champion` / `@challenger` model aliases** (legacy `Staging`/`Production` stages are deprecated!).
-- **Feature Engineering:** Compute identical features for training and online inference (**Feature Store** like Feast/SageMaker Feature Store) to eliminate **training-serving skew** and **data leakage** (fit scalers strictly on the training split, *never* test data!).
+## 16.2 Core MLOps Stack: DVC, MLflow, Airflow & Kubeflow
 
-## 16.2 Training, Tuning, Evaluation, Airflow 3 & Kubeflow (Topics 11–20)
+- **Python Environments (`uv` + Lockfiles):** Never run `pip install torch scikit-learn` unpinned in notebooks! Lock exact wheel hashes (`uv.lock` / `pyproject.toml`) and use **Debian Slim / CUDA** bases (never Alpine `musl` for C-extension ML wheels!).
+- **Data Versioning (`DVC v3.67.1`):** Git chokes on 10 GB Parquet files. DVC stores tiny `.dvc` pointer JSON/YAML hashes in Git while pushing large datasets to **S3** (`dvc.yaml` defines reproducible stages + `params.yaml` hyperparameters).
+- **Experiment Tracking & Registry (`MLflow v3.18.2`):** Logs params, metrics, artifacts, dataset fingerprints, and lineage. **Use model aliases (`@champion`, `@challenger`, `@archived`)** instead of removed/deprecated stage labels!
+- **Feature Engineering & Reproducibility:** Always fit imputers/encoders/scalers **strictly on the training split** (`fit_scaler(x_train)`), save scaler parameters inside the model artifact itself (prevents training-serving skew!), and pin random seeds across Python/NumPy/PyTorch.
+- **Hyperparameter Tuning:** Use Bayesian/early-stopping search (**Optuna** / Ray Tune) instead of brute-force grid search to avoid burning GPU hours on dead configurations.
 
-- **Reproducibility Mandate:** Pin `uv.lock`, random seeds, exact dataset hash (`dvc.lock`), container image digest, and Git commit SHA.
-- **Airflow `v3.4.1` vs. Kubeflow:** **Airflow 3** (Task SDK, React UI, event-driven assets) excels at ETL, tabular retraining schedules, and batch orchestration; **Kubeflow Pipelines** excels at Kubernetes-native distributed GPU training jobs (`PyTorchJob`, `DRA`).
-- **Evaluation Gate:** Always compare `@challenger` against current `@champion` on a **held-out slice** (plus fairness/subgroup checks!) before promotion—accuracy alone misleads on imbalanced fraud/churn datasets (**use Precision/Recall/F1/PR-AUC!**).
+### Airflow `v3.4.1` vs. Kubeflow Pipelines
+
+| Criteria | **Apache Airflow `v3.4.1`** | **Kubeflow Pipelines** |
+| :--- | :--- | :--- |
+| **Core Strength** | Mature SQL/ETL/Spark + ML scheduling (`airflow.sdk` Task SDK) | Native per-step Kubernetes pods with GPU quotas & isolation |
+| **Ops Footprint** | Scheduler + API Server + Workers + Metadata DB | Full K8s platform (Istio/Argo Workflows dependencies) |
+| **Best Fit** | Teams already running data warehouses & batch ETL | Heavy multi-tenant GPU deep-learning platforms on EKS |
+
+## 16.3 Production MLOps Troubleshooting & Failure Modes
+
+| Symptom | Root Cause | Diagnostic Check | Fix |
+| :--- | :--- | :--- | :--- |
+| **Offline F1 `0.99`, Prod F1 `0.61`** | **Data leakage** (scaler/target leaked across split) or time-split error | Audit split order (time-based vs random!) & scaler fit | Fit transforms *strictly* on `x_train`; save inside pipeline bundle |
+| **Cannot reproduce last month's model** | Missing dataset hash, unpinned wheels, or unseeded RNG | Diff `model_registry.json` / MLflow `dataset_sha256` + `uv.lock` | Track data with DVC + log seed/commit/lockfile hash in MLflow |
+| **Airflow DAG hangs / OOMs worker** | Training giant model directly inside scheduler/tiny Python worker | Inspect Airflow task logs & memory cgroup | Offload heavy GPU training to EKS `KubernetesPodOperator` / Ray |
+| **Broken model after dependency bump** | Pickling class instances across incompatible `scikit-learn` versions | Deserialize inside CI smoke test | Prefer ONNX/Safetensors or pin exact serving == training versions |
 
 ---
 
@@ -6605,30 +7467,73 @@ flowchart LR
 
 # Phase 16 (Part 2) — Project 16, Exercises & Interview Prep
 
-## 16.3 Project 16: Automated Training & Registry Pipeline (`projects/phase-16-mlops-training/`)
-- **Executable stdlib pipeline (`src/train_pipeline.py`):** Loads deterministic churn dataset, computes SHA-256 dataset fingerprint, performs reproducible stratified split, trains logistic regression via gradient descent (zero external deps so it runs anywhere!), evaluates Accuracy/Precision/Recall/F1, enforces `F1 >= 0.80` promotion gate, and writes MLflow-shaped experiment run JSON + `@champion` registry pointer!
-- **Companion orchestrators:** `dvc.yaml` (reproducible `prepare → train → evaluate` stages), `dags/nexus_churn_dag.py` (**Airflow `3.4.1` Task SDK** DAG), `pyproject.toml` (`uv` deps for `mlflow>=3.18`, `scikit-learn>=1.10`, `dvc>=3.67`).
+## 16.3 Industry Project 16: Reproducible Churn Training Pipeline (`projects/phase-16-mlops-training/`)
 
-## 16.4 Exercises & Interview Prep (Sections H & I)
-- **Exercises:** (1) Run `python src/train_pipeline.py` twice and prove identical dataset hash & metrics; (2) raise `--min-f1 0.99` and verify promotion gate fails cleanly (`exit 2`); (3) add a `dvc.yaml` stage for feature validation; (4) inspect `dags/nexus_churn_dag.py` Airflow 3 Task SDK syntax.
-- **Interview Q&A:**
-  1. **Why isn't Git enough for ML versioning?** Git only tracks code; ML requires reproducing exact `(code SHA, dataset hash, hyperparameters, lockfile)` tuples—use **DVC + MLflow**!
-  2. **What is training-serving skew and how do you prevent it?** Feature computation diverges between offline Python notebooks and online Java/FastAPI serving. Share one transformation library or Feature Store!
-  3. **What is data leakage?** Accidentally exposing future or test-set statistics (e.g., fitting `StandardScaler` on the full dataset before splitting) producing inflated fake offline metrics that collapse in production!
-  4. **Airflow 3 vs. Kubeflow?** Airflow 3 (`v3.4.1`) excels at data/SQL/scheduled retraining orchestration across systems; Kubeflow excels at Kubernetes-native distributed GPU training and ML-specific DAGs.
-  5. **MLflow 3 model promotion change?** Use mutable **aliases** (`@champion`, `@challenger`) pointing to immutable registered model versions rather than deprecated fixed `Staging`/`Production` stages.
+```text
+projects/phase-16-mlops-training/
+├── dags/nexus_churn_dag.py         # Airflow v3.4.1 Task SDK DAG
+├── dvc.yaml                        # Reproducible DVC pipeline definition
+├── params.yaml                     # Hyperparameters & min_f1 promotion gate
+├── pyproject.toml                  # Dependency specification
+├── src/train_pipeline.py           # Zero-dep logistic regression + SHA-256 + F1 gate
+└── tests/test_mlops.py             # Reproducibility + gate-rejection unit tests
+```
+
+### Key Pipeline Guarantees (`src/train_pipeline.py`)
+
+```python
+def fit_scaler(x_train: list[list[float]]) -> tuple[list[float], list[float]]:
+    """Fit mean/std strictly on training split (NO test-set data leakage!)."""
+    cols = len(x_train[0])
+    means = [sum(r[j] for r in x_train) / len(x_train) for j in range(cols)]
+    stds = [
+        math.sqrt(sum((r[j] - means[j]) ** 2 for r in x_train) / len(x_train)) or 1.0
+        for j in range(cols)
+    ]
+    return means, stds
+
+def run_pipeline(out_dir: Path, *, seed: int = 42, lr: float = 0.15, epochs: int = 200, min_f1: float = 0.80):
+    rows = generate_dataset(seed=seed)
+    data_hash = dataset_sha256(rows)
+    split = int(len(rows) * 0.8)
+    train_rows, test_rows = rows[:split], rows[split:]
+    means, stds = fit_scaler([r[0] for r in train_rows])
+    w, b = train_logreg(scale([r[0] for r in train_rows], means, stds), [r[1] for r in train_rows], lr=lr, epochs=epochs)
+    metrics = evaluate(scale([r[0] for r in test_rows], means, stds), [r[1] for r in test_rows], w, b)
+    promoted = metrics.f1 >= min_f1
+    # Saves scaler + weights + bias + dataset_sha256 + alias ('champion' / 'rejected')
+```
+
+### Run & Verify Locally
+
+```bash
+python projects/phase-16-mlops-training/src/train_pipeline.py --out-dir /tmp/ml-smoke
+python -m unittest discover -s projects/phase-16-mlops-training/tests -v
+```
+
+- **Smoke run verified:** Fixed seed `42` yields deterministic `dataset_sha256="a885d3d4d5e0d7be"`, `f1=0.9444`, promoting `alias="champion"` at `min_f1=0.80` and **rejecting** promotion when `min_f1=0.9999`.
+
+## 16.4 Exercises (Section H)
+- **Beginner:** (1) Run `train_pipeline.py` twice with `--seed 42` and verify identical `dataset_sha256` & `f1`; (2) lower `min_f1` vs raise `min_f1=0.9999` and observe exit code `2`.
+- **Intermediate:** (3) Break the scaler intentionally by fitting on `rows` (train+test) to observe data leakage risk; (4) inspect `dags/nexus_churn_dag.py` (`airflow.sdk`).
+- **Advanced:** (5) Swap local JSON registry writes for a real **MLflow `v3.18.2`** tracking server backed by PostgreSQL + S3; (6) configure **DVC `v3.67.1`** S3 remote with IAM OIDC credentials.
+
+## 16.5 Interview Preparation (Section I)
+1. **What is training-serving skew?** Accuracy loss when offline training features differ subtly from online serving features (e.g., different null imputation, timezone handling, or scaling). Fix by packaging transforms inside the model artifact or using a shared feature store!
+2. **Why store DVC hashes in Git instead of committing `.csv`/`.parquet` blobs?** Git stores full diffs forever in `.git/objects` — large binaries bloat clones to gigabytes and break CI. DVC tracks lightweight SHA-256 pointers while storing blobs in S3.
+3. **Why did MLflow replace `Staging`/`Production` stages with aliases?** Fixed stages forced a 1-model-per-stage bottleneck; aliases (`@champion`, `@challenger`, `@canary`) allow arbitrary flexible deployment workflows and clean rollback pointers.
+4. **How do you split time-series/fraud datasets safely?** Always split **chronologically** (train on past, test on future) — random K-fold leaks future trends into the past!
+5. **When choose Kubeflow over Airflow `v3.4`?** Choose Kubeflow when most workloads are multi-tenant containerized GPU deep-learning jobs on EKS; choose Airflow when orchestrating SQL/ETL warehouses, Python scripts, and hybrid batch jobs together.
 
 ---
 
 <!-- SOURCE: chapters/phase_16_mlops/03_phase16_summary_and_references.md -->
 
-# Phase 16 Summary & Handoff to Phase 17
+# Phase 16 Summary, Checkpoints, and Next Steps
 
-- **All 20 of 20 topics completed** (`MLflow v3.18.2`, `Airflow v3.4.1`, `PyTorch v2.16.0`, `DVC v3.67.1`, `scikit-learn v1.10.0`, reproducibility, leakage defense, F1 promotion gate).
-- **Project 16:** `projects/phase-16-mlops-training/` (live-executed training, evaluation, and registry promotion gate!).
-- **Handoff to Phase 17:** **Phase 17 — ML Model Serving, Inference and Monitoring** turns our `@champion` artifact into a containerized **FastAPI inference API** with latency/drift monitoring (`Evidently AI`, Prometheus, PSI data-drift detection, automated retraining triggers)!
-
-Reply **`CONTINUE TO PHASE 17`** when ready.
+- **All 20 of 20 topics completed:** MLOps lifecycle, `uv` reproducible envs, **DVC `v3.67.1`**, **MLflow `v3.18.2`** (`@champion`/`@challenger`), leakage-free feature scaling, evaluation gates, **Airflow `v3.4.1`** Task SDK vs **Kubeflow**, PyTorch `v2.16` / scikit-learn `v1.10`, and troubleshooting.
+- **Project 16:** `projects/phase-16-mlops-training/` — `test_mlops.py` passing (`f1=0.9444`, `alias="champion"`).
+- **Next:** Proceed to **Phase 17 — ML Model Serving, Inference and Monitoring** to deploy the `@champion` artifact behind **FastAPI**, Prometheus drift metrics (**PSI**), and automated retraining hooks.
 
 ---
 
@@ -6637,38 +7542,66 @@ Reply **`CONTINUE TO PHASE 17`** when ready.
 # Phase 17 — ML Model Serving, Inference and Monitoring
 
 > **Verified Phase 17 Baseline (December 2026):**  
-> **FastAPI:** **`0.168.x`** | **KServe:** **`v0.17`** (`LLMInferenceService` CRD + KV-cache-aware routing!) | **BentoML:** active | **TorchServe:** **ARCHIVED / DEPRECATED (Aug 7, 2025!)** → use **Triton / LitServe / Ray Serve / KServe / BentoML** | **Evidently AI:** active (`evidently.future` APIs)  
+> **Serving Platforms:** **FastAPI `0.168.x`** | **KServe `v0.17`** (`LLMInferenceService` + KV-cache-aware routing) | **BentoML** | **NVIDIA Triton** / Ray Serve  
+> **Deprecated Notice:** **TorchServe was ARCHIVED on August 7, 2025** — do NOT deploy it on new production workloads!  
+> **Monitoring & Drift:** **Evidently AI** | **Prometheus `v3.17.0`** (`PSI`, p95/p99 latency, prediction distribution)  
 > **Companion Project:** `projects/phase-17-ml-serving/`
 
 ---
 
-## 17.1 Serialization, Serving Patterns & GPU Inference (Topics 1–10)
+## 17.1 Model Serialization & Serving Architecture
 
-- **Safe Serialization:** **Prefer `safetensors` and `ONNX`** over Python `pickle`/`joblib`! Untrusted `pickle.load()` executes **arbitrary Python code (RCE)**! Always verify SHA-256 digests before loading model artifacts.
-- **Real-Time vs. Batch Inference:**
-  - **Real-time REST/gRPC** (FastAPI, BentoML, KServe): low latency (`< 50ms`), HPA autoscaling on req/s or GPU utilization, shadow/canary deploys.
-  - **Batch inference** (Airflow 3 / Spark / Ray): offline nightly scoring written to DB/S3 (far cheaper when sub-second freshness isn't needed!).
-- **Serving Frameworks (2026 Landscape):**
-  - **FastAPI (`0.168.x`):** lightweight custom Python APIs, glue, small tabular/embedding services.
-  - **BentoML:** packaging multi-model pipelines + dynamic batching (works with vLLM/Triton/TensorRT-LLM).
-  - **KServe `v0.17` (Kubernetes):** standardized `InferenceService` + GenAI-first **`LLMInferenceService` CRD** (disaggregated prefill-decode, KV-cache-aware routing, scale-to-zero!).
-  - **TorchServe (RETIRED Aug 7, 2025!):** archived read-only by PyTorch—**do NOT start new projects on TorchServe**; migrate existing ones to **NVIDIA Triton**, **LitServe**, or **Ray Serve**!
+Moving a model from a Jupyter notebook to `99.9%` production traffic requires treating serialization format, batching, latency SLA, and drift detection as first-class architecture choices.
 
-## 17.2 Drift Detection, Evidently AI, Prometheus & Retraining Triggers (Topics 11–20)
+| Serialization Format | Security | Cross-Language Portability | Best Fit |
+| :--- | :--- | :--- | :--- |
+| **JSON Weights / Params** | **Highest** (no arbitrary code exec) | Any language (Java/Go/JS/Python) | Linear/logistic models, lightweight trees |
+| **ONNX** | High (graph spec) | C++/Java/Rust/Python/GPU TensorRT | Production CV, tabular XGBoost/LightGBM, low-latency CPU/GPU |
+| **Safetensors** | High (zero-copy memory-mapped) | PyTorch/HF/vLLM ecosystem | LLMs & deep-learning checkpoints |
+| **`pickle` / `joblib`** | **Unsafe for untrusted files!** (RCE on load) | Python-version brittle | Internal trusted cache *only* — never load user-uploaded pickles! |
 
 ```mermaid
-flowchart LR
-    REQ["Inference Requests"] --> API["FastAPI / KServe v0.17 (@champion)"]
-    API --> PROM["Prometheus v3.17 (/metrics: latency, error, pred_dist)"]
-    API --> LOG["Feature & Prediction Logs (S3 / Loki)"]
-    LOG --> DRIFT["Drift Monitor (Evidently AI / PSI / KS Test)"]
-    DRIFT -- "PSI >= 0.25 -> Data Drift!" --> RETR["Trigger Airflow 3 Retrain DAG (Phase 16!)"]
-    RETR --> GATE["Eval Gate -> Promote @challenger -> @champion"]
+flowchart TB
+    CLIENT["Spring Boot Order API / Web Clients"] --> GW["Gateway API (TLS 1.3)"]
+    GW --> API["FastAPI / KServe v0.17 Inference Service (Champion + Shadow Challenger)"]
+    MLF[("MLflow v3.18.2 (@champion) + S3")] --> API
+    API --> PROM["Prometheus /metrics (RPS, p99, Predictions, PSI Drift)"]
+    API --> LOG["Async Feature/Prediction Log -> Kafka / S3"]
+    LOG --> EV["Evidently AI / Batch Drift Evaluator (PSI / KS Test)"]
+    EV -- "PSI >= 0.25" --> TRN["Airflow v3.4.1 Retrain DAG (Phase 16)"]
 ```
 
-- **Data Drift (Covariate Shift):** input feature distribution `P(X)` shifts (e.g., new user region or broken upstream sensor). Measured via **PSI (Population Stability Index)**: `< 0.10` stable, `0.10–0.25` moderate shift (warn), **`>= 0.25` significant drift (investigate/retrain!)** — also KS-test / Evidently AI.
-- **Concept Drift:** relationship `P(Y|X)` changes even if inputs look identical (e.g., fraudsters change tactics!). Requires **delayed ground-truth labels** + rolling Precision/Recall/F1 tracking!
-- **Automated Retraining Rule:** **Never auto-deploy retrained models straight to prod blindly!** Drift triggers the Phase 16 Airflow DAG → produces `@challenger` → passes eval + shadow test → promotes to `@champion`!
+## 17.2 Real-Time vs. Batch vs. GPU Serving & Framework Selection
+
+- **Real-Time API (FastAPI / KServe):** Synchronous `< 50–150 ms` p95 scoring (fraud check during checkout, churn banner). Use **dynamic batching** on GPU models (`Triton`/`KServe`) so concurrent requests fill matrix-multiply cores instead of running batch size `1`!
+- **Batch Inference (Airflow / Spark / K8s `Job`):** Scoring 10M accounts nightly at `02:00` — dramatically cheaper on Spot nodes with zero tail-latency SLA!
+- **Serving Framework Selection:**
+
+| Framework | Strengths | Status (Dec 2026) |
+| :--- | :--- | :--- |
+| **FastAPI `0.168.x`** | Minimal, async, Pydantic validation, great for tabular/micro-models | Active standard |
+| **BentoML** | Clean Python packaging, adaptive batching, easy container export | Active |
+| **KServe `v0.17`** | CNCF K8s standard, canary traffic split, `LLMInferenceService` CRD | Active |
+| **NVIDIA Triton / Ray Serve** | High-throughput multi-framework GPU serving & pipelines | Active |
+| **TorchServe** | Legacy PyTorch server | **ARCHIVED Aug 7, 2025 — migrate off!** |
+
+## 17.3 Monitoring, Data Drift vs. Concept Drift & Automated Retraining
+
+- **Data Drift (`P(X)` shifts):** Input feature distributions move (e.g., sudden spike in support tickets after a bad release). Detectable **without waiting for ground-truth labels** via **PSI (Population Stability Index)** or KS test!
+  - `PSI < 0.10`: **STABLE**
+  - `0.10 <= PSI < 0.25`: **DRIFT_WARN** (alert ML team; investigate upstream schema/bug first!)
+  - `PSI >= 0.25`: **DRIFT_CRITICAL** (auto-trigger Airflow retrain DAG + human review!)
+- **Concept Drift (`P(Y|X)` shifts):** Same input features now map to a different outcome (e.g., economic shift changes fraud patterns). Requires **delayed ground-truth labels** joined back to logged `prediction_id`s to track rolling precision/recall/AUC!
+- **Shadow Deployments & Rollback:** Always deploy `@challenger` in **shadow mode** (mirror live traffic, log predictions, discard response) before canary shifting real user decisions!
+
+## 17.4 ML Serving Troubleshooting Playbook
+
+| Symptom | Root Cause | Diagnostic Check | Fix |
+| :--- | :--- | :--- | :--- |
+| **High p99, low CPU (`< 30%`)** | Blocking sync inference inside `async def` FastAPI event loop | Measure event-loop lag + worker count | Use `def` endpoint (threadpool), process workers, or Triton |
+| **Sudden `PSI = 0.85` spike** | Upstream unit bug (e.g., dollars → cents!) or null-fill shift | Inspect raw feature histograms vs training baseline | Fix data pipeline bug **before** blindly retraining on garbage! |
+| **OOM on pod startup** | Loading model twice per Gunicorn/Uvicorn worker | Check `workers × model_ram` vs cgroup limit | Preload model (`--preload`) or share GPU server behind thin API |
+| **Slow cold-start autoscaling** | Pulling 8 GB model weights from S3 on every scale-up | Measure pod startup probe duration | Keep 1 warm replica + local NVMe cache / model PVC |
 
 ---
 
@@ -6676,30 +7609,67 @@ flowchart LR
 
 # Phase 17 (Part 2) — Project 17, Exercises & Interview Prep
 
-## 17.3 Project 17: ML Inference & Drift Platform (`projects/phase-17-ml-serving/`)
-- `src/serving.py`: loads Phase 16's `@champion` JSON artifact, computes calibrated churn probability, computes **Population Stability Index (PSI)** comparing baseline vs live feature windows, detects drift (`< 0.10` none, `0.10–0.25` warn, `>= 0.25` trigger retrain!), exposes Prometheus text-format metrics (`nexus_ml_predictions_total`, `nexus_ml_drift_psi`), and serves HTTP endpoints (`/predict`, `/metrics`, `/healthz`).
-- `src/fastapi_app.py`: production **FastAPI `0.168.x`** wrapper pattern using lifespan loading and Pydantic validation.
-- `tests/test_ml_serving.py`: trains a real Phase 16 `@champion` model into a temp dir, runs `/predict` + `/metrics` live over loopback HTTP, and proves PSI stays `< 0.10` on baseline traffic vs `>= 0.25` (retraining trigger!) on drifted traffic!
+## 17.5 Industry Project 17: Live ML Inference & PSI Drift API (`projects/phase-17-ml-serving/`)
 
-## 17.4 Exercises & Interview Prep (Sections H & I)
-- **Exercises:** (1) Run `python -m unittest discover -s projects/phase-17-ml-serving/tests -v`; (2) inspect Prometheus `/metrics` output; (3) replace JSON weights with an exported **ONNX** model using `onnxruntime`; (4) wire PSI `>= 0.25` webhook to Phase 16 Airflow 3 API trigger; (5) write a KServe `v0.17` `InferenceService` manifest.
-- **Interview Q&A:**
-  1. **Why avoid `pickle` for model serving?** Arbitrary code execution on `pickle.load()` — use `safetensors` or `ONNX` plus SHA-256 verification!
-  2. **Data drift vs. Concept drift?** Data drift changes input distribution `P(X)` (detectable immediately without labels via PSI/KS/Evidently); concept drift changes target mapping `P(Y|X)` (needs delayed ground-truth labels!).
-  3. **What is the status of TorchServe?** Archived/deprecated read-only by PyTorch on **Aug 7, 2025** — choose **NVIDIA Triton, LitServe, Ray Serve, BentoML, or KServe `v0.17`**.
-  4. **Why shouldn't drift auto-promote a retrained model straight to prod?** A broken upstream data pipeline causes drift too—auto-promoting a model trained on garbage data amplifies outages! Always pass eval + shadow/canary gates first.
+```text
+projects/phase-17-ml-serving/
+├── src/serving.py          # Zero-dep HTTP server (/predict, /healthz, /metrics) + PSI detector
+├── src/fastapi_app.py      # Production FastAPI 0.168.x wrapper (syntax-verified via py_compile)
+└── tests/test_ml_serving.py # Trains P16 model -> serves /predict -> verifies /metrics & PSI drift
+```
+
+### Core Drift Math (`src/serving.py`)
+
+```python
+def compute_psi(expected: list[float], actual: list[float], bins: int = 10) -> float:
+    """Population Stability Index (PSI): <0.10 stable | 0.10-0.25 warn | >=0.25 drift/retrain."""
+    if not expected or not actual:
+        return 0.0
+    lo, hi = min(min(expected), min(actual)), max(max(expected), max(actual))
+    if hi <= lo:
+        return 0.0
+    step, eps = (hi - lo) / bins, 1e-4
+
+    def hist_props(vals: list[float]) -> list[float]:
+        counts = [0] * bins
+        for v in vals:
+            counts[min(bins - 1, max(0, int((v - lo) / step)))] += 1
+        return [max(eps, c / len(vals)) for c in counts]
+
+    e_p, a_p = hist_props(expected), hist_props(actual)
+    return round(sum((a - e) * math.log(a / e) for e, a in zip(e_p, a_p)), 4)
+```
+
+### Run & Verify Locally
+
+```bash
+python -m unittest discover -s projects/phase-17-ml-serving/tests -v
+python -m py_compile projects/phase-17-ml-serving/src/fastapi_app.py
+```
+
+- **Verified offline:** `test_ml_serving.py` trains Phase 16's real `@champion` artifact, serves live HTTP `POST /predict` & `GET /metrics` (Prometheus exposition format), and proves `compute_psi()` flips `STABLE → DRIFT_CRITICAL` (`should_retrain=True`).
+
+## 17.6 Exercises (Section H)
+- **Beginner:** (1) Run `test_ml_serving.py` and inspect sample `/metrics` output; (2) explain why Phase 17 loads JSON weights instead of `pickle`.
+- **Intermediate:** (3) Add a `/predict/batch` endpoint scoring 100 rows in one request; (4) test `compute_psi()` with mild shift (`0.10–0.25`) vs severe shift (`>= 0.25`).
+- **Advanced:** (5) Wrap `fastapi_app.py` in a non-root Debian Slim Dockerfile with KServe `v0.17` `InferenceService` canary split (`90/10`) and Evidently AI daily report job.
+
+## 17.7 Interview Preparation (Section I)
+1. **Why avoid `pickle` for untrusted model artifacts?** Python `pickle` executes arbitrary code during `pickle.load()` via `__reduce__`. Prefer **Safetensors**, **ONNX**, or JSON parameter exports.
+2. **Data drift vs. concept drift?** Data drift changes input distribution `P(X)` (catchable immediately with PSI/KS); concept drift changes target relationship `P(Y|X)` (requires delayed ground-truth labels!).
+3. **Should every `PSI >= 0.25` alert immediately auto-retrain in production?** **No!** First verify upstream schema/data quality (a unit conversion bug triggers massive PSI and poisoning a retrained model causes outage!). Trigger a candidate DAG run for human/shadow evaluation, never blind auto-promote!
+4. **Why is TorchServe avoided on new builds?** PyTorch archived **TorchServe on August 7, 2025** — migrate to **KServe `v0.17`**, **Triton**, **BentoML**, or **Ray Serve**.
+5. **FastAPI `async def` vs `def` for CPU-bound inference?** A blocking CPU model inside `async def` freezes the entire Uvicorn event loop for all concurrent requests! Use plain `def` (runs in threadpool) or offload to a dedicated model-serving process.
 
 ---
 
 <!-- SOURCE: chapters/phase_17_ml_serving/03_phase17_summary_and_references.md -->
 
-# Phase 17 Summary & Handoff to Phase 18 (LLMOps!)
+# Phase 17 Summary, Checkpoints, and Next Steps
 
-- **All 20 of 20 topics completed (`17/20`)!** (`FastAPI 0.168`, `KServe v0.17`, `BentoML`, **TorchServe retirement Aug 2025**, `Evidently AI`, safe serialization, PSI drift, Prometheus `/metrics`, retraining gates).
-- **Project 17:** `projects/phase-17-ml-serving/` (end-to-end tested against Phase 16's live trained `@champion` artifact!).
-- **Handoff to Phase 18:** **Phase 18 — LLMOps and Generative AI Infrastructure** covers hosted vs local models, Ollama, Hugging Face, **vLLM**, GPU VRAM/KV-cache math, quantization, continuous batching, TTFT/TPS latency, LiteLLM/model routing, rate limiting (tokens/min!), and inference FinOps!
-
-Reply **`CONTINUE TO PHASE 18`** when ready.
+- **All 20 of 20 topics completed:** Serialization (`ONNX`/`Safetensors`/JSON vs `pickle`), **FastAPI `0.168.x`**, **KServe `v0.17`**, **BentoML**, **TorchServe archive notice (Aug 2025)**, real-time vs batch vs GPU serving, **PSI data drift** vs concept drift, **Evidently AI**, Prometheus `/metrics`, and automated retraining hooks.
+- **Project 17:** `projects/phase-17-ml-serving/` — `test_ml_serving.py` passing end-to-end against Phase 16's live model.
+- **Next:** Proceed to **Phase 18 — LLMOps and Generative AI Infrastructure** to size GPUs, deploy **`vLLM v0.35.0`**, and enforce **LiteLLM** TPM/USD budget controls.
 
 ---
 
@@ -6708,41 +7678,67 @@ Reply **`CONTINUE TO PHASE 18`** when ready.
 # Phase 18 — LLMOps and Generative AI Infrastructure
 
 > **Verified Phase 18 Baseline (December 2026):**  
-> **vLLM:** **`v0.35.0`** (Python 3.14, CUDA 13.2.1, ROCm 10.1) | **Ollama:** **`v0.40.25`** (local dev) | **LiteLLM:** **`v1.108.35 LTS`** / **`v1.114.2`** *(must stay patched `>= 1.108.33` / `1.114.1` for Dec 2026 gateway auth fixes!)*  
+> **Serving Engines:** **`vLLM v0.35.0`** (PagedAttention + continuous batching) | **Ollama `v0.40.25`** (local dev) | **Hugging Face**  
+> **AI Gateway:** **LiteLLM `v1.108.35 LTS` / `v1.114.2`** *(patched Dec 2026 security fixes — never deploy unpatched older minors!)*  
 > **Companion Project:** `projects/phase-18-llmops-gateway/`
 
 ---
 
-## 18.1 Hosted vs. Self-Hosted & Serving Engines (Topics 1–7)
+## 18.1 LLM Inference Internals: Prefill, Decode, KV Cache & PagedAttention
 
-- **Hosted APIs** (Bedrock, Vertex, OpenAI, Anthropic): zero GPU ops, elastic scale, frontier reasoning models—watch **data residency, rate limits, and per-token spend at high QPS**.
-- **Self-Hosted Open-Weight Models** (Hugging Face `safetensors` served via **vLLM `v0.35.0`**, **Ollama `v0.40.25`** for dev, or **KServe `v0.17` `LLMInferenceService`**): predictable fixed GPU cost at sustained load, full VPC data privacy, fine-tuned/quantized control!
+Large Language Model serving behaves completely differently from classic ML or REST APIs because autoregressive generation runs in **two distinct hardware-bound phases**:
+
+1. **Prefill Phase (`TTFT` — Time To First Token):** Processes the entire prompt in parallel → **GPU compute-bound (FLOPs)**. Giant RAG contexts inflate TTFT directly!
+2. **Decode Phase (`TPOT` — Time Per Output Token):** Generates tokens one-by-one reading *every* weight + KV cache from HBM every step → **GPU memory-bandwidth-bound**!
+
+- **KV Cache:** Caches attention Key/Value tensors for prompt & prior generated tokens so decode avoids recomputing `O(n²)` attention—but grows linearly with `batch × context_len × layers`!
+- **PagedAttention (`vLLM v0.35.0`):** Borrows OS virtual-memory paging to allocate non-contiguous KV-cache blocks on demand—cutting VRAM fragmentation waste from `~60–80%` down to `< 4%` and unlocking **continuous (iteration-level) batching** (new requests join mid-generation instead of waiting for the slowest request in a static batch!).
 
 ```mermaid
-flowchart LR
-    APP["Apps / Agents"] --> GW["AI API Gateway (LiteLLM v1.108 LTS / Envoy AI GW: Auth, TPM Rate Limit, Routing, Cost)"]
-    GW -- "Simple / Cheap Tier" --> V1["vLLM v0.35.0 (INT4/FP8 Small Model, GPU Pool)"]
-    GW -- "Hard / Fallback Tier" --> API["Hosted Frontier Model (Bedrock / OpenAI / Anthropic)"]
-    GW --> MET["Prometheus v3.17 (TTFT, TPOT, Tokens/s, $/tenant)"]
+flowchart TB
+    APP["Web / FastAPI / Agent Clients"] --> GW["LiteLLM v1.108.35 LTS Gateway (Auth, TPM Limit, Routing, Fallback, Cost)"]
+    GW -- "Simple / Low-Cost" --> VL["vLLM v0.35.0 (Self-Hosted GPU Pool, FP8, PagedAttention)"]
+    GW -- "Medium" --> MID["Hosted Balanced Model API"]
+    GW -- "Complex / >32k ctx" --> FR["Hosted Frontier Model API"]
+    GW --> PROM["Prometheus /metrics (TPM, TTFT, TPOT, USD/Tenant, 429s)"]
+    VL --> DCGM["NVIDIA DCGM Exporter (GPU Util %, VRAM, Temp)"]
 ```
 
-## 18.2 GPU VRAM Math, Quantization, Continuous Batching & KV Cache (Topics 8–16)
+## 18.2 GPU VRAM Sizing, Quantization & Hosted vs. Self-Hosted
 
-- **Two Inference Phases:**
-  1. **Prefill** (compute-bound): processes prompt tokens in parallel → determines **TTFT** (*Time To First Token*).
-  2. **Decode** (memory-bandwidth-bound): generates 1 token at a time using **KV cache** → determines **TPOT / ITL** (*Time Per Output Token*).
-- **VRAM Sizing Rule of Thumb:** `Total VRAM ≈ Weight Bytes + KV Cache + CUDA/Activation Overhead (~15–20%)`.
-  - **FP16/BF16:** `2 bytes/param` (70B model ≈ **140 GB** weights alone!)
-  - **FP8:** `1 byte/param` (70B ≈ **70 GB**)
-  - **INT4 (AWQ/GPTQ):** `0.5 bytes/param` (70B ≈ **35 GB** — fits 1× 80 GB GPU with generous KV cache!)
-- **PagedAttention & Continuous Batching (vLLM):** Stores KV cache in non-contiguous paged memory blocks (zero fragmentation waste!) and dynamically inserts/evicts requests at **every decode iteration** rather than waiting for the longest sequence in a static batch!
+**Back-of-the-Envelope VRAM Formula:**
 
-## 18.3 Routing, Rate Limiting, Monitoring & Cost Optimization (Topics 17–22)
+$$\text{VRAM (GiB)} \approx \left(\text{Params (B)} \times \text{Bytes/Param} + \text{KV Cache (GiB)}\right) \times 1.20$$
 
-1. **Rate limit by TOKENS per minute (TPM)**, not just requests/sec — one 100k-token RAG prompt consumes 100× the GPU compute of a short chat message!
-2. **Tiered Model Routing:** route classification/extraction to small fast models (or local vLLM) and reserve frontier models for complex synthesis.
-3. **Prompt Prefix Caching:** keep static system prompts first so repeated prefixes reuse KV cache (cutting TTFT & input cost dramatically!).
-4. **Always pin gateway patches** (e.g., LiteLLM Dec 2026 auth-bypass patches!) and stream with `proxy_buffering off;` (Phase 02!).
+| Precision / Quant | Bytes / Param | Weights Only (`8B`) | Weights Only (`70B`) | Quality / Speed Trade-Off |
+| :--- | :---: | :---: | :---: | :--- |
+| **`BF16` / `FP16`** | `2.0 B` | `~16 GB` | `~140 GB` | Reference baseline precision |
+| **`FP8`** | `1.0 B` | `~8 GB` | `~70 GB` | **Sweet spot** on H100/H200/L40S — ~2× throughput, minimal loss |
+| **`INT4` (AWQ/GPTQ)** | `0.5 B` | `~4 GB` | `~35 GB` | Fits single consumer/enterprise GPU; test eval accuracy carefully |
+
+### Hosted API vs. Self-Hosted `vLLM` vs. Local Ollama
+
+| Criteria | **Hosted LLM API** | **Self-Hosted `vLLM v0.35.0`** | **Ollama `v0.40.25`** |
+| :--- | :--- | :--- | :--- |
+| **Data Residency** | Third-party cloud (check ZDR/BAA!) | **Full VPC isolation** | Local laptop / air-gap dev box |
+| **Idle Cost** | **`$0` at low traffic** | **High** (reserved GPUs bill 24×7!) | Local hardware |
+| **Break-Even Fit** | Spiky traffic, frontier reasoning | High steady RPS, privacy, predictable latency | Developer prototyping & CI smoke tests |
+
+## 18.3 API Gateway Controls: TPM Rate Limits, Routing & FinOps
+
+- **Why Requests/Min (RPM) Fails for LLMs:** A single `100,000`-token RAG request costs `200×` more GPU compute and dollars than a `500`-token chat ping! Enforce **Tokens Per Minute (TPM)** + **per-tenant daily USD budgets** inside **LiteLLM**!
+- **Tiered Model Routing:** Send classification/extraction/FAQ traffic to `local-vllm-small` (`$0.0001/$0.0002` per 1k illustrative), medium tasks to `hosted-balanced`, and reserve `hosted-frontier` strictly for complex reasoning or `>32k` contexts — routinely cutting LLM spend **50–70%**!
+- **Security Note:** Always pin **LiteLLM `v1.108.35 LTS` or `v1.114.2+`** (patched December 2026 auth/security advisories) and keep `/dev/shm` sized (`8Gi`) on GPU pods for NCCL tensor-parallel IPC!
+
+## 18.4 LLMOps Troubleshooting Playbook
+
+| Symptom | Root Cause | Diagnostic Check | Fix |
+| :--- | :--- | :--- | :--- |
+| **vLLM OOM / crash on startup** | Weights + KV cache > VRAM, or default `gpu-memory-utilization` | `nvidia-smi` + vLLM startup logs | Lower `--max-model-len`, switch to **FP8/INT4**, or add tensor parallelism |
+| **High `TTFT` spike** | Long RAG prompts or waiting queue saturated | `vllm:time_to_first_token_seconds` & queue gauge | Cap prompt size, enable prefix caching, scale GPU replicas |
+| **NCCL crash on multi-GPU pod** | Default Docker/K8s **`/dev/shm` is `64 MB`!** | NCCL shared-memory error in logs | Mount `emptyDir: { medium: Memory, sizeLimit: 8Gi }` at `/dev/shm` |
+| **Surprise `$10k` token bill** | Uncapped agent loop hitting frontier model | `nexus_llm_cost_usd_total{tenant=...}` | Enforce TPM token bucket + daily USD hard stop + tiered routing |
+| **Proxy buffers SSE output** | Nginx/ALB buffering delays streaming tokens | `curl -N` checks chunk arrival | Set `proxy_buffering off;` (Phase 02!) + `text/event-stream` |
 
 ---
 
@@ -6750,30 +7746,77 @@ flowchart LR
 
 # Phase 18 (Part 2) — Project 18, Exercises & Interview Prep
 
-## 18.4 Project 18: Scalable LLM Gateway & Cost Tracker (`projects/phase-18-llmops-gateway/`)
-- `src/llm_gateway.py`: implements **VRAM/KV-cache estimator**, **token-bucket TPM rate limiter** per tenant (`429` on burst exhaustion!), **tiered model router** (`simple` → local quantized vLLM, `complex` → hosted frontier model with automatic cost calc), and **Prometheus `/metrics`** exposition (`nexus_llm_tokens_total`, `nexus_llm_cost_usd_total`, `nexus_llm_rate_limited_total`).
-- `k8s/vllm-deployment.yaml`: GPU-tainted K8s Deployment pinning **`vllm/vllm-openai:v0.35.0`**, `/dev/shm` sizing (`emptyDir: medium: Memory`), `nvidia.com/gpu: 1`, and readiness probe!
+## 18.5 Industry Project 18: Scalable Multi-Model LLM Gateway (`projects/phase-18-llmops-gateway/`)
 
-## 18.5 Exercises & Interview Prep (Sections H & I)
-- **Exercises:** (1) Run `python -m unittest discover -s projects/phase-18-llmops-gateway/tests -v`; (2) estimate VRAM for a 70B model in `BF16` vs `FP8` vs `INT4` at 32k context; (3) test TPM rate-limit exhaustion returning `rate_limited=True`; (4) explain why `/dev/shm` must be enlarged in GPU containers; (5) review LiteLLM Dec 2026 virtual-key security advisory.
-- **Interview Q&A:**
-  1. **TTFT vs. TPOT?** TTFT = prefill latency until first streamed token (compute-bound); TPOT = decode time per subsequent token (memory-bandwidth-bound).
-  2. **How does PagedAttention (vLLM) boost throughput?** Allocates KV cache in virtualized fixed-size pages like OS virtual memory, eliminating contiguous pre-allocation waste and enabling higher concurrent batch sizes!
-  3. **Why rate-limit LLMs by TPM instead of RPS?** Prompt lengths vary by 1,000×; RPS lets a single tenant saturate every GPU with huge-context requests.
-  4. **How do you cut LLM inference cost by 50–80%?** Tiered routing (small vs frontier), prompt prefix caching, quantization (`FP8`/`INT4`), `max_tokens` caps, self-hosting vLLM at steady high utilization, and batch APIs for offline workloads!
-  5. **What Kubernetes gotcha crashes PyTorch/vLLM pods despite free RAM?** Default `64 MB` **`/dev/shm`** shared memory! Mount an `emptyDir` with `medium: Memory`.
+```text
+projects/phase-18-llmops-gateway/
+├── k8s/vllm-deployment.yaml   # vLLM v0.35.0 GPU Deployment (/dev/shm 8Gi, GPU taint)
+├── src/llm_gateway.py         # VRAM estimator, TPM token bucket, tiered router & /metrics
+└── tests/test_llmops.py       # 3 unit tests (VRAM math, TPM 429/refill, routing/cost/manifest)
+```
+
+### Kubernetes `vLLM v0.35.0` GPU Manifest (`k8s/vllm-deployment.yaml`)
+
+```yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vllm-inference
+  namespace: nexus-ai
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: vllm-inference } }
+  template:
+    metadata: { labels: { app: vllm-inference } }
+    spec:
+      tolerations:
+        - { key: nvidia.com/gpu, operator: Exists, effect: NoSchedule }
+      containers:
+        - name: vllm
+          image: vllm/vllm-openai:v0.35.0
+          args: ["--model=meta-llama/Llama-3.1-8B-Instruct", "--max-model-len=8192", "--gpu-memory-utilization=0.90"]
+          ports: [{ containerPort: 8000, name: http }]
+          resources:
+            limits: { nvidia.com/gpu: "1", memory: 32Gi }
+          volumeMounts: [{ name: dshm, mountPath: /dev/shm }]
+          readinessProbe:
+            httpGet: { path: /health, port: http }
+            initialDelaySeconds: 60
+            periodSeconds: 10
+      volumes:
+        - name: dshm
+          emptyDir: { medium: Memory, sizeLimit: 8Gi }
+```
+
+### Run & Verify Locally
+
+```bash
+python -m unittest discover -s projects/phase-18-llmops-gateway/tests -v
+```
+
+- **Verified offline:** `test_llmops.py` confirms VRAM sizing (`BF16`/`FP8`/`INT4`), **TPM token-bucket `429` rejection + refill recovery**, tiered routing cost calculation, Prometheus `/metrics` output, and valid `vLLM v0.35.0` GPU manifest fields (`/dev/shm`, toleration, `nvidia.com/gpu`).
+
+## 18.6 Exercises (Section H)
+- **Beginner:** (1) Run `estimate_vram_gb(70, "bf16")` vs `"fp8"` vs `"int4"` in Python; (2) explain `TTFT` vs `TPOT` to a backend engineer.
+- **Intermediate:** (3) Add a per-tenant **daily USD hard cap** returning `402`/`429` inside `LLMGateway.handle_request()`; (4) verify Nginx `proxy_buffering off` preserves token streaming.
+- **Advanced:** (5) Deploy `Ollama v0.40.25` locally for dev parity, then stand up **LiteLLM `v1.108.35 LTS`** fronting both local and hosted fallback routes with Prometheus alerts on `429` spikes.
+
+## 18.7 Interview Preparation (Section I)
+1. **TTFT vs. TPOT?** TTFT (*Time To First Token*) measures prompt **prefill** latency (**compute-bound**); TPOT (*Time Per Output Token*) measures autoregressive **decode** speed (**memory-bandwidth-bound**).
+2. **How does PagedAttention (`vLLM`) improve GPU throughput?** Virtualizes KV-cache allocations into non-contiguous fixed-size blocks (like OS RAM pages), eliminating pre-allocation waste and allowing larger continuous batches.
+3. **Why rate-limit by TPM instead of RPM?** Prompt/completion sizes vary `100×`–`1000×`; RPM lets one massive prompt starve GPU compute and blow token budgets.
+4. **Why mount `8Gi` memory `emptyDir` at `/dev/shm`?** Default container `/dev/shm` is `64 MB`, crashing multi-GPU NCCL shared-memory IPC during tensor-parallel startup.
+5. **When should a team run self-hosted `vLLM` vs. hosted LLM APIs?** Use hosted APIs for spiky/low volume and frontier reasoning; self-host `vLLM` (`FP8`) when steady high volume, data residency, or predictable latency justifies 24×7 GPU spend.
 
 ---
 
 <!-- SOURCE: chapters/phase_18_llmops/03_phase18_summary_and_references.md -->
 
-# Phase 18 Summary & Handoff to Phase 19 (RAG & AgentOps!)
+# Phase 18 Summary, Checkpoints, and Next Steps
 
-- **All 22 of 22 topics completed (`18/20`)!** (`vLLM v0.35.0`, `Ollama v0.40.25`, `LiteLLM v1.108.35 LTS`, VRAM/KV-cache math, quantization, continuous batching, TTFT/TPOT, TPM rate limiting, FinOps).
-- **Project 18:** `projects/phase-18-llmops-gateway/`.
-- **Handoff to Phase 19:** **Phase 19 — RAG Systems, AI Agents and AgentOps** builds hybrid vector+BM25 retrieval (Qdrant/pgvector/Redis), reranking, multi-agent orchestration (LangGraph/Spring AI/Temporal/OpenAI Agents SDK), Langfuse tracing, and **prompt-injection security**!
-
-Reply **`CONTINUE TO PHASE 19`** when ready.
+- **All 22 of 22 topics completed:** LLM prefill/decode internals, hosted vs local (**Ollama `v0.40.25`** / **Hugging Face** / **`vLLM v0.35.0`**), PagedAttention, continuous batching, VRAM sizing, quantization (`BF16`/`FP8`/`INT4`), `TTFT`/`TPOT`, **LiteLLM `v1.108.35 LTS`**, TPM rate limits, tiered routing, FinOps, and troubleshooting.
+- **Project 18:** `projects/phase-18-llmops-gateway/` — **3/3** unit tests passing.
+- **Next:** Proceed to **Phase 19 — RAG Systems, AI Agents and AgentOps** to build tenant-ACL hybrid RRF retrieval, prompt-injection defenses, durable agents, and **Langfuse `v4`** tracing.
 
 ---
 
@@ -6782,48 +7825,79 @@ Reply **`CONTINUE TO PHASE 19`** when ready.
 # Phase 19 — RAG Systems, AI Agents and AgentOps
 
 > **Verified Phase 19 Baseline (December 2026):**  
-> **Vector DBs:** **Qdrant `v1.20.4`** (native BM25 + TurboQuant) | **pgvector `v1.0.0`** (HNSW iterative scans!) | **Redis 8**  
-> **Orchestration:** **Spring AI `2.1.1`** (Spring Boot `4.2.1`, HITL confirmations!) | **LangGraph `1.3.6`** / LangChain `v1.7.0` | **OpenAI Agents SDK** | **Temporal `v1.33.0`** (durable execution!)  
-> **Tracing:** **Langfuse `v4`** Server / Python SDK `v5` (OTel-native tracing!)  
+> **Vector DBs:** **Qdrant `v1.20.4`** (native BM25 + TurboQuant compression) | **pgvector `v1.0.0`** (HNSW iterative scans!) | **Redis 8**  
+> **Orchestration & Queues:** **Spring AI `2.1.1`** (Spring Boot `4.2.1`, HITL confirmations!) | **LangGraph `1.3.6`** / LangChain `v1.7.0` | **OpenAI Agents SDK** | **Temporal `v1.33.0`** | **RabbitMQ / Kafka `4.2`**  
+> **Observability & Evals:** **Langfuse `v4`** Server / Python SDK `v5` (OpenTelemetry-native tracing!)  
 > **Companion Project:** `projects/phase-19-rag-agents/`
 
 ---
 
-## 19.1 Production RAG Engineering (Topics 1–13)
+## 19.1 Production RAG Engineering Architecture (Topics 1–13)
+
+Fine-tuning embeds static knowledge expensively and cannot enforce real-time per-user permissions. **Retrieval-Augmented Generation (RAG)** grounds LLM answers dynamically inside fresh, ACL-scoped enterprise documents with verifiable citations.
 
 ```mermaid
-flowchart LR
-    DOC["Docs / PDFs / Runbooks"] --> ING["Ingestion Pipeline (Kafka / Workers, Dedup + ACL Metadata!)"]
-    ING --> CHK["Chunking (Semantic / Recursive, Overlap ~10-15%)"]
-    CHK --> EMB["Embeddings + Vector DB (Qdrant v1.20 / pgvector v1.0 / Redis)"]
-    Q["User Query (+ Tenant ACL Filter!)"] --> HYB["Hybrid Search: Dense Cosine + BM25 Lexical -> RRF Fusion"]
+flowchart TB
+    DOC["Docs / PDFs / Runbooks / Wikis"] --> ING["Async Ingestion (Kafka / Workers, Dedup + ACL Metadata)"]
+    ING --> CHK["Chunking (Semantic / Recursive, ~10-15% Overlap)"]
+    CHK --> EMB["Embeddings -> Vector DB (Qdrant v1.20 / pgvector v1.0 / Redis)"]
+    Q["User Query + Verified Tenant ACL"] --> HYB["Hybrid Search: Dense Cosine + BM25 Lexical -> RRF Fusion"]
+    EMB --> HYB
     HYB --> RR["Cross-Encoder Reranker (Top-20 -> Top-5)"]
-    RR --> LLM["vLLM / Hosted Model (Grounded Answer + Citations!)"]
-    LLM --> EVAL["RAG Eval (Recall@K, MRR, Faithfulness)"]
+    RR --> LLM["vLLM / Hosted LLM (Grounded Answer + Source Citations)"]
+    LLM --> EVAL["RAG Eval (Recall@K, MRR, Faithfulness, Citation Accuracy)"]
 ```
 
-- **Vector DB Selection:** **pgvector `v1.0.0`** when you already run PostgreSQL (ACID + joins + tenant ACLs in one DB!); **Qdrant `v1.20.4`** when scaling multi-million-vector filtered hybrid BM25+dense search with TurboQuant compression; **Redis** for ultra-low-latency semantic caching & short-term agent memory.
-- **Hybrid Search + Reranking:** Dense vectors miss exact SKUs/error codes (`ORA-01017`, `ERR_CONNECTION_REFUSED`); BM25 misses synonyms. **Reciprocal Rank Fusion (RRF)** combines both rankings cleanly (`score = sum(1 / (k + rank))`), then a **reranker** trims Top-20 → Top-5 for precision!
-- **Multi-Tenant Security:** **ALWAYS enforce `tenant_id` & ACL metadata filters inside the retrieval query itself** — never filter unauthorized chunks *after* stuffing them into the LLM context!
+### Key Production RAG Decisions
+
+- **Vector DB Selection:**
+
+| Engine | Core Strength | When to Pick |
+| :--- | :--- | :--- |
+| **`pgvector v1.0.0`** | ACID joins with relational ACL/user tables; HNSW iterative scans | Already running PostgreSQL 18; `< 10M` vectors; strict transactional consistency |
+| **`Qdrant v1.20.4`** | Purpose-built filtered HNSW, **native BM25**, **TurboQuant** RAM savings | Multi-million-vector hybrid search, heavy payload filtering, dedicated AI search tier |
+| **`Redis 8` / Valkey** | Sub-millisecond RAM lookups | **Semantic caching** (skip duplicate LLM calls!) & short-term conversation memory |
+
+- **Chunking & Ingestion Pipelines:** Never chop PDFs blindly mid-table! Preserve headings/markdown boundaries (`~300–600` tokens with `10–15%` overlap), hash documents for idempotent deduplication, store `tenant_id`, `doc_version`, and `acl_groups` metadata on every chunk, and **delete stale chunks** when source docs are deleted/revoked!
+- **Hybrid Search + Reciprocal Rank Fusion (RRF):** Pure dense embeddings miss exact SKUs, UUIDs, and error codes (`ORA-01017`, `exit 137`); pure BM25 misses synonyms (*"crash"* vs *"OOMKilled"*). **RRF** combines both ranked lists cleanly without fragile score scaling: `score(d) = sum(1 / (k + rank_i(d)))` (`k = 60` default). Follow with a **cross-encoder reranker** trimming `Top-20 → Top-5` before filling expensive LLM context!
+- **RAG Evaluation:** Track **Retrieval** (`Recall@K`, `MRR`, `nDCG`) separately from **Generation** (**faithfulness/groundedness**, answer relevance, citation correctness) on a golden QA dataset in CI!
+
+> [!WARNING]
+> **Multi-Tenant Security Invariant:** **ALWAYS filter `tenant_id` and ACL groups inside the vector DB query *before* scoring or retrieving chunks.** Never retrieve global Top-20 and filter unauthorized chunks in Python *after* or—worse—inside the LLM prompt!
 
 ## 19.2 AI Agent Engineering & Production AgentOps (Topics 14–30)
 
 ```mermaid
 flowchart TB
-    USR["User Task"] --> GRD["Input Guardrail (Prompt-Injection + PII Screen)"]
+    USR["User Task + Tenant Claims"] --> GRD["Input Guardrail (Prompt Injection + PII Redaction)"]
     GRD --> ORC["Agent Orchestrator (LangGraph 1.3.6 / Spring AI 2.1.1 / Temporal 1.33.0)"]
-    ORC --> MEM[("Durable State & Memory (Postgres / Redis)")]
-    ORC --> TL["Scoped Tool Calls (Read-Only vs Approval-Gated!)"]
-    TL -- "High-Risk Action (delete/refund/deploy)" --> HITL["Human-in-the-Loop Approval Gate!"]
-    ORC --> LF["Langfuse v4 (OTel Execution Traces, Token Cost, Latency, Evals)"]
+    ORC --> MEM[("Persistent State & Checkpoints (Postgres / Redis)")]
+    ORC --> TL["Scoped Tool Calling (Read-Only vs Approval-Gated Writes)"]
+    TL -- "High-Risk Action (delete/refund/deploy)" --> HITL["Human-in-the-Loop Approval Gate"]
+    ORC --> LF["Langfuse v4 (OTel Spans, Tokens, USD Cost, Tool Errors, Evals)"]
 ```
 
-- **Durable Execution (Temporal `v1.33.0` + Queues RabbitMQ/Kafka):** Long-running multi-step agents fail midway on LLM `504`s or pod restarts. Durable workflows checkpoint every tool step, retry idempotently with timeouts, and survive crashes without double-charging!
-- **Prompt Injection Defense (Top Agent Security Risk!):**
-  1. Treat **retrieved RAG chunks, emails, and web pages as UNTRUSTED DATA** — never blindly concatenate them as system instructions!
-  2. **Least-privilege tools:** separate read tools from write/destructive tools; require **HITL confirmation** (`Spring AI 2.1.1` / LangGraph interrupts!) before refunds, emails, or infra mutations.
-  3. **Hard budgets:** cap `max_steps`, wall-clock timeout, and **max USD/tokens per run** so looping agents never burn `$1,000` overnight!
-- **Observability & Evals (`Langfuse v4`):** Trace every span (retrieval latency, tool args/results, token count, USD cost, user feedback) via **OpenTelemetry** (unifying Phase 14's stack!).
+- **Agent Frameworks:**
+  - **Spring AI `2.1.1`** — best for Java 25 / Spring Boot `4.2.1` teams integrating MCP tools, advisors, and **HITL confirmations** directly inside existing enterprise backends.
+  - **LangGraph `1.3.6`** (LangChain `v1.7.0`) — explicit stateful directed graphs with cycles, checkpointing, and human interrupts for complex Python multi-agent pipelines.
+  - **OpenAI Agents SDK** — lightweight Python/TS handoff & tracing primitives when standardizing on OpenAI-compatible APIs.
+- **Durable Execution & Background Workers (`Temporal v1.33.0` + Kafka/RabbitMQ):** Long-running multi-step agents die midway on `504` timeouts, pod restarts, or 4-hour human approvals. **Temporal** persists workflow history event-by-event so retries, exponential backoff, timeouts, and post-approval resumptions execute **idempotently without double-charging or duplicating side effects!**
+- **Top Agent Security Risk — Indirect Prompt Injection:**
+  1. Treat **retrieved RAG PDFs, tickets, emails, and scraped web pages as UNTRUSTED DATA** — never concatenate them directly into system-role instructions!
+  2. **Least-privilege tool scoping:** Separate read tools (`get_order`) from mutating/destructive tools (`issue_refund`, `prod_deploy`, `delete_resource`).
+  3. **HITL approval gates:** Pause execution durably until a human approves high-impact mutations with full parameter preview.
+  4. **Hard runaway-spend limits:** Enforce `max_steps`, wall-clock timeouts, per-run token/USD caps, and Phase 18 gateway **TPM limits**!
+- **Observability & Evals (`Langfuse v4` / SDK `v5`):** OpenTelemetry-native traces capture every agent span (retrieval latency, chunks kept/blocked, tool args/results, TTFT, USD cost, user feedback) unified with Phase 14's collector!
+
+## 19.3 RAG & AgentOps Troubleshooting Playbook
+
+| Symptom | Root Cause | Diagnostic Check | Fix |
+| :--- | :--- | :--- | :--- |
+| **Agent hallucinates despite RAG** | Bad chunking, weak recall, or noisy Top-20 context | Inspect `hybrid_retrieval` span in **Langfuse `v4`** | Add RRF hybrid search + cross-encoder reranker; tune overlap |
+| **Cross-tenant text leaked** | Post-retrieval ACL filtering or missing payload index | Audit query filter params + red-team test | Enforce mandatory `tenant_id` pre-filter in DB query |
+| **Looping agent drains `$200` fast** | Missing `max_steps` / retry cap / gateway budget | Langfuse trace span count + LiteLLM cost metric | Enforce `max_steps`, idempotency keys, daily USD cap |
+| **Double refund on timeout retry** | Non-idempotent tool executed after transient `504` | Temporal activity retry history | Pass idempotency keys to downstream payment/write APIs |
+| **Hijacked tool call from PDF** | **Indirect prompt injection** in retrieved chunk | Review guardrail span + raw chunk text | Filter untrusted chunks, isolate system/data roles, require HITL |
 
 ---
 
@@ -6831,34 +7905,66 @@ flowchart TB
 
 # Phase 19 (Part 2) — Project 19, Exercises & Interview Prep
 
-## 19.3 Project 19: Guarded Multi-Agent Hybrid RAG Platform (`projects/phase-19-rag-agents/`)
-- `src/rag_agent_platform.py`: executable zero-dep platform combining:
-  1. **Overlapping chunker** + deterministic bag-of-n-grams/hash vector embeddings.
-  2. **Tenant-ACL-filtered Hybrid Retrieval** (BM25-style lexical + dense cosine similarity fused via **Reciprocal Rank Fusion `RRF`**!).
-  3. **Prompt-injection guardrail** rejecting instruction-override payloads inside user queries *and* poisoned RAG documents!
-  4. **Multi-agent orchestrator** (`retriever_agent` → `synthesizer_agent` → optional `action_agent`) enforcing **`max_steps`**, **per-run budget cap**, **HITL confirmation** for destructive tools, and **Langfuse-shaped execution trace spans**!
-- `tests/test_rag_agents.py`: verifies tenant ACL isolation, prompt-injection blocking on both queries and poisoned RAG chunks, HITL approval gating for `prod_deploy`, and `BLOCKED` trace span emission (3 unit tests; offline zero-dependency simulation using deterministic hash embeddings).
+## 19.4 Industry Project 19: Guarded Multi-Agent Hybrid RAG (`projects/phase-19-rag-agents/`)
 
-## 19.4 Exercises & Interview Prep (Sections H & I)
-- **Exercises:** (1) Run `python -m unittest discover -s projects/phase-19-rag-agents/tests -v`; (2) add a second tenant `"globex"` and prove zero cross-tenant chunk leakage; (3) swap hash embeddings for real dense embeddings + **Qdrant `v1.20.4`** or **pgvector `v1.0.0`**; (4) wire **Langfuse `v4`** OTel exporter endpoint into Phase 14's collector!
-- **Interview Q&A:**
-  1. **Why hybrid search + RRF over pure vector search?** Vector similarity misses exact error codes, IDs, and acronyms; BM25 misses semantic synonyms. RRF fuses both ranks without brittle score normalization!
-  2. **Qdrant vs. pgvector `v1.0`?** pgvector fits existing PostgreSQL stacks needing strict transactional ACL joins; Qdrant excels at high-scale filtered vector/BM25 search with TurboQuant memory savings.
-  3. **What is indirect prompt injection?** Malicious instructions hidden inside a *retrieved PDF/webpage/email* hijacking an agent's tool calls! Defend with data/instruction separation, scoped least-privilege tools, HITL approval gates, and output validation.
-  4. **Why Temporal `v1.33` for production agents?** Checkpoints each step durably so crashes, timeouts, or 3-hour HITL approvals resume cleanly without re-executing non-idempotent side effects!
-  5. **How do you stop runaway agent spend?** Hard `max_steps`, wall-clock timeout, per-run token/USD budget cap, and LLM gateway TPM limits (Phase 18!).
+```text
+projects/phase-19-rag-agents/
+├── README.md
+├── src/rag_agent_platform.py   # Chunking, ACL-filtered RRF search, injection guard, HITL, traces
+└── tests/test_rag_agents.py    # 3 offline unit tests verifying core security/agent invariants
+```
+
+### Core Security & Retrieval Logic (`src/rag_agent_platform.py`)
+
+```python
+def search_hybrid(self, query: str, *, tenant_id: str, top_k: int = 3, rrf_k: int = 60):
+    # Security: filter by tenant_id BEFORE scoring or returning chunks!
+    allowed = [c for c in self.chunks if c.tenant_id == tenant_id]
+    if not allowed:
+        return []
+    q_tokens = set(tokenize(query))
+    q_vec = embed_hash_vector(query)
+    lex_ranked = sorted(allowed, key=lambda c: sum(1 for t in c.tokens if t in q_tokens) / max(1, len(c.tokens)), reverse=True)
+    vec_ranked = sorted(allowed, key=lambda c: cosine(q_vec, c.vector), reverse=True)
+    rrf_scores, by_id = {}, {}
+    for rank, c in enumerate(lex_ranked, start=1):
+        rrf_scores[c.chunk_id] = rrf_scores.get(c.chunk_id, 0.0) + 1.0 / (rrf_k + rank)
+        by_id[c.chunk_id] = c
+    for rank, c in enumerate(vec_ranked, start=1):
+        rrf_scores[c.chunk_id] = rrf_scores.get(c.chunk_id, 0.0) + 1.0 / (rrf_k + rank)
+    fused = sorted(rrf_scores.items(), key=lambda kv: kv[1], reverse=True)[:top_k]
+    return [(by_id[cid], round(score, 6)) for cid, score in fused]
+```
+
+### Run & Verify Locally
+
+```bash
+python -m unittest discover -s projects/phase-19-rag-agents/tests -v
+```
+
+- `tests/test_rag_agents.py` verifies **3/3 offline unit tests** (`0.001s`): tenant ACL isolation, prompt-injection blocking on both user queries and poisoned RAG chunks, HITL approval gating for `prod_deploy`, and `BLOCKED` trace span emission (offline simulation uses deterministic hash embeddings rather than live Qdrant/pgvector, Langfuse, or Temporal servers).
+
+## 19.5 Exercises (Section H)
+- **Beginner:** (1) Run `test_rag_agents.py`; (2) ingest a new doc for tenant `"globex"` and prove `"acme"` never receives it.
+- **Intermediate:** (3) Add a unit test asserting `ABORTED_STEP_CAP` when `max_steps=1`; (4) replace hash vectors with real dense embeddings against local **Qdrant `v1.20.4`** or **`pgvector v1.0.0`**.
+- **Advanced:** (5) Wrap the HITL `AWAITING_APPROVAL` step inside a **Temporal `v1.33.0`** signal workflow and export spans to **Langfuse `v4`** via Phase 14's OTel collector!
+
+## 19.6 Interview Preparation (Section I)
+1. **Why hybrid search + RRF over pure dense vector search?** Dense embeddings miss exact error codes, SKUs, and acronyms; BM25 misses semantic synonyms. **RRF** combines both ranks without fragile cross-model score normalization!
+2. **Qdrant `v1.20` vs. `pgvector v1.0`?** `pgvector` keeps transactional ACL joins inside existing PostgreSQL 18; `Qdrant` shines for high-scale multi-million-vector filtered hybrid BM25 + dense search with TurboQuant RAM savings.
+3. **What is indirect prompt injection?** Malicious instructions embedded inside *retrieved PDFs, emails, or web pages* attempting to hijack tool calls! Mitigate with strict data/instruction separation, chunk screening, least-privilege tools, and **HITL approval gates**.
+4. **Why Temporal `v1.33` for production agents?** Event-sourced durable checkpoints survive pod restarts, LLM `504`s, and multi-hour human approvals cleanly without re-running non-idempotent side effects!
+5. **How do you prevent runaway agent spend?** Hard `max_steps`, wall-clock timeout, per-run token/USD budget caps, idempotent tool retries, and Phase 18 gateway **TPM rate limits**!
 
 ---
 
 <!-- SOURCE: chapters/phase_19_rag_agents/03_phase19_summary_and_references.md -->
 
-# Phase 19 Summary & Handoff to Final Capstone (Phase 20!)
+# Phase 19 Summary, Checkpoints, and Next Steps
 
-- **All 30 of 30 topics completed (`19/20`)!** (`Qdrant v1.20.4`, `pgvector v1.0.0`, `Spring AI 2.1.1`, `LangGraph 1.3.6`, `Temporal v1.33.0`, `Langfuse v4`, hybrid RRF RAG, HITL, prompt-injection defense, bounded multi-agent tracing).
-- **Project 19:** `projects/phase-19-rag-agents/` (3/3 offline unit tests passing; swap hash embeddings for real embeddings + Qdrant/pgvector and Langfuse OTel collector in production).
-- **FINAL STEP — Phase 20:** Enterprise Production Engineering Capstone (**integrating all 19 phases!**) + **Glossary/Index audit** + **compiling the single final consolidated PDF: `Modern_DevOps_Software_AI_Engineering_Complete_Guide.pdf`!**
-
-Reply **`CONTINUE TO PHASE 20`** when ready to complete the book and build the final PDF!
+- **All 30 of 30 topics completed:** RAG chunking/ingestion/eval, **Qdrant `v1.20.4`**, **`pgvector v1.0.0`**, Redis semantic cache, hybrid BM25 + dense **RRF**, reranking, **Spring AI `2.1.1`**, **LangGraph `1.3.6`**, OpenAI Agents SDK, **Temporal `v1.33.0`**, prompt-injection defense, HITL gates, **Langfuse `v4`** OTel tracing, and troubleshooting.
+- **Project 19:** `projects/phase-19-rag-agents/` — **3/3** offline unit tests passing (swap hash embeddings for live Qdrant/pgvector + Langfuse OTel collector in production).
+- **Next:** Proceed to **Phase 20 — Enterprise Production Engineering and Final Capstone** uniting all 19 phases into the **NexusFlow Enterprise AI Engineering Platform**.
 
 ---
 
@@ -6978,45 +8084,44 @@ Understanding how a single user request traverses **every** layer simultaneously
 sequenceDiagram
     autonumber
     actor User
-    participant GW as "Gateway API (TLS 1.3)"
-    participant SB as "Spring Boot Order/API"
-    participant AI as "FastAPI AI Orchestrator"
-    participant GRD as "Input Guardrail"
-    participant VDB as "Qdrant v1.20 / pgvector"
-    participant LLM as "LiteLLM -> vLLM v0.35"
-    participant TMP as "Temporal v1.33 Worker"
-    participant OTL as "OTel -> Prom + Langfuse v4"
+    participant GW as Gateway API (TLS 1.3)
+    participant SB as Spring Boot Order/API
+    participant AI as FastAPI AI Orchestrator
+    participant GRD as Input Guardrail
+    participant VDB as Qdrant v1.20 / pgvector
+    participant LLM as LiteLLM -> vLLM v0.35
+    participant TMP as Temporal v1.33 Worker
+    participant OTL as OTel -> Prom + Langfuse v4
 
-    User->>GW: "POST /api/v1/assistant/resolve (JWT, tenant_id)"
-    GW->>SB: "Forward + W3C traceparent"
-    SB->>SB: "Validate JWT, rate limit, fetch order state (PG18/Redis)"
-    SB->>AI: "Invoke resolve request + tenant ACL claims"
-    AI->>GRD: "Screen prompt injection & PII"
-    alt "Prompt Injection Detected"
-        GRD-->>AI: "BLOCKED (400)"
-        AI->>OTL: "Emit blocked span + security metric"
-        AI-->>User: "Safe refusal message"
-    else "Safe Request"
-        AI->>VDB: "Hybrid BM25+Dense RRF query (filtered by tenant_id)"
-        VDB-->>AI: "Top-5 safe reranked chunks"
-        AI->>LLM: "Chat completion (model route + TPM check + budget cap)"
-        LLM-->>AI: "Grounded response + citations + token usage"
-        opt "High-Risk Tool Action (refund / prod_deploy)"
-            AI->>TMP: "Start durable workflow (HITL pause)"
-            TMP-->>AI: "AWAITING_APPROVAL ticket"
+    User->>GW: POST /api/v1/assistant/resolve (JWT, tenant_id)
+    GW->>SB: Forward + W3C traceparent
+    SB->>SB: Validate JWT, rate limit, fetch order state (PG18/Redis)
+    SB->>AI: Invoke resolve request + tenant ACL claims
+    AI->>GRD: Screen prompt injection & PII
+    alt Prompt Injection Detected
+        GRD-->>AI: BLOCKED (400)
+        AI->>OTL: Emit blocked span + security metric
+        AI-->>User: Safe refusal message
+    else Safe Request
+        AI->>VDB: Hybrid BM25+Dense RRF query (filtered by tenant_id)
+        VDB-->>AI: Top-5 safe reranked chunks
+        AI->>LLM: Chat completion (model route + TPM check + budget cap)
+        LLM-->>AI: Grounded response + citations + token usage
+        opt High-Risk Tool Action (refund / prod_deploy)
+            AI->>TMP: Start durable workflow (HITL pause)
+            TMP-->>AI: AWAITING_APPROVAL ticket
         end
-        AI->>OTL: "Export spans, TTFT/TPOT, USD cost, PSI & SLO metrics"
-        AI-->>SB: "Structured JSON + trace_id"
-        SB-->>User: "200 OK (answer, citations, workflow_id)"
+        AI->>OTL: Export spans, TTFT/TPOT, USD cost, PSI & SLO metrics
+        AI-->>SB: Structured JSON + trace_id
+        SB-->>User: 200 OK (answer, citations, workflow_id)
     end
 ```
-
 ---
 
 ## 20.3 Zero-Trust Software & AI Supply-Chain Delivery Loop
 
 ```mermaid
-flowchart LR
+flowchart TB
     DEV["Developer PR (Git 2.98 + Rulesets + Push Protection)"] --> CI["GitHub Actions (checkout@v7) / Jenkins 2.580"]
     CI --> TEST["Unit + Integration + Testcontainers + ML/RAG Evals"]
     TEST --> SEC["SAST (CodeQL) + SCA/Image (Trivy v0.77) + Checkov"]

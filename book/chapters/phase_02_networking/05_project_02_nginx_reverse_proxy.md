@@ -74,9 +74,9 @@ flowchart LR
 
 ```mermaid
 sequenceDiagram
-    participant Client as "Client (Spoof attempt: X-Forwarded-For: 1.2.3.4)"
-    participant Edge as "NGINX 1.30"
-    participant SB as "Spring Boot 4.2 (order-01 :8081)"
+    participant Client as Client (Spoof attempt: X-Forwarded-For: 1.2.3.4)
+    participant Edge as NGINX 1.30
+    participant SB as Spring Boot 4.2 (order-01 :8081)
 
     Client->>Edge: GET /api/v1/orders (TLS 1.3, spoofed XFF)
     Edge->>Edge: Overwrite X-Forwarded-For=$remote_addr, X-Forwarded-Proto=https, clear Forwarded=""
@@ -86,7 +86,6 @@ sequenceDiagram
     SB-->>Edge: 200 OK JSON (instance=order-01, scheme=https, req_id)
     Edge-->>Client: 200 OK + HSTS + nosniff + X-Request-ID
 ```
-
 ## 8. Architecture Explanation
 
 - **Public port discipline:** Only ports `80` (redirect + ACME), `443` (HTTPS), `22` (SSH — later moved strictly behind `wg0` or SSM), and `51820/udp` (WireGuard) are open. Direct TCP probes to `8000` and `8081–8083` are both unreachable (loopback bind) *and* dropped at `nftables`.

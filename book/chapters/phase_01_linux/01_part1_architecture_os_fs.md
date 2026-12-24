@@ -119,10 +119,10 @@ flowchart TB
 
 ```mermaid
 sequenceDiagram
-    participant App as "Spring Boot (JVM)"
-    participant Lib as "glibc"
-    participant K as "Linux Kernel (VFS + LSM)"
-    participant PC as "Page Cache / NVMe"
+    participant App as Spring Boot (JVM)
+    participant Lib as glibc
+    participant K as Linux Kernel (VFS + LSM)
+    participant PC as Page Cache / NVMe
 
     App->>Lib: FileInputStream open & read
     Lib->>K: openat(AT_FDCWD, "/opt/nexus/config/application.yml", O_RDONLY)
@@ -138,7 +138,6 @@ sequenceDiagram
     K-->>Lib: Return byte count read
     Lib-->>App: Buffer populated (JVM continues in Ring 3)
 ```
-
 > **Performance Insight:** Context-switching from Ring 3 to Ring 0 and back is cheap individually (tens to hundreds of nanoseconds) but costly at millions of syscalls per second. That is why high-throughput systems (Nginx, Kafka, Netty, Redis) minimize syscalls via `epoll`, `sendfile` (zero-copy), memory-mapped I/O (`mmap`), or **`io_uring`**.
 
 ### C. Observing Kernel Interactions

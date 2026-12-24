@@ -1,17 +1,83 @@
-# Phase 10 (Part 3) — Industry Project 10: Reusable AWS Terraform Modules
+# Phase 10 (Part 3) — Industry Project 10: Reusable AWS Terraform Suite
 
-> **Project Directory:** `projects/phase-10-terraform-aws/`  
-> **Architecture:** `envs/prod/main.tf` (S3 backend + `encrypt = true` + **`use_lockfile = true`**) → `modules/vpc` (`10.20.0.0/16` split into public `/24`, private app/EKS `/20`, private data `/24` via `cidrsubnet`) + `modules/secure_s3` (KMS key rotation, versioning, public-access block, `prevent_destroy`).
-
-```mermaid
-flowchart TB
-    CI["GitHub Actions (Phase 07 OIDC: plan PR / env-approved apply)"] --> PROD["envs/prod/main.tf (AWS Provider v6)"]
-    PROD --> BE["S3 Backend (encrypt=true + use_lockfile=true .tflock)"]
-    PROD --> VPC["modules/vpc (10.20.0.0/16 -> public /24, app /20, data /24)"]
-    PROD --> KMS["aws_kms_key (enable_key_rotation=true)"]
-    PROD --> S3["modules/secure_s3 (public blocked, versioning, KMS)"]
-    VPC -. "Zero-cost mocked tests" .-> TST["modules/vpc/tests/vpc.tftest.hcl"]
+```text
+projects/phase-10-terraform-aws/
+├── envs/prod/main.tf                 # Thin production root (S3 use_lockfile=true, AWS v6)
+├── modules/
+│   ├── secure_s3/main.tf             # KMS-encrypted, versioned, public-access-blocked S3
+│   └── vpc/
+│       ├── main.tf                   # 2-AZ public/private app/data VPC + NAT + routes
+│       ├── variables.tf              # Typed inputs + CIDR validation
+│       └── tests/vpc.tftest.hcl      # Native mock-provider unit tests
+├── scripts/validate_tf_repo.py       # Offline static policy checker
+└── tests/test_tf_project.py          # Automated Python test suite
 ```
 
-- **Important `cidrsubnet` Note:** `cidrsubnet("10.20.0.0/16", 4, 1)` = **`10.20.16.0/20`**, `cidrsubnet("10.20.0.0/16", 8, 64)` = **`10.20.64.0/24`** — exact match with Phase 02's non-overlapping plan!
-- **Run Check:** `python3 scripts/validate_tf_repo.py && python3 -m unittest discover -s tests -v`. With Terraform >= 1.10 installed: `terraform -chdir=modules/vpc init -backend=false && terraform -chdir=modules/vpc test`.
+## Complete Production Root Module (`projects/phase-10-terraform-aws/envs/prod/main.tf`)
+
+```hcl
+terraform {
+  required_version = ">= 1.10.0"
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "~> 6.0"
+    }
+  }
+  backend "s3" {
+    bucket       = "nexusflow-tfstate-prod-replace-me"
+    key          = "prod/foundation.tfstate"
+    region       = "us-east-1"
+    encrypt      = true
+    use_lockfile = true
+  }
+}
+
+provider "aws" {
+  region = "us-east-1"
+  default_tags {
+    tags = {
+      Environment = "prod"
+      Platform    = "nexusflow"
+      ManagedBy   = "terraform"
+    }
+  }
+}
+
+module "network" {
+  source       = "../../modules/vpc"
+  project_name = "nexusflow-prod"
+  vpc_cidr     = "10.20.0.0/16"
+  azs          = ["us-east-1a", "us-east-1b"]
+  tags         = { CostCenter = "platform-core" }
+}
+
+resource "aws_kms_key" "artifacts" {
+  description             = "KMS key for NexusFlow S3 artifacts and backups"
+  enable_key_rotation     = true
+  deletion_window_in_days = 30
+  lifecycle { prevent_destroy = true }
+}
+
+module "backups_bucket" {
+  source      = "../../modules/secure_s3"
+  bucket_name = "nexusflow-backups-prod-replace-me"
+  kms_key_arn = aws_kms_key.artifacts.arn
+}
+```
+
+## Validation & Live Execution Commands
+
+```bash
+# Offline static & unit verification (zero AWS creds needed)
+python projects/phase-10-terraform-aws/scripts/validate_tf_repo.py
+python -m unittest discover -s projects/phase-10-terraform-aws/tests -v
+
+# With Terraform >= 1.10 CLI installed locally
+terraform -chdir=projects/phase-10-terraform-aws/modules/vpc init -backend=false
+terraform -chdir=projects/phase-10-terraform-aws/modules/vpc test
+terraform -chdir=projects/phase-10-terraform-aws/envs/prod init -backend=false
+terraform -chdir=projects/phase-10-terraform-aws/envs/prod validate
+```
+
+- **Failure Simulation:** Remove `use_lockfile = true` or `prevent_destroy = true` in a temp copy and confirm `validate_tf_repo.py` fails immediately.

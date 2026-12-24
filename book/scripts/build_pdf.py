@@ -34,24 +34,24 @@ CSS = """
   size: A4;
   margin: 18mm 13mm 17mm 13mm;
   @top-left { content: "Modern DevOps Engineering: Software Developers & AI Engineers"; font-size: 7.2pt; color: #64748b; }
-  @top-right { content: "Edition 1.0 — 20 Phases"; font-size: 7.2pt; color: #64748b; }
+  @top-right { content: "Edition 1.1 — 20 Phases"; font-size: 7.2pt; color: #64748b; }
   @bottom-left { content: "NexusFlow Enterprise Engineering Reference"; font-size: 7.2pt; color: #64748b; }
   @bottom-right { content: "Page " counter(page) " of " counter(pages); font-size: 7.2pt; color: #334155; font-weight: 600; }
 }
 @page :first {
-  margin: 14mm 14mm 14mm 14mm;
+  margin: 11mm 13mm 11mm 13mm;
   @top-left { content: none; }
   @top-right { content: none; }
 }
 * { box-sizing: border-box; }
-body { font-family: "Segoe UI", system-ui, -apple-system, sans-serif; font-size: 8.8pt; line-height: 1.44; color: #0f172a; max-width: 100%; margin: 0; }
-h1 { font-size: 17pt; color: #0f172a; border-bottom: 2.5px solid #0284c7; padding-bottom: 3pt; page-break-before: always; margin: 4pt 0 8pt 0; break-after: avoid; }
-h1:first-of-type { page-break-before: avoid; font-size: 20pt; color: #0f172a; border-bottom: 4px solid #0284c7; padding: 4pt 0 6pt 0; margin-top: 2pt; }
-h2 { font-size: 12.2pt; color: #0369a1; border-bottom: 1px solid #cbd5e1; padding-bottom: 2pt; margin: 11pt 0 5pt 0; break-after: avoid; }
-h3 { font-size: 10.2pt; color: #1e293b; margin: 9pt 0 4pt 0; break-after: avoid; }
-p { margin: 3.5pt 0; }
-ul, ol { margin: 3.5pt 0 5pt 15pt; padding: 0; }
-li { margin: 1.2pt 0; }
+body { font-family: "Segoe UI", system-ui, -apple-system, sans-serif; font-size: 8.6pt; line-height: 1.42; color: #0f172a; max-width: 100%; margin: 0; }
+h1 { font-size: 16.5pt; color: #0f172a; border-bottom: 2.5px solid #0284c7; padding-bottom: 2.5pt; page-break-before: always; margin: 3pt 0 7pt 0; break-after: avoid; }
+h1:first-of-type { page-break-before: avoid; font-size: 19pt; color: #0f172a; border-bottom: 3.5px solid #0284c7; padding: 2pt 0 5pt 0; margin-top: 0; }
+h2 { font-size: 11.8pt; color: #0369a1; border-bottom: 1px solid #cbd5e1; padding-bottom: 1.5pt; margin: 9.5pt 0 4pt 0; break-after: avoid; }
+h3 { font-size: 9.8pt; color: #1e293b; margin: 7.5pt 0 3pt 0; break-after: avoid; }
+p { margin: 3pt 0; }
+ul, ol { margin: 3pt 0 4.5pt 15pt; padding: 0; }
+li { margin: 1pt 0; }
 pre { background: #0f172a; color: #e2e8f0; padding: 7pt 9pt; border-radius: 4pt; overflow-x: hidden; font-size: 7.2pt; line-height: 1.36; white-space: pre-wrap; word-break: break-word; margin: 6pt 0; }
 code { font-family: "Cascadia Code", "Consolas", monospace; font-size: 8pt; background: #f1f5f9; color: #0f172a; padding: 0.8pt 2.5pt; border-radius: 2pt; }
 pre code { background: transparent; color: inherit; padding: 0; font-size: inherit; }
@@ -70,16 +70,11 @@ blockquote.callout-tip { border-left-color: #059669; background: #ecfdf5; color:
 blockquote.callout-important { border-left-color: #7c3aed; background: #f5f3ff; color: #4c1d95; }
 .callout-title { font-weight: 700; display: block; margin-bottom: 2pt; font-size: 7.8pt; letter-spacing: 0.04em; text-transform: uppercase; }
 .mermaid { background: #f8fafc; border: 1px solid #cbd5e1; padding: 8pt; border-radius: 4pt; margin: 8pt 0; break-inside: avoid; text-align: center; }
-.mermaid svg { max-width: 100%; height: auto; }
+.mermaid svg { max-width: 100%; max-height: 205mm; width: auto !important; height: auto !important; }
 .mermaid-fallback { text-align: left; font-family: "Cascadia Code", "Consolas", monospace; font-size: 7pt; white-space: pre-wrap; color: #334155; }
 a { color: #0369a1; text-decoration: none; }
 hr { border: none; border-top: 1px solid #e2e8f0; margin: 10pt 0; }
 """
-
-ALERT_RE = re.compile(
-    r"(?m)^>\s*\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*\n((?:>[^\n]*\n?)+)"
-)
-
 
 def normalize_markdown_lists_and_alerts(md_text: str) -> str:
     """Ensure blank lines before lists and convert GitHub alerts outside code fences."""
@@ -128,13 +123,13 @@ def normalize_markdown_lists_and_alerts(md_text: str) -> str:
             i = j
             continue
 
-        # Ensure blank line before list item following a non-empty paragraph line ending in ':'
+        # Ensure blank line before list item following a non-empty paragraph line ending in ':' (incl. **Bold:**)
         if (
             out
             and out[-1].strip()
-            and not out[-1].lstrip().startswith(("-", "*", ">", "#", "|", "<!--", "<"))
+            and not out[-1].lstrip().startswith(("- ", "* ", ">", "#", "|", "<!--", "<"))
             and not re.match(r"^\d+\.\s", out[-1].lstrip())
-            and out[-1].rstrip().endswith(":")
+            and (out[-1].rstrip().endswith(":") or out[-1].rstrip().endswith(":**"))
             and re.match(r"^(\s*[-*]\s+|\s*\d+\.\s+)", line)
         ):
             out.append("")

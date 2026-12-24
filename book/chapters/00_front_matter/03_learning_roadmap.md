@@ -5,7 +5,7 @@
 Rather than presenting 20 disconnected tutorials, this book builds one realistic enterprise platform—**NexusFlow** (an order, billing, knowledge, and AI operations SaaS)—across all 20 phases. Each phase solves a concrete scaling, delivery, security, or AI-operations bottleneck introduced by the previous phase.
 
 ```mermaid
-flowchart LR
+flowchart TB
     subgraph F["Stage 1: Foundations (Phases 01-05)"]
         P01["P01: Linux & OS"] --> P02["P02: Networking & Nginx"]
         P02 --> P03["P03: Git & GitHub"]

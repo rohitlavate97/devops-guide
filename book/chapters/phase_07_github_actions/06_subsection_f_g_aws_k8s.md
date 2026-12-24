@@ -6,10 +6,10 @@
 
 ```mermaid
 sequenceDiagram
-    participant GHA as "GitHub Actions Runner"
-    participant OIDC as "GitHub OIDC Provider"
-    participant STS as "AWS STS (AssumeRoleWithWebIdentity)"
-    participant AWS as "AWS (ECR / S3 / ECS / EKS / Terraform)"
+    participant GHA as GitHub Actions Runner
+    participant OIDC as GitHub OIDC Provider
+    participant STS as AWS STS (AssumeRoleWithWebIdentity)
+    participant AWS as AWS (ECR / S3 / ECS / EKS / Terraform)
 
     GHA->>OIDC: Request signed JWT (permissions: id-token: write)
     OIDC-->>GHA: Short-lived JWT (sub=repo:org/repo:environment:prod)
@@ -18,7 +18,6 @@ sequenceDiagram
     STS-->>GHA: Temp AccessKeyId + SecretAccessKey + SessionToken
     GHA->>AWS: Deploy ECR / S3 / ECS / EKS / Terraform
 ```
-
 **Critical IAM Trust Policy Condition:** Always restrict `token.actions.githubusercontent.com:sub` to the exact repo **and** branch/environment (e.g., `repo:rohitlavate97/devops-guide:environment:prod`), **never** `repo:org/*`!
 
 **AWS Target Integration Patterns:**
