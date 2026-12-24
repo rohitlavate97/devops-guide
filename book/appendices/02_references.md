@@ -91,3 +91,8 @@
 - **Terraform AWS Provider v6 Upgrade Guide:** https://registry.terraform.io/providers/hashicorp/aws/latest/docs/guides/version-6-upgrade
 - **OpenTofu Docs:** https://opentofu.org/docs/
 - **Checkov IaC Scanner:** https://www.checkov.io/
+
+## Phase 11 — AWS Cloud Engineering
+
+- **AWS Well-Architected & IAM Docs (`validate-policy`, `PassRole`):** https://docs.aws.amazon.com/IAM/latest/UserGuide/
+- **AWS VPC, ALB/NLB, RDS Multi-AZ, ECS/EKS, KMS & Secrets Manager:** https://docs.aws.amazon.com/

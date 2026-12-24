@@ -159,7 +159,7 @@ flowchart LR
 | **08** | Jenkins & Enterprise CI/CD Engineering | Controller/agents, declarative/scripted pipelines, shared libraries, K8s agents | Enterprise Jenkins pipeline for Spring Boot microservices | **Completed** |
 | **09** | Docker & Container Engineering | Layers, multi-stage, BuildKit, networking, volumes, Compose, scanning | Containerized Spring Boot + PostgreSQL + Redis + Kafka + Nginx stack | **Completed** |
 | **10** | Terraform & Infrastructure as Code | Modules, remote state/locking, workspaces, drift, testing, CI/CD | Reusable AWS Terraform module suite with remote state & policy checks | **Completed** |
-| **11** | AWS Cloud Engineering | IAM, VPC, ALB/NLB, ASG, RDS, Route 53, ECR/ECS/EKS, Lambda, KMS, FinOps | Highly available full-stack NexusFlow deployment on AWS | Pending |
+| **11** | AWS Cloud Engineering | IAM, VPC, ALB/NLB, ASG, RDS, Route 53, ECR/ECS/EKS, Lambda, KMS, FinOps | Highly available full-stack NexusFlow deployment on AWS | **Completed** |
 | **12** | Kubernetes & Advanced Orchestration | Control plane, pods/deployments, StatefulSets, HPA/VPA, Helm, RBAC, NetworkPolicies, EKS | Production Spring Boot microservices running on Amazon EKS | Pending |
 | **13** | GitOps & Modern Deployment Engineering | Desired state, Argo CD, Kustomize/Helm, progressive delivery, rollbacks | GitHub + Argo CD multi-environment Kubernetes delivery loop | Pending |
 | **14** | Monitoring, Logging & Observability | Prometheus/PromQL, Grafana, Alertmanager, ELK, Loki, OTel, Jaeger, SLIs/SLOs | Unified metrics, logs, tracing, and SLO alerting platform | Pending |
@@ -259,8 +259,8 @@ Mastering Phase 01 converts infrastructure from a black box into a transparent, 
 
 # Table of Contents
 
-> **Edition:** 1.0-draft (In Progress — Phase 10 of 20)  
-> **Completed Phases:** 10 / 20  
+> **Edition:** 1.0-draft (In Progress — Phase 11 of 20)  
+> **Completed Phases:** 11 / 20  
 > **Last Updated:** 2026-12-23  
 > **Final Consolidated PDF Target:** `Modern_DevOps_Software_AI_Engineering_Complete_Guide.pdf` (NOT YET BUILT — pending Phase 20)
 
@@ -737,6 +737,18 @@ Mastering Phase 01 converts infrastructure from a black box into a transparent, 
   - [10.4 Practical Exercises (Section H)](#104-practical-exercises-section-h)
   - [10.5 Interview Preparation (Section I)](#105-interview-preparation-section-i)
 - [Phase 10 Summary, Checkpoints, and Handoff to Phase 11](#phase-10-summary-checkpoints-and-handoff-to-phase-11)
+- [Phase 11 — AWS Cloud Engineering](#phase-11-aws-cloud-engineering)
+  - [11.1 Cloud Fundamentals, Global Infra & IAM (Topics 1–3)](#111-cloud-fundamentals-global-infra-iam-topics-13)
+  - [11.2 Compute & Storage: EC2, AMIs, EBS & S3 (Topics 4–7)](#112-compute-storage-ec2-amis-ebs-s3-topics-47)
+- [Phase 11 (Part 2) — VPC, Load Balancing, RDS, Containers, Serverless, Security & FinOps](#phase-11-part-2-vpc-load-balancing-rds-containers-serverless-security-finops)
+  - [11.3 VPC Networking, ALB/NLB, ASG & Route 53 (Topics 8–17, 19)](#113-vpc-networking-albnlb-asg-route-53-topics-817-19)
+  - [11.4 RDS, CloudWatch, ECR, ECS, EKS, Lambda, KMS & Secrets Manager (Topics 18, 20–26)](#114-rds-cloudwatch-ecr-ecs-eks-lambda-kms-secrets-manager-topics-18-2026)
+  - [11.5 High Availability & AWS Cost Optimization (Topics 27–28)](#115-high-availability-aws-cost-optimization-topics-2728)
+- [Phase 11 (Part 3) — Industry Project 11: Highly Available Full-Stack App on AWS](#phase-11-part-3-industry-project-11-highly-available-full-stack-app-on-aws)
+- [Phase 11 (Part 4) — Exercises and Interview Preparation](#phase-11-part-4-exercises-and-interview-preparation)
+  - [11.6 Practical Exercises (Section H)](#116-practical-exercises-section-h)
+  - [11.7 Interview Preparation (Section I)](#117-interview-preparation-section-i)
+- [Phase 11 Summary, Checkpoints, and Handoff to Phase 12](#phase-11-summary-checkpoints-and-handoff-to-phase-12)
 - [Appendix A — Glossary of Terms](#appendix-a-glossary-of-terms)
 - [Appendix B — Official Documentation and References](#appendix-b-official-documentation-and-references)
   - [Phase 01 — Linux Administration & OS Fundamentals](#phase-01-linux-administration-os-fundamentals)
@@ -749,6 +761,7 @@ Mastering Phase 01 converts infrastructure from a black box into a transparent, 
   - [Phase 08 — Jenkins Enterprise CI/CD](#phase-08-jenkins-enterprise-cicd)
   - [Phase 09 — Docker & Container Engineering](#phase-09-docker-container-engineering)
   - [Phase 10 — Terraform & Infrastructure as Code](#phase-10-terraform-infrastructure-as-code)
+  - [Phase 11 — AWS Cloud Engineering](#phase-11-aws-cloud-engineering-1)
 
 
 ---
@@ -5953,11 +5966,129 @@ Reply **`CONTINUE TO PHASE 11`** when ready.
 
 ---
 
+<!-- SOURCE: chapters/phase_11_aws/01_part1_global_iam_compute_storage.md -->
+
+# Phase 11 — AWS Cloud Engineering
+
+> **Verified Phase 11 Baseline (December 2026):**  
+> **IaC Integration:** Builds on Phase 10 (`Terraform >= 1.10.0`, AWS Provider `~> 6.0`, S3 `use_lockfile = true`)  
+> **Reference Architecture:** Multi-AZ HA full-stack **NexusFlow** on AWS (`projects/phase-11-aws-ha-fullstack/`)
+
+---
+
+## 11.1 Cloud Fundamentals, Global Infra & IAM (Topics 1–3)
+
+- **Shared Responsibility Model:** AWS secures security **of** the cloud (regions, AZs, hardware, hypervisors); you secure security **in** the cloud (IAM, SG/NACL, OS patching on EC2, encryption, data, app code).
+- **AWS Global Infrastructure:** **Regions** (isolated geographic fault domains, data residency) → **Availability Zones (AZs)** (1+ physically separate data centers, low-latency fiber) → **Edge Locations** (CloudFront CDN, Route 53). Always deploy production across **≥ 2 AZs**!
+- **IAM Least Privilege & Verified Gotchas:**
+  - Never use the **root account** daily; lock with hardware MFA. Use **IAM Identity Center (SSO)** + **short-lived IAM Roles / OIDC** (zero long-lived access keys!).
+  - **Policy evaluation:** explicit `Deny` ALWAYS overrides `Allow`. Same-account resource policies granting an IAM user ARN can bypass permissions boundaries.
+  - **`ForAllValues` trap:** returns `true` on empty/missing keys (vacuous truth)—pair with `"Null": { "<key>": "false" }` on the exact same context key!
+  - **`aws:TagKeys` Deny bypass:** case-sensitive! Use `ForAnyValue:StringEqualsIgnoreCase` in Denies.
+  - **`iam:PassRole` escalation:** NEVER pair `iam:PassRole` on `Resource: "*"` with compute create/update—scope to exact role ARNs + `iam:PassedToService`.
+  - **Confused-deputy defense:** Every AWS service trust policy (`ecs-tasks`, `lambda`, `cloudtrail`, etc.) should scope `aws:SourceAccount` and/or `aws:SourceArn`.
+  - **STS role chaining:** maximum session duration is **1 hour**.
+  - **Always validate** every IAM policy via **`aws accessanalyzer validate-policy`** before attaching!
+
+## 11.2 Compute & Storage: EC2, AMIs, EBS & S3 (Topics 4–7)
+
+- **EC2:** Enforce **IMDSv2 (`http_tokens = "required"`)** to block SSRF credential theft; choose **Graviton (`arm64`)** instances where compatible (~20% better price-performance!).
+- **AMIs:** Bake hardened Golden AMIs with **Packer + Phase 05 Ansible** (zero boot-time drift!).
+- **EBS:** Default to **`gp3`** (decoupled IOPS & throughput, cheaper than `gp2`!), always KMS-encrypted; use `io2` only for extreme mission-critical DB latency.
+- **S3:** Block all public access, enable versioning + KMS (`SSE-KMS` with **Bucket Keys** cutting KMS API cost!), lifecycle transitions (`Standard` → `Standard-IA` → `Glacier IR`), and **S3 Object Lock (WORM)** for immutable Phase 04 backups!
+
+---
+
+<!-- SOURCE: chapters/phase_11_aws/02_part2_networking_lb_rds_containers_finops.md -->
+
+# Phase 11 (Part 2) — VPC, Load Balancing, RDS, Containers, Serverless, Security & FinOps
+
+## 11.3 VPC Networking, ALB/NLB, ASG & Route 53 (Topics 8–17, 19)
+
+```mermaid
+flowchart TB
+    USR["Global Users"] --> R53["Route 53 (DNS + Health Checks)"]
+    R53 --> ALB["ALB (L7 HTTPS/TLS 1.3 + WAF) — Public Subnets (/24 x2 AZs)"]
+    IGW["Internet Gateway"] <--> ALB
+    ALB --> APP["ASG / ECS Fargate / EKS (Private App Subnets /20 x2 AZs)"]
+    APP --> RDS["RDS PostgreSQL 18 Multi-AZ (Private Data /24 x2 AZs)"]
+    APP --> NAT["NAT Gateway (outbound only — S3/ECR use FREE Gateway/Interface Endpoints!)"]
+    NAT --> IGW
+```
+
+- **Security Groups vs. NACLs:** **SGs** = **stateful** instance/ENI-level allow rules (only `Allow`). **NACLs** = **stateless** subnet-level `Allow` + `Deny` (must allow ephemeral return ports `1024–65535`!).
+- **ALB (L7)** (HTTPS/HTTP/2, path/host routing, WAF, OIDC auth) vs. **NLB (L4)** (ultra-low latency, static Elastic IPs, TCP/UDP/TLS passthrough, millions of RPS).
+- **Route 53:** Alias records support **zone apex** (`nexusflow.example` — impossible with `CNAME`!), latency/failover routing, and health checks.
+
+## 11.4 RDS, CloudWatch, ECR, ECS, EKS, Lambda, KMS & Secrets Manager (Topics 18, 20–26)
+
+- **RDS Multi-AZ** (synchronous standby failover < 60–120s) + automated backups + Read Replicas for read scaling + RDS Proxy for serverless Lambda connection pooling!
+- **CloudWatch:** logs, alarms, dashboards, Container Insights (paired with Prometheus/Grafana/OTel in Phase 14!).
+- **ECR:** private OCI registry with scan-on-push, immutable tags, lifecycle pruning.
+- **ECS (Fargate)** *(lowest ops overhead for microservices!)* vs. **EKS** *(full Kubernetes portability, Helm, GitOps, GPU operators — Phase 12!)* vs. **Lambda** *(event-driven glue, bursty cron, webhooks — watch cold starts & VPC limits!)*.
+- **KMS** (CMK key rotation, envelope encryption) & **Secrets Manager** (automatic rotation vs SSM Parameter Store `SecureString` free tier!).
+
+## 11.5 High Availability & AWS Cost Optimization (Topics 27–28)
+
+1. **Right-size & Graviton (`arm64`):** migrate stateless Java/Python/Nginx containers to `t4g`/`m7g`/`c7g`.
+2. **Savings Plans / Reserved Instances:** commit steady baseline compute (save ~30–50%); use **Spot** for fault-tolerant batch/CI/stateless workers.
+3. **VPC Gateway Endpoints for S3 & DynamoDB (FREE!):** stop paying NAT Gateway `$0.045/GB` data-processing fees for S3 pulls/backups!
+4. **Budget Alerts & Cost Anomaly Detection** + strict resource tagging (`Environment`, `Project`, `CostCenter`).
+5. **EBS `gp2 → gp3`**, delete unattached EBS volumes, orphaned Elastic IPs, and idle NAT Gateways in non-prod!
+
+---
+
+<!-- SOURCE: chapters/phase_11_aws/03_project_11_aws_ha_fullstack.md -->
+
+# Phase 11 (Part 3) — Industry Project 11: Highly Available Full-Stack App on AWS
+
+> **Project Directory:** `projects/phase-11-aws-ha-fullstack/`  
+> **Builds On:** Phase 10 VPC/S3 modules (`10.20.0.0/16`) + Phase 09 hardened container images  
+> **Policy Validation Notice:** *Sample IAM policies included in this project were **NOT** validated with AWS IAM Access Analyzer `validate-policy` (no live AWS credentials in this environment) — run `aws accessanalyzer validate-policy` and manually review before attaching to any AWS account!*
+
+- **Components:** `iam/ecs-task-execution-trust.json` (confused-deputy protected with `aws:SourceAccount`!), `iam/app-secrets-policy.json` (least-privilege Secrets Manager ARNs, zero `*:*` or `iam:PassRole *`), `terraform/ha_stack.tf` (ALB HTTPS/443, ECS Fargate private subnets, RDS PostgreSQL Multi-AZ KMS-encrypted, **free S3 VPC Gateway Endpoint** cutting NAT fees, IMDSv2 / deletion protection), `scripts/validate_aws_project.py`, `tests/test_aws_project.py`.
+- **Execution:** `terraform init && terraform plan` inside a sandbox AWS account after validating IAM policies via Access Analyzer (`aws accessanalyzer validate-policy --policy-type IDENTITY_POLICY --policy-document file://...`).
+
+---
+
+<!-- SOURCE: chapters/phase_11_aws/04_exercises_and_interviews.md -->
+
+# Phase 11 (Part 4) — Exercises and Interview Preparation
+
+## 11.6 Practical Exercises (Section H)
+- **Beginner:** (1) Draw Shared Responsibility boundaries for EC2 vs Fargate vs RDS vs S3; (2) explain SG vs NACL on ephemeral return ports; (3) calculate NAT GW savings moving 5 TB/mo S3 backups onto an S3 Gateway Endpoint; (4) verify `aws accessanalyzer validate-policy` syntax.
+- **Intermediate:** (5) Fix a vulnerable `ForAllValues` policy missing a `Null` check; (6) tighten an `iam:PassRole` `*` statement to exact role ARN + `iam:PassedToService`; (7) configure ALB + health check routing `/api/v1/orders` to ECS Fargate in private subnets; (8) set AWS Budgets alert at 80% forecast.
+- **Advanced:** (9) Design Multi-AZ failover drill cutting over RDS Multi-AZ primary and measuring recovery time; (10) enable IMDSv2 enforcement across an ASG Launch Template; (11) migrate an x86 Java container to Graviton (`arm64`) multi-arch via Phase 07 Buildx; (12) complete an AWS Well-Architected Reliability & Cost check on `ha_stack.tf`.
+
+## 11.7 Interview Preparation (Section I)
+1. **Security Groups vs. NACLs?** SGs = stateful ENI allow-only firewall; NACLs = stateless subnet firewall supporting explicit `Deny` (must allow ephemeral return ports!).
+2. **ALB vs. NLB?** ALB operates at L7 (HTTP/2, host/path routing, WAF, OIDC); NLB operates at L4 (ultra-low latency, static Elastic IPs, TCP/UDP passthrough).
+3. **Why use an S3 VPC Gateway Endpoint?** Keeps S3 traffic off the public Internet AND eliminates NAT Gateway per-GB processing charges (**FREE endpoint!**).
+4. **Why is `ForAllValues` dangerous without a `Null` check?** Evaluates to `true` when the request key is absent/empty (vacuous truth), unintentionally allowing unscoped requests!
+5. **Why does `iam:PassRole` on `Resource: "*"` create privilege escalation?** Lets a principal launch EC2/Lambda/ECS attached to *any* role in the account—including Administrator!
+6. **ECS Fargate vs. EKS?** Fargate wins on minimal ops for standard microservices; EKS wins for Kubernetes ecosystem portability, Helm/Argo CD, service mesh, and GPU AI operators (Phase 12!).
+7. **IMDSv1 vs. IMDSv2?** IMDSv2 mandates session-oriented `PUT` token headers (`HttpTokens: required`), neutralizing SSRF metadata credential theft.
+8. **What is the confused-deputy problem in IAM trust policies?** A service could be tricked by another AWS account into assuming your role; defend using `aws:SourceAccount` and `aws:SourceArn` conditions!
+
+---
+
+<!-- SOURCE: chapters/phase_11_aws/05_phase11_summary_and_references.md -->
+
+# Phase 11 Summary, Checkpoints, and Handoff to Phase 12
+
+- **All 28 of 28 topics completed** (IAM gotchas incl. `ForAllValues`+`Null`, `PassRole`, confused-deputy, EC2/IMDSv2/AMI/EBS `gp3`/S3, VPC/IGW/NAT/SG/NACL, ALB/NLB/ASG/RDS/Route 53/CloudWatch/ECR/ECS/EKS/Lambda/KMS/Secrets Manager, HA, FinOps).
+- **Project 11:** `projects/phase-11-aws-ha-fullstack/` *(IAM policies flagged for mandatory Access Analyzer validation before live attachment).*
+- **Handoff to Phase 12:** **Phase 12 — Kubernetes and Advanced Container Orchestration** covers control-plane internals through production Spring Boot microservices on **Amazon EKS**!
+
+Reply **`CONTINUE TO PHASE 12`** when ready.
+
+---
+
 <!-- SOURCE: appendices/01_glossary.md -->
 
 # Appendix A — Glossary of Terms
 
-*(Maintained progressively across all 20 phases. Entries below cover Front Matter through Phase 10.)*
+*(Maintained progressively across all 20 phases. Entries below cover Front Matter through Phase 11.)*
 
 | Term | Definition | Phase |
 | :--- | :--- | :---: |
@@ -6051,6 +6182,9 @@ Reply **`CONTINUE TO PHASE 11`** when ready.
 | **Valkey** | Linux Foundation open-source drop-in alternative to Redis. | 09 |
 | **AWS Provider v6** | Terraform/OpenTofu AWS provider adding per-resource `region` attributes and `@<regionID>` import suffixes. | 10 |
 | **`use_lockfile = true`** | Native S3 `.tflock` state locking in Terraform 1.10+ and OpenTofu, retiring legacy DynamoDB lock tables. | 10 |
+| **Confused Deputy (IAM)** | Attack where a service is tricked by another account into misusing a role; mitigated with `aws:SourceAccount`/`aws:SourceArn`. | 11 |
+| **IMDSv2** | Session-token-based EC2 Instance Metadata Service preventing SSRF credential theft (`http_tokens = "required"`). | 11 |
+| **S3 Gateway Endpoint** | Free VPC route keeping private-subnet S3 traffic inside AWS without NAT Gateway per-GB data fees. | 11 |
 
 ---
 
@@ -6149,3 +6283,8 @@ Reply **`CONTINUE TO PHASE 11`** when ready.
 - **Terraform AWS Provider v6 Upgrade Guide:** https://registry.terraform.io/providers/hashicorp/aws/latest/docs/guides/version-6-upgrade
 - **OpenTofu Docs:** https://opentofu.org/docs/
 - **Checkov IaC Scanner:** https://www.checkov.io/
+
+## Phase 11 — AWS Cloud Engineering
+
+- **AWS Well-Architected & IAM Docs (`validate-policy`, `PassRole`):** https://docs.aws.amazon.com/IAM/latest/UserGuide/
+- **AWS VPC, ALB/NLB, RDS Multi-AZ, ECS/EKS, KMS & Secrets Manager:** https://docs.aws.amazon.com/

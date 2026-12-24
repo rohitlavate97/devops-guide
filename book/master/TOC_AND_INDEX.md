@@ -1,7 +1,7 @@
 # Table of Contents
 
-> **Edition:** 1.0-draft (In Progress — Phase 10 of 20)  
-> **Completed Phases:** 10 / 20  
+> **Edition:** 1.0-draft (In Progress — Phase 11 of 20)  
+> **Completed Phases:** 11 / 20  
 > **Last Updated:** 2026-12-23  
 > **Final Consolidated PDF Target:** `Modern_DevOps_Software_AI_Engineering_Complete_Guide.pdf` (NOT YET BUILT — pending Phase 20)
 
@@ -478,6 +478,18 @@
   - [10.4 Practical Exercises (Section H)](#104-practical-exercises-section-h)
   - [10.5 Interview Preparation (Section I)](#105-interview-preparation-section-i)
 - [Phase 10 Summary, Checkpoints, and Handoff to Phase 11](#phase-10-summary-checkpoints-and-handoff-to-phase-11)
+- [Phase 11 — AWS Cloud Engineering](#phase-11-aws-cloud-engineering)
+  - [11.1 Cloud Fundamentals, Global Infra & IAM (Topics 1–3)](#111-cloud-fundamentals-global-infra-iam-topics-13)
+  - [11.2 Compute & Storage: EC2, AMIs, EBS & S3 (Topics 4–7)](#112-compute-storage-ec2-amis-ebs-s3-topics-47)
+- [Phase 11 (Part 2) — VPC, Load Balancing, RDS, Containers, Serverless, Security & FinOps](#phase-11-part-2-vpc-load-balancing-rds-containers-serverless-security-finops)
+  - [11.3 VPC Networking, ALB/NLB, ASG & Route 53 (Topics 8–17, 19)](#113-vpc-networking-albnlb-asg-route-53-topics-817-19)
+  - [11.4 RDS, CloudWatch, ECR, ECS, EKS, Lambda, KMS & Secrets Manager (Topics 18, 20–26)](#114-rds-cloudwatch-ecr-ecs-eks-lambda-kms-secrets-manager-topics-18-2026)
+  - [11.5 High Availability & AWS Cost Optimization (Topics 27–28)](#115-high-availability-aws-cost-optimization-topics-2728)
+- [Phase 11 (Part 3) — Industry Project 11: Highly Available Full-Stack App on AWS](#phase-11-part-3-industry-project-11-highly-available-full-stack-app-on-aws)
+- [Phase 11 (Part 4) — Exercises and Interview Preparation](#phase-11-part-4-exercises-and-interview-preparation)
+  - [11.6 Practical Exercises (Section H)](#116-practical-exercises-section-h)
+  - [11.7 Interview Preparation (Section I)](#117-interview-preparation-section-i)
+- [Phase 11 Summary, Checkpoints, and Handoff to Phase 12](#phase-11-summary-checkpoints-and-handoff-to-phase-12)
 - [Appendix A — Glossary of Terms](#appendix-a-glossary-of-terms)
 - [Appendix B — Official Documentation and References](#appendix-b-official-documentation-and-references)
   - [Phase 01 — Linux Administration & OS Fundamentals](#phase-01-linux-administration-os-fundamentals)
@@ -490,3 +502,4 @@
   - [Phase 08 — Jenkins Enterprise CI/CD](#phase-08-jenkins-enterprise-cicd)
   - [Phase 09 — Docker & Container Engineering](#phase-09-docker-container-engineering)
   - [Phase 10 — Terraform & Infrastructure as Code](#phase-10-terraform-infrastructure-as-code)
+  - [Phase 11 — AWS Cloud Engineering](#phase-11-aws-cloud-engineering-1)
