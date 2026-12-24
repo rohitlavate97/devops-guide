@@ -1,7 +1,7 @@
 # Table of Contents
 
-> **Edition:** 1.0-draft (In Progress — Phase 08 of 20)  
-> **Completed Phases:** 8 / 20  
+> **Edition:** 1.0-draft (In Progress — Phase 09 of 20)  
+> **Completed Phases:** 9 / 20  
 > **Last Updated:** 2026-12-23  
 > **Final Consolidated PDF Target:** `Modern_DevOps_Software_AI_Engineering_Complete_Guide.pdf` (NOT YET BUILT — pending Phase 20)
 
@@ -456,6 +456,18 @@
   - [8.6 Practical Exercises (Section H)](#86-practical-exercises-section-h)
   - [8.7 Interview Preparation (Section I)](#87-interview-preparation-section-i)
 - [Phase 08 Summary, Checkpoints, and Handoff to Phase 09](#phase-08-summary-checkpoints-and-handoff-to-phase-09)
+- [Phase 09 — Docker and Container Engineering](#phase-09-docker-and-container-engineering)
+  - [9.1 Containers vs. VMs & Docker Architecture (Topics 1–5)](#91-containers-vs-vms-docker-architecture-topics-15)
+  - [9.2 Dockerfiles, Layers, Multi-Stage Builds & BuildKit (Topics 6–8, 14–15)](#92-dockerfiles-layers-multi-stage-builds-buildkit-topics-68-1415)
+  - [9.3 Volumes, Networking, Compose & Registries (Topics 9–13)](#93-volumes-networking-compose-registries-topics-913)
+- [Phase 09 (Part 2) — Health Checks, Resources, Security, Scanning & Troubleshooting](#phase-09-part-2-health-checks-resources-security-scanning-troubleshooting)
+  - [9.4 Health Checks, Resources, Security & Scanning (Topics 16–19)](#94-health-checks-resources-security-scanning-topics-1619)
+  - [9.5 Troubleshooting Exit Codes & Diagnostics (Topic 20)](#95-troubleshooting-exit-codes-diagnostics-topic-20)
+- [Phase 09 (Part 3) — Industry Project 09: Containerized Full Stack (`projects/phase-09-docker-stack/`)](#phase-09-part-3-industry-project-09-containerized-full-stack-projectsphase-09-docker-stack)
+- [Phase 09 (Part 4) — Exercises and Interview Preparation](#phase-09-part-4-exercises-and-interview-preparation)
+  - [9.6 Practical Exercises (Section H)](#96-practical-exercises-section-h)
+  - [9.7 Interview Preparation (Section I)](#97-interview-preparation-section-i)
+- [Phase 09 Summary, Checkpoints, and Handoff to Phase 10](#phase-09-summary-checkpoints-and-handoff-to-phase-10)
 - [Appendix A — Glossary of Terms](#appendix-a-glossary-of-terms)
 - [Appendix B — Official Documentation and References](#appendix-b-official-documentation-and-references)
   - [Phase 01 — Linux Administration & OS Fundamentals](#phase-01-linux-administration-os-fundamentals)
@@ -466,3 +478,4 @@
   - [Phase 06 — Build Automation & Application Testing](#phase-06-build-automation-application-testing)
   - [Phase 07 — GitHub Actions CI/CD Engineering](#phase-07-github-actions-cicd-engineering)
   - [Phase 08 — Jenkins Enterprise CI/CD](#phase-08-jenkins-enterprise-cicd)
+  - [Phase 09 — Docker & Container Engineering](#phase-09-docker-container-engineering)

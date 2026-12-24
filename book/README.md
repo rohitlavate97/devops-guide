@@ -7,8 +7,8 @@
 
 | Field | Value |
 | :--- | :--- |
-| **Current Phase Completed** | Phase 08 — Jenkins and Enterprise CI/CD Engineering *(completed & verified; Phases 01–08 consolidated)* |
-| **Next Phase** | Phase 09 — Docker and Container Engineering (`CONTINUE TO PHASE 09`) |
+| **Current Phase Completed** | Phase 09 — Docker and Container Engineering *(completed & verified; Phases 01–09 consolidated)* |
+| **Next Phase** | Phase 10 — Terraform and Infrastructure as Code (`CONTINUE TO PHASE 10`) |
 | **Consolidated Master Markdown** | `book/master/Modern_DevOps_Software_AI_Engineering_Master.md` |
 | **Live Table of Contents** | `book/master/TOC_AND_INDEX.md` |
 | **State Registry** | `book/BOOK_STATE.json` |
@@ -31,7 +31,8 @@ C:\Data\DevOps\
 │   │   ├── phase_05_ansible\
 │   │   ├── phase_06_build_testing\
 │   │   ├── phase_07_github_actions\
-│   │   └── phase_08_jenkins\
+│   │   ├── phase_08_jenkins\
+│   │   └── phase_09_docker\
 │   ├── appendices\
 │   │   ├── 01_glossary.md
 │   │   └── 02_references.md
@@ -49,7 +50,8 @@ C:\Data\DevOps\
     ├── phase-05-ansible-fleet\
     ├── phase-06-spring-build-testing\
     ├── phase-07-github-actions\
-    └── phase-08-jenkins-enterprise\
+    ├── phase-08-jenkins-enterprise\
+    └── phase-09-docker-stack\
 ```
 
 ## How to Rebuild the Consolidated Master Document

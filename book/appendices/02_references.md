@@ -76,3 +76,11 @@
 - **Jenkins Official Documentation & LTS `2.580.3` Changelog:** https://www.jenkins.io/doc/ | https://www.jenkins.io/changelog-stable/
 - **Jenkins Java Support Policy (OpenJDK 21 / 25):** https://www.jenkins.io/doc/administration/requirements/java/
 - **Jenkins Configuration as Code (JCasC):** https://plugins.jenkins.io/configuration-as-code/
+
+## Phase 09 — Docker & Container Engineering
+
+- **Docker Engine / BuildKit / Compose Spec:** https://docs.docker.com/
+- **PostgreSQL 18 Official Image (`PGDATA` / `/var/lib/postgresql`):** https://hub.docker.com/_/postgres
+- **Apache Kafka 4.2 Official Image (KRaft):** https://hub.docker.com/r/apache/kafka
+- **Redis 8 & Valkey:** https://hub.docker.com/_/redis | https://valkey.io/
+- **Trivy Container Scanner:** https://trivy.dev/

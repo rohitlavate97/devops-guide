@@ -157,7 +157,7 @@ flowchart LR
 | **06** | Build Automation & Application Testing | Maven/Gradle, JUnit/TestNG, integration/API tests, SonarQube, SCA | Spring Boot 4.2 multi-module CI build & quality gate system | **Completed** |
 | **07** | GitHub Actions — Complete CI/CD Engineering | Deep dive: triggers, matrices, reusable workflows, Docker, OIDC/AWS, K8s, security, vs Jenkins | 8 CI/CD pipelines spanning Java, Python, Frontend, AI, Docker, AWS, K8s, Terraform | **Completed** |
 | **08** | Jenkins & Enterprise CI/CD Engineering | Controller/agents, declarative/scripted pipelines, shared libraries, K8s agents | Enterprise Jenkins pipeline for Spring Boot microservices | **Completed** |
-| **09** | Docker & Container Engineering | Layers, multi-stage, BuildKit, networking, volumes, Compose, scanning | Containerized Spring Boot + PostgreSQL + Redis + Kafka + Nginx stack | Pending |
+| **09** | Docker & Container Engineering | Layers, multi-stage, BuildKit, networking, volumes, Compose, scanning | Containerized Spring Boot + PostgreSQL + Redis + Kafka + Nginx stack | **Completed** |
 | **10** | Terraform & Infrastructure as Code | Modules, remote state/locking, workspaces, drift, testing, CI/CD | Reusable AWS Terraform module suite with remote state & policy checks | Pending |
 | **11** | AWS Cloud Engineering | IAM, VPC, ALB/NLB, ASG, RDS, Route 53, ECR/ECS/EKS, Lambda, KMS, FinOps | Highly available full-stack NexusFlow deployment on AWS | Pending |
 | **12** | Kubernetes & Advanced Orchestration | Control plane, pods/deployments, StatefulSets, HPA/VPA, Helm, RBAC, NetworkPolicies, EKS | Production Spring Boot microservices running on Amazon EKS | Pending |
@@ -259,8 +259,8 @@ Mastering Phase 01 converts infrastructure from a black box into a transparent, 
 
 # Table of Contents
 
-> **Edition:** 1.0-draft (In Progress — Phase 08 of 20)  
-> **Completed Phases:** 8 / 20  
+> **Edition:** 1.0-draft (In Progress — Phase 09 of 20)  
+> **Completed Phases:** 9 / 20  
 > **Last Updated:** 2026-12-23  
 > **Final Consolidated PDF Target:** `Modern_DevOps_Software_AI_Engineering_Complete_Guide.pdf` (NOT YET BUILT — pending Phase 20)
 
@@ -715,6 +715,18 @@ Mastering Phase 01 converts infrastructure from a black box into a transparent, 
   - [8.6 Practical Exercises (Section H)](#86-practical-exercises-section-h)
   - [8.7 Interview Preparation (Section I)](#87-interview-preparation-section-i)
 - [Phase 08 Summary, Checkpoints, and Handoff to Phase 09](#phase-08-summary-checkpoints-and-handoff-to-phase-09)
+- [Phase 09 — Docker and Container Engineering](#phase-09-docker-and-container-engineering)
+  - [9.1 Containers vs. VMs & Docker Architecture (Topics 1–5)](#91-containers-vs-vms-docker-architecture-topics-15)
+  - [9.2 Dockerfiles, Layers, Multi-Stage Builds & BuildKit (Topics 6–8, 14–15)](#92-dockerfiles-layers-multi-stage-builds-buildkit-topics-68-1415)
+  - [9.3 Volumes, Networking, Compose & Registries (Topics 9–13)](#93-volumes-networking-compose-registries-topics-913)
+- [Phase 09 (Part 2) — Health Checks, Resources, Security, Scanning & Troubleshooting](#phase-09-part-2-health-checks-resources-security-scanning-troubleshooting)
+  - [9.4 Health Checks, Resources, Security & Scanning (Topics 16–19)](#94-health-checks-resources-security-scanning-topics-1619)
+  - [9.5 Troubleshooting Exit Codes & Diagnostics (Topic 20)](#95-troubleshooting-exit-codes-diagnostics-topic-20)
+- [Phase 09 (Part 3) — Industry Project 09: Containerized Full Stack (`projects/phase-09-docker-stack/`)](#phase-09-part-3-industry-project-09-containerized-full-stack-projectsphase-09-docker-stack)
+- [Phase 09 (Part 4) — Exercises and Interview Preparation](#phase-09-part-4-exercises-and-interview-preparation)
+  - [9.6 Practical Exercises (Section H)](#96-practical-exercises-section-h)
+  - [9.7 Interview Preparation (Section I)](#97-interview-preparation-section-i)
+- [Phase 09 Summary, Checkpoints, and Handoff to Phase 10](#phase-09-summary-checkpoints-and-handoff-to-phase-10)
 - [Appendix A — Glossary of Terms](#appendix-a-glossary-of-terms)
 - [Appendix B — Official Documentation and References](#appendix-b-official-documentation-and-references)
   - [Phase 01 — Linux Administration & OS Fundamentals](#phase-01-linux-administration-os-fundamentals)
@@ -725,6 +737,7 @@ Mastering Phase 01 converts infrastructure from a black box into a transparent, 
   - [Phase 06 — Build Automation & Application Testing](#phase-06-build-automation-application-testing)
   - [Phase 07 — GitHub Actions CI/CD Engineering](#phase-07-github-actions-cicd-engineering)
   - [Phase 08 — Jenkins Enterprise CI/CD](#phase-08-jenkins-enterprise-cicd)
+  - [Phase 09 — Docker & Container Engineering](#phase-09-docker-container-engineering)
 
 
 ---
@@ -5689,11 +5702,144 @@ Reply **`CONTINUE TO PHASE 09`** when ready.
 
 ---
 
+<!-- SOURCE: chapters/phase_09_docker/01_part1_architecture_dockerfile_compose.md -->
+
+# Phase 09 — Docker and Container Engineering
+
+> **Verified Phase 09 Baseline (December 2026):**  
+> **Docker Engine:** **v29+** (containerd image store default, BuildKit, Compose Spec — **no `version:` field!**)  
+> **Stack Images:** **Eclipse Temurin 21/25**, **PostgreSQL 18** (`VOLUME /var/lib/postgresql`!), **Redis 8.2** (or **Valkey**), **Apache Kafka 4.2.0** (KRaft, ZooKeeper-free!), **NGINX 1.30**  
+> **Companion Project:** `projects/phase-09-docker-stack/`
+
+---
+
+## 9.1 Containers vs. VMs & Docker Architecture (Topics 1–5)
+
+A **VM** virtualizes hardware with its own guest OS kernel (hundreds of MB–GB, seconds to boot). A **container** is a standard **Linux process** sharing the host kernel, isolated via **namespaces** (`pid`, `net`, `mnt`, `ipc`, `uts`, `user`, `cgroup`) and bounded by **cgroups v2** (Phase 01!).
+
+```mermaid
+flowchart LR
+    CLI["docker CLI / Compose / Buildx"] --> D["dockerd (Docker Engine v29+)"]
+    D --> CD["containerd (Image pull, snapshots, lifecycle)"]
+    CD --> SHIM["containerd-shim-runc-v2 (reaps PID 1, preserves stdio on restart)"]
+    SHIM --> RUNC["runc (OCI runtime -> Linux namespaces + cgroups v2 + seccomp)"]
+    RUNC --> C1["Container Process (Java / Python / Postgres)"]
+```
+
+- **OCI Images:** Immutable tar layer stack indexed by **content-addressable SHA-256 digests** (`@sha256:...`).
+- **PID 1 Signal Gotcha:** Running `sh -c "java ..."` swallows `SIGTERM`—always use **`EXEC` JSON array form** (`ENTRYPOINT ["java", "-jar", "/app/app.jar"]`) or `tini` so graceful shutdown works!
+
+## 9.2 Dockerfiles, Layers, Multi-Stage Builds & BuildKit (Topics 6–8, 14–15)
+
+- **Layer Cache Order:** Place slow-changing steps (`pom.xml` + `mvn dependency:go-offline`) *before* `COPY src ./src`!
+- **Always add `.dockerignore`** (exclude `.git`, `target/`, `__pycache__/`, `.env`, `*.pem`, `*.key`)—prevents leaking secrets into build contexts and speeds builds drastically!
+- **Multi-Stage Builds:** Compile in a heavy SDK image (`maven:3.9.16-eclipse-temurin-21`), copy *only* the JAR into a minimal hardened runtime image (`eclipse-temurin:21-jre-alpine` or Debian-slim/Distroless)—cutting image size from **700 MB → ~180 MB** and slashing CVE surface!
+- **BuildKit Power Features:**
+  - `RUN --mount=type=cache,target=/root/.m2 mvn -B package` (persistent cache across builds, zero layer bloat!)
+  - `RUN --mount=type=secret,id=npm_token ...` (secret never baked into `docker history`!)
+  - `RUN --mount=type=ssh ...` (private Git deps without copying SSH keys!)
+
+## 9.3 Volumes, Networking, Compose & Registries (Topics 9–13)
+
+- **Named Volumes** (Docker-managed, DB persistence) vs. **Bind Mounts** (host path, dev hot-reload) vs. **`tmpfs`** (in-RAM secrets/read-only container `/tmp`).
+- **User-Defined Bridge Networks:** Provide **embedded DNS service discovery** (`postgres:5432`, `redis:6379`, `kafka:9092`)—the default `bridge` lacks DNS! Isolate `frontend-net` from `backend-net` so Nginx never talks directly to PostgreSQL!
+- **Critical 2026 Breaking Image Changes:**
+  - **PostgreSQL 18:** `VOLUME` moved from `/var/lib/postgresql/data` → **`/var/lib/postgresql`** (`PGDATA=/var/lib/postgresql/18/docker`)!
+  - **Apache Kafka 4.2.0:** ZooKeeper completely removed—runs strictly in **KRaft** mode requiring **`CLUSTER_ID`**.
+  - **Redis 8 vs. Valkey:** Valkey (Linux Foundation) serves as the fully open-source drop-in alternative to Redis.
+
+---
+
+<!-- SOURCE: chapters/phase_09_docker/02_part2_security_scanning_troubleshooting.md -->
+
+# Phase 09 (Part 2) — Health Checks, Resources, Security, Scanning & Troubleshooting
+
+## 9.4 Health Checks, Resources, Security & Scanning (Topics 16–19)
+
+- **JVM Container Sizing:** **Always** set `-XX:MaxRAMPercentage=75.0 -XX:+ExitOnOutOfMemoryError` inside memory-limited containers (leaves ~25% for Metaspace, thread stacks, Direct ByteBuffers—avoids silent exit `137`!).
+- **Hardened Container Baseline (carried straight into Kubernetes Phase 12 & 15!):**
+  1. Non-root **`USER 10001`** (explicit numeric UID, not just name!).
+  2. **`read_only: true`** root filesystem + scoped `tmpfs: [/tmp]`.
+  3. **`cap_drop: [ALL]`** + **`security_opt: [no-new-privileges:true]`**.
+  4. Never bake `.env`/secrets into `ENV` or `ARG` (visible in `docker inspect` / `docker history`!).
+  5. Scan every built image with **Trivy** (`trivy image --exit-code 1 --severity HIGH,CRITICAL <img:tag>`).
+
+## 9.5 Troubleshooting Exit Codes & Diagnostics (Topic 20)
+
+| Exit Code | Root Cause | First Diagnostic Command |
+| :---: | :--- | :--- |
+| **`137`** | `SIGKILL` — usually **cgroup v2 OOM killer!** | `docker inspect <c> --format '{{.State.OOMKilled}}'` |
+| **`143`** | Graceful `SIGTERM` (`docker stop` / rollout) | Normal shutdown (verify app drained in-flight reqs) |
+| **`126` / `127`** | Not executable / missing binary (or CRLF `bash\r` / Alpine `musl`!) | `docker run --rm --entrypoint sh <img> -c 'ls -l /app'` |
+| **`1`** | App crash (bad env, DB not healthy yet) | `docker compose logs --tail=100 <svc>` |
+
+```bash
+docker compose ps
+docker stats --no-stream
+docker inspect <container> | jq '.[0].State'
+trivy image --severity HIGH,CRITICAL nexusflow/order-service:0.2.0
+```
+
+---
+
+<!-- SOURCE: chapters/phase_09_docker/03_project_09_docker_stack.md -->
+
+# Phase 09 (Part 3) — Industry Project 09: Containerized Full Stack (`projects/phase-09-docker-stack/`)
+
+- **Services:** **NGINX `1.30-alpine`** (`edge-net` only), **Spring Boot 4.2.1 / Java 25** (`order-service`, `edge-net` + `data-net`, non-root `10001:10001`, `read_only: true`, `cap_drop: [ALL]`), **PostgreSQL `18-alpine`** (mounted at **`/var/lib/postgresql`** — *NOT* `/data`!), **Redis `8.2-alpine`** (Valkey drop-in noted), **Apache Kafka `4.2.0`** (KRaft mode with `CLUSTER_ID`, ZooKeeper-free!).
+- **Network Segmentation Diagram:**
+
+```mermaid
+flowchart LR
+    EXT["Host 127.0.0.1:8080"] --> NGX["nginx:1.30-alpine (edge-net)"]
+    NGX --> APP["order-service (edge-net + data-net, USER 10001)"]
+    APP --> PG["postgres:18-alpine (data-net internal:true, /var/lib/postgresql)"]
+    APP --> RD["redis:8.2-alpine (data-net internal:true)"]
+    APP --> KF["apache/kafka:4.2.0 KRaft (data-net internal:true)"]
+```
+
+- **Note on `SERVER_ADDRESS=0.0.0.0`:** In Phase 02 on bare Linux VMs, Spring Boot bound `127.0.0.1`; inside a Docker container, binding `127.0.0.1` blocks traffic arriving from the Nginx container over `edge-net`—so `Dockerfile.spring` overrides `SERVER_ADDRESS=0.0.0.0` while `data-net` stays `internal: true`!
+- **Run & Validate:** `cp .env.example .env && docker compose config && docker compose up --build -d` (on Docker Engine v29+ host). Offline check: `python scripts/validate_docker_stack.py && python -m unittest discover -s tests -v`.
+
+---
+
+<!-- SOURCE: chapters/phase_09_docker/04_exercises_and_interviews.md -->
+
+# Phase 09 (Part 4) — Exercises and Interview Preparation
+
+## 9.6 Practical Exercises (Section H)
+- **Beginner:** (1) Write a multi-stage Dockerfile comparing single-stage vs multi-stage sizes; (2) test `.dockerignore` excluding `.env` & `.git`; (3) compare `docker compose` default bridge vs user-defined bridge DNS; (4) test `HEALTHCHECK` status transitions.
+- **Intermediate:** (5) Bring up `projects/phase-09-docker-stack` and confirm `nginx` cannot ping `postgres` directly (`internal: true` + separate `edge-net`/`data-net`); (6) prove `docker inspect` shows `OOMKilled: true` & exit `137` under a tight `memory: 64M` limit; (7) verify `postgres:18` stores files under `/var/lib/postgresql/18/docker`; (8) create & produce/consume a Kafka 4.2 KRaft topic.
+- **Advanced:** (9) Run `trivy image --exit-code 1 --severity HIGH,CRITICAL` and shrink CVEs by moving to Distroless/Wolfi; (10) build multi-arch `amd64/arm64` via Buildx + GHA cache; (11) mount a BuildKit `--mount=type=secret` and confirm `docker history` leaks zero bytes; (12) run rootless Docker/Podman and test `read_only: true` + `cap_drop: [ALL]`.
+
+## 9.7 Interview Preparation (Section I)
+1. **Why do containers start in milliseconds vs VMs?** Containers share the host Linux kernel via **namespaces** + **cgroups v2**—no hypervisor boot or duplicate guest kernel.
+2. **Why `ENTRYPOINT ["java", ...]` (exec form) instead of shell form?** Shell form wraps the app under `/bin/sh -c`, which often fails to forward `SIGTERM` (`143`), causing Docker to wait 10s and force-`SIGKILL` (`137`) mid-request!
+3. **Why does JVM ignore container memory limits without `-XX:MaxRAMPercentage` or container awareness?** Modern JVMs detect cgroup v2, *and* explicitly setting `MaxRAMPercentage=75.0` reserves ~25% headroom for non-heap memory (Metaspace, threads, Direct ByteBuffers), avoiding OOM `137`.
+4. **PostgreSQL 18 Docker breaking change?** Official `postgres:18` shifted its `VOLUME` target to `/var/lib/postgresql` with versioned `PGDATA=/var/lib/postgresql/18/docker`—mounting `/var/lib/postgresql/data` breaks upgrades/mounts!
+5. **Apache Kafka 4.x major change?** ZooKeeper is completely removed; Kafka runs strictly in **KRaft** metadata mode requiring a **`CLUSTER_ID`**.
+6. **Why `read_only: true` + `cap_drop: [ALL]` + numeric `USER 10001`?** Shrinks post-exploit blast radius so compromised apps cannot install binaries, overwrite code, drop SUID files, or abuse Linux capabilities—and matches Kubernetes `restricted` Pod Security Standards (Phase 12!).
+
+---
+
+<!-- SOURCE: chapters/phase_09_docker/05_phase09_summary_and_references.md -->
+
+# Phase 09 Summary, Checkpoints, and Handoff to Phase 10
+
+- **All 20 of 20 topics completed — Stage 2 Complete (`9/20`)!**
+- **Verified Dec 2026 images:** Docker Engine v29+, Compose Spec (no `version:`), `eclipse-temurin:25`, `postgres:18-alpine` (`/var/lib/postgresql`), `redis:8.2-alpine` (+ Valkey), `apache/kafka:4.2.0` (KRaft), `nginx:1.30-alpine`.
+- **Project 09:** `projects/phase-09-docker-stack/`.
+- **Handoff to Stage 3 — Phase 10 (Terraform and Infrastructure as Code):** Next we provision the AWS cloud infrastructure (VPC, subnets, SGs, IAM, EKS/EC2/RDS) declaratively using **reusable Terraform modules, remote state, and locking**!
+
+Reply **`CONTINUE TO PHASE 10`** when ready.
+
+---
+
 <!-- SOURCE: appendices/01_glossary.md -->
 
 # Appendix A — Glossary of Terms
 
-*(Maintained progressively across all 20 phases. Entries below cover Front Matter through Phase 08.)*
+*(Maintained progressively across all 20 phases. Entries below cover Front Matter through Phase 09.)*
 
 | Term | Definition | Phase |
 | :--- | :--- | :---: |
@@ -5781,6 +5927,10 @@ Reply **`CONTINUE TO PHASE 09`** when ready.
 | **SHA Pinning** | Referencing third-party GitHub Actions by immutable 40-char commit SHA rather than mutable `@vX` tags to stop supply-chain hijacks. | 07 |
 | **JCasC** | *Jenkins Configuration as Code* — YAML-based declarative management of Jenkins controllers, RBAC, credentials bindings, and libraries. | 08 |
 | **Shared Library (Jenkins)** | Versioned external Groovy repo (`vars/*.groovy`) standardizing CI/CD pipeline logic across many microservice repositories. | 08 |
+| **BuildKit** | Modern Docker build engine supporting parallel stages, `--mount=type=cache`, `--mount=type=secret`, SBOMs, and provenance. | 09 |
+| **KRaft** | Kafka Raft metadata consensus mode replacing Apache ZooKeeper (mandatory in Kafka 4.x). | 09 |
+| **Multi-Stage Build** | Dockerfile pattern compiling in a heavy SDK stage and copying only final runtime artifacts into a minimal non-root image. | 09 |
+| **Valkey** | Linux Foundation open-source drop-in alternative to Redis. | 09 |
 
 ---
 
@@ -5864,3 +6014,11 @@ Reply **`CONTINUE TO PHASE 09`** when ready.
 - **Jenkins Official Documentation & LTS `2.580.3` Changelog:** https://www.jenkins.io/doc/ | https://www.jenkins.io/changelog-stable/
 - **Jenkins Java Support Policy (OpenJDK 21 / 25):** https://www.jenkins.io/doc/administration/requirements/java/
 - **Jenkins Configuration as Code (JCasC):** https://plugins.jenkins.io/configuration-as-code/
+
+## Phase 09 — Docker & Container Engineering
+
+- **Docker Engine / BuildKit / Compose Spec:** https://docs.docker.com/
+- **PostgreSQL 18 Official Image (`PGDATA` / `/var/lib/postgresql`):** https://hub.docker.com/_/postgres
+- **Apache Kafka 4.2 Official Image (KRaft):** https://hub.docker.com/r/apache/kafka
+- **Redis 8 & Valkey:** https://hub.docker.com/_/redis | https://valkey.io/
+- **Trivy Container Scanner:** https://trivy.dev/
