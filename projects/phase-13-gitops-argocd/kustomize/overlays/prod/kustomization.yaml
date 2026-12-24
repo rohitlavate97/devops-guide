@@ -1,0 +1,12 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: nexus-prod
+resources:
+  - ../../base
+images:
+  - name: ghcr.io/nexusflow/order-service
+    # Pin immutable sha256 digest in production!
+    newTag: "0.2.0"
+replicas:
+  - name: order-service
+    count: 4

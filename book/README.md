@@ -7,8 +7,8 @@
 
 | Field | Value |
 | :--- | :--- |
-| **Current Phase Completed** | Phase 12 — Kubernetes and Advanced Container Orchestration *(completed & offline-checked; Phases 01–12 consolidated)* |
-| **Next Phase** | Phase 13 — GitOps and Modern Deployment Engineering (`CONTINUE TO PHASE 13`) |
+| **Current Phase Completed** | Phase 13 — GitOps and Modern Deployment Engineering *(completed & offline-checked; Stage 3 complete: 13/20)* |
+| **Next Phase** | Phase 14 — Monitoring, Logging and Observability (`CONTINUE TO PHASE 14`) |
 | **Consolidated Master Markdown** | `book/master/Modern_DevOps_Software_AI_Engineering_Master.md` |
 | **Live Table of Contents** | `book/master/TOC_AND_INDEX.md` |
 | **State Registry** | `book/BOOK_STATE.json` |
@@ -35,7 +35,8 @@ C:\Data\DevOps\
 │   │   ├── phase_09_docker\
 │   │   ├── phase_10_terraform\
 │   │   ├── phase_11_aws\
-│   │   └── phase_12_kubernetes\
+│   │   ├── phase_12_kubernetes\
+│   │   └── phase_13_gitops\
 │   ├── appendices\
 │   │   ├── 01_glossary.md
 │   │   └── 02_references.md
@@ -57,7 +58,8 @@ C:\Data\DevOps\
     ├── phase-09-docker-stack\
     ├── phase-10-terraform-aws\
     ├── phase-11-aws-ha-fullstack\
-    └── phase-12-kubernetes-eks\
+    ├── phase-12-kubernetes-eks\
+    └── phase-13-gitops-argocd\
 ```
 
 ## How to Rebuild the Consolidated Master Document

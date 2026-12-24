@@ -1,7 +1,7 @@
 # Table of Contents
 
-> **Edition:** 1.0-draft (In Progress — Phase 12 of 20)  
-> **Completed Phases:** 12 / 20  
+> **Edition:** 1.0-draft (In Progress — Phase 13 of 20)  
+> **Completed Phases:** 13 / 20  
 > **Last Updated:** 2026-12-23  
 > **Final Consolidated PDF Target:** `Modern_DevOps_Software_AI_Engineering_Complete_Guide.pdf` (NOT YET BUILT — pending Phase 20)
 
@@ -502,6 +502,14 @@
   - [12.6 Practical Exercises (Section H)](#126-practical-exercises-section-h)
   - [12.7 Interview Preparation (Section I)](#127-interview-preparation-section-i)
 - [Phase 12 Summary, Checkpoints, and Handoff to Phase 13](#phase-12-summary-checkpoints-and-handoff-to-phase-13)
+- [Phase 13 — GitOps and Modern Deployment Engineering](#phase-13-gitops-and-modern-deployment-engineering)
+  - [13.1 OpenGitOps Principles & Argo CD Architecture (Topics 1–4)](#131-opengitops-principles-argo-cd-architecture-topics-14)
+  - [13.2 Repo Structure, Sync, Helm/Kustomize, Security & Progressive Delivery (Topics 5–17)](#132-repo-structure-sync-helmkustomize-security-progressive-delivery-topics-517)
+- [Phase 13 (Part 2) — Industry Project 13: GitHub + Argo CD + Rollouts (`projects/phase-13-gitops-argocd/`)](#phase-13-part-2-industry-project-13-github-argo-cd-rollouts-projectsphase-13-gitops-argocd)
+- [Phase 13 (Part 3) — Exercises and Interview Preparation](#phase-13-part-3-exercises-and-interview-preparation)
+  - [13.3 Exercises (Section H)](#133-exercises-section-h)
+  - [13.4 Interview Preparation (Section I)](#134-interview-preparation-section-i)
+- [Phase 13 Summary & Handoff to Stage 4 (Phase 14)](#phase-13-summary-handoff-to-stage-4-phase-14)
 - [Appendix A — Glossary of Terms](#appendix-a-glossary-of-terms)
 - [Appendix B — Official Documentation and References](#appendix-b-official-documentation-and-references)
   - [Phase 01 — Linux Administration & OS Fundamentals](#phase-01-linux-administration-os-fundamentals)
@@ -516,3 +524,4 @@
   - [Phase 10 — Terraform & Infrastructure as Code](#phase-10-terraform-infrastructure-as-code)
   - [Phase 11 — AWS Cloud Engineering](#phase-11-aws-cloud-engineering-1)
   - [Phase 12 — Kubernetes & Amazon EKS](#phase-12-kubernetes-amazon-eks)
+  - [Phase 13 — GitOps & Argo CD](#phase-13-gitops-argo-cd)

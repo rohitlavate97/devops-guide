@@ -161,7 +161,7 @@ flowchart LR
 | **10** | Terraform & Infrastructure as Code | Modules, remote state/locking, workspaces, drift, testing, CI/CD | Reusable AWS Terraform module suite with remote state & policy checks | **Completed** |
 | **11** | AWS Cloud Engineering | IAM, VPC, ALB/NLB, ASG, RDS, Route 53, ECR/ECS/EKS, Lambda, KMS, FinOps | Highly available full-stack NexusFlow deployment on AWS | **Completed** |
 | **12** | Kubernetes & Advanced Orchestration | Control plane, pods/deployments, StatefulSets, HPA/VPA, Helm, RBAC, NetworkPolicies, EKS | Production Spring Boot microservices running on Amazon EKS | **Completed** |
-| **13** | GitOps & Modern Deployment Engineering | Desired state, Argo CD, Kustomize/Helm, progressive delivery, rollbacks | GitHub + Argo CD multi-environment Kubernetes delivery loop | Pending |
+| **13** | GitOps & Modern Deployment Engineering | Desired state, Argo CD, Kustomize/Helm, progressive delivery, rollbacks | GitHub + Argo CD multi-environment Kubernetes delivery loop | **Completed** |
 | **14** | Monitoring, Logging & Observability | Prometheus/PromQL, Grafana, Alertmanager, ELK, Loki, OTel, Jaeger, SLIs/SLOs | Unified metrics, logs, tracing, and SLO alerting platform | Pending |
 | **15** | DevSecOps & Supply Chain Security | SAST/DAST/SCA, Trivy, Checkov, Vault, SBOM, Cosign, Policy as Code | Hardened end-to-end DevSecOps pipeline & runtime security gates | Pending |
 | **16** | MLOps Fundamentals & ML Infrastructure | DVC, MLflow, feature engineering, Airflow/Kubeflow, PyTorch/Scikit-learn | Automated ML training & experiment tracking pipeline (fraud/churn) | Pending |
@@ -259,8 +259,8 @@ Mastering Phase 01 converts infrastructure from a black box into a transparent, 
 
 # Table of Contents
 
-> **Edition:** 1.0-draft (In Progress — Phase 12 of 20)  
-> **Completed Phases:** 12 / 20  
+> **Edition:** 1.0-draft (In Progress — Phase 13 of 20)  
+> **Completed Phases:** 13 / 20  
 > **Last Updated:** 2026-12-23  
 > **Final Consolidated PDF Target:** `Modern_DevOps_Software_AI_Engineering_Complete_Guide.pdf` (NOT YET BUILT — pending Phase 20)
 
@@ -761,6 +761,14 @@ Mastering Phase 01 converts infrastructure from a black box into a transparent, 
   - [12.6 Practical Exercises (Section H)](#126-practical-exercises-section-h)
   - [12.7 Interview Preparation (Section I)](#127-interview-preparation-section-i)
 - [Phase 12 Summary, Checkpoints, and Handoff to Phase 13](#phase-12-summary-checkpoints-and-handoff-to-phase-13)
+- [Phase 13 — GitOps and Modern Deployment Engineering](#phase-13-gitops-and-modern-deployment-engineering)
+  - [13.1 OpenGitOps Principles & Argo CD Architecture (Topics 1–4)](#131-opengitops-principles-argo-cd-architecture-topics-14)
+  - [13.2 Repo Structure, Sync, Helm/Kustomize, Security & Progressive Delivery (Topics 5–17)](#132-repo-structure-sync-helmkustomize-security-progressive-delivery-topics-517)
+- [Phase 13 (Part 2) — Industry Project 13: GitHub + Argo CD + Rollouts (`projects/phase-13-gitops-argocd/`)](#phase-13-part-2-industry-project-13-github-argo-cd-rollouts-projectsphase-13-gitops-argocd)
+- [Phase 13 (Part 3) — Exercises and Interview Preparation](#phase-13-part-3-exercises-and-interview-preparation)
+  - [13.3 Exercises (Section H)](#133-exercises-section-h)
+  - [13.4 Interview Preparation (Section I)](#134-interview-preparation-section-i)
+- [Phase 13 Summary & Handoff to Stage 4 (Phase 14)](#phase-13-summary-handoff-to-stage-4-phase-14)
 - [Appendix A — Glossary of Terms](#appendix-a-glossary-of-terms)
 - [Appendix B — Official Documentation and References](#appendix-b-official-documentation-and-references)
   - [Phase 01 — Linux Administration & OS Fundamentals](#phase-01-linux-administration-os-fundamentals)
@@ -775,6 +783,7 @@ Mastering Phase 01 converts infrastructure from a black box into a transparent, 
   - [Phase 10 — Terraform & Infrastructure as Code](#phase-10-terraform-infrastructure-as-code)
   - [Phase 11 — AWS Cloud Engineering](#phase-11-aws-cloud-engineering-1)
   - [Phase 12 — Kubernetes & Amazon EKS](#phase-12-kubernetes-amazon-eks)
+  - [Phase 13 — GitOps & Argo CD](#phase-13-gitops-argo-cd)
 
 
 ---
@@ -6234,11 +6243,89 @@ Reply **`CONTINUE TO PHASE 13`** when ready.
 
 ---
 
+<!-- SOURCE: chapters/phase_13_gitops/01_part1_gitops_argocd_rollouts.md -->
+
+# Phase 13 — GitOps and Modern Deployment Engineering
+
+> **Verified Phase 13 Baseline (December 2026):**  
+> **Argo CD:** **`v3.6.7`** (Dec 15, 2026 — install via `kubectl apply --server-side --force-conflicts`!)  
+> **Progressive Delivery:** **Argo Rollouts** (Canary / Blue-Green + Prometheus `AnalysisTemplate`)  
+> **Companion Project:** `projects/phase-13-gitops-argocd/`
+
+---
+
+## 13.1 OpenGitOps Principles & Argo CD Architecture (Topics 1–4)
+
+The **4 OpenGitOps Principles:** (1) **Declarative**, (2) **Versioned & Immutable** (Git as single source of truth!), (3) **Pulled Automatically** (cluster pulls — zero inbound cluster-admin CI credentials!), (4) **Continuously Reconciled** (self-heals drift between **desired state** in Git and **actual state** in Kubernetes!).
+
+```mermaid
+flowchart LR
+    DEV["Developer PR -> CI Builds & Signs Image Digest"] --> GIT["GitOps Config Repo (Kustomize / Helm, Rulesets)"]
+    GIT -- "Pull / Poll / Webhook" --> RS["argocd-repo-server (renders Helm / Kustomize)"]
+    RS --> CTRL["argocd-application-controller (diff & reconcile loop)"]
+    CTRL --> K8S["Kubernetes API (dev / staging / prod)"]
+    API["argocd-server (UI / CLI / RBAC / SSO)"] <--> CTRL
+    UI["Platform Engineer"] --> API
+```
+
+## 13.2 Repo Structure, Sync, Helm/Kustomize, Security & Progressive Delivery (Topics 5–17)
+
+- **Separate App Repo vs. GitOps Repo:** Prevents CI commits from triggering infinite CI loops and separates developer build permissions from production deployment approvals (`CODEOWNERS` on `overlays/prod/`!).
+- **`ApplicationSet` > Legacy App-of-Apps:** Generates Argo CD `Application` resources automatically per environment/cluster using generators (`list`, `git`, `clusters`).
+- **Sync Policies:** `prune: true` (deletes removed Git resources) + `selfHeal: true` (reverts `kubectl edit` drift!) + **sync waves** (`argocd.argoproj.io/sync-wave: "-1"` deploys CRDs/migrations before apps!).
+- **Kustomize vs. Helm:** **Helm** packages reusable charts (`values.yaml`); **Kustomize** overlays environment patches cleanly (`base/` + `overlays/{dev,staging,prod}/`) without templating syntax—and Argo CD renders **both** natively!
+- **Rollback Rule:** Always **`git revert <commit>`** and let Argo CD sync—running `argocd app rollback` with `selfHeal: true` immediately fights Git and snaps back!
+- **Security (`AppProject`):** Restrict allowed source repos, destination clusters/namespaces, and cluster-scoped resource kinds so Team A cannot deploy `ClusterRole` or touch Team B's namespace.
+- **Progressive Delivery (Argo Rollouts):** Shifts traffic `5% → 25% → 50% → 100%` via Gateway API / ALB while querying Prometheus `AnalysisTemplate` (error rate `< 1%`, p99 `< 500ms`)—**auto-aborts and rolls back** if SLOs breach!
+- **Troubleshooting:** `OutOfSync` (Git differs from live), `Degraded` (unhealthy pod/probe), `ComparisonError` (bad Helm/Kustomize render in `repo-server` logs), stuck deletion (finalizer).
+
+---
+
+<!-- SOURCE: chapters/phase_13_gitops/02_project_13_gitops_argocd.md -->
+
+# Phase 13 (Part 2) — Industry Project 13: GitHub + Argo CD + Rollouts (`projects/phase-13-gitops-argocd/`)
+
+- **Artifacts:** `argocd/appproject-nexusflow.yaml` (scoped RBAC project), `argocd/applicationset-envs.yaml` (auto-generates `dev`/`staging`/`prod` apps with `selfHeal: true`), `kustomize/base/` + `kustomize/overlays/{dev,staging,prod}/kustomization.yaml`, `rollouts/order-service-rollout.yaml` (Canary 10%→50%→100% + auto-pause!), `scripts/validate_gitops.py`.
+- **Approval Flow:** PR changing `kustomize/overlays/prod/kustomization.yaml` digest requires `CODEOWNERS` approval (Phase 03 Ruleset) → Argo CD reconciles automatically!
+- **Argo CD `v3.6.7` Install:** `kubectl apply -n argocd --server-side --force-conflicts -f https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.7/manifests/install.yaml`.
+
+---
+
+<!-- SOURCE: chapters/phase_13_gitops/03_exercises_and_interviews.md -->
+
+# Phase 13 (Part 3) — Exercises and Interview Preparation
+
+## 13.3 Exercises (Section H)
+- **Beginner:** (1) Install Argo CD `v3.6.7` on `kind`/`k3s`; (2) inspect `OutOfSync` after `kubectl scale`; (3) explain `prune` vs `selfHeal`; (4) compare `base` + `overlays` in `kubectl kustomize`.
+- **Intermediate:** (5) Apply `appproject-nexusflow.yaml` and confirm unauthorized namespace sync fails; (6) deploy `applicationset-envs.yaml` generating `dev`/`staging`/`prod`; (7) perform a `git revert` rollback; (8) add a sync-wave `-1` DB migration Job.
+- **Advanced:** (9) Wire **Argo Rollouts** Canary + Prometheus `AnalysisTemplate` error-rate abort (Phase 14); (10) enable GitHub commit-signature verification in Argo CD `AppProject`; (11) add Phase 07 CI job updating only `overlays/dev` image digest; (12) troubleshoot a stuck `ComparisonError` via `argocd-repo-server` logs.
+
+## 13.4 Interview Preparation (Section I)
+1. **Push CI/CD vs. Pull GitOps?** Push gives external CI runners cluster-admin tokens and misses post-deploy drift; Pull GitOps keeps credentials inside the cluster, eliminates drift continuously, and makes Git the immutable audit log.
+2. **Why `git revert` instead of `argocd app rollback`?** With `selfHeal: true`, manual rollback is immediately overwritten by Git's desired state!
+3. **Why separate app code and GitOps manifest repos?** Avoids infinite CI loops and enforces least-privilege separation between coding and prod release approval.
+4. **How does `ApplicationSet` improve on App-of-Apps?** Generates N `Application` objects declaratively via `list`/`git`/`clusters` generators without hand-maintaining boilerplate YAML per environment.
+5. **What does `argocd.argoproj.io/sync-wave` solve?** Deterministic ordering (namespaces/CRDs `-2`, secrets/migrations `-1`, apps `0`, post-checks `1`).
+6. **Canary vs. Blue-Green?** Canary exposes a small % of live users first with metric-gated auto-abort (minimal blast radius); Blue-Green runs 2 full stacks for instant swap (2× compute cost!).
+
+---
+
+<!-- SOURCE: chapters/phase_13_gitops/04_phase13_summary_and_references.md -->
+
+# Phase 13 Summary & Handoff to Stage 4 (Phase 14)
+
+- **All 17 of 17 topics completed — Stage 3 Complete (`13/20`)!** (`Argo CD v3.6.7`, OpenGitOps, `ApplicationSet`, `AppProject`, Kustomize overlays, Argo Rollouts Canary).
+- **Handoff to Stage 4 — Phase 14 (Monitoring, Logging and Observability):** Next we build the **enterprise observability platform** (Prometheus/PromQL, Grafana, Alertmanager, Loki, ELK, OpenTelemetry, Jaeger, Golden Signals, SLIs/SLOs/SLAs) that powers Argo Rollouts analysis gates!
+
+Reply **`CONTINUE TO PHASE 14`** when ready.
+
+---
+
 <!-- SOURCE: appendices/01_glossary.md -->
 
 # Appendix A — Glossary of Terms
 
-*(Maintained progressively across all 20 phases. Entries below cover Front Matter through Phase 12.)*
+*(Maintained progressively across all 20 phases. Entries below cover Front Matter through Phase 13.)*
 
 | Term | Definition | Phase |
 | :--- | :--- | :---: |
@@ -6338,6 +6425,9 @@ Reply **`CONTINUE TO PHASE 13`** when ready.
 | **Gateway API** | Modern Kubernetes traffic-routing standard (`Gateway`, `HTTPRoute`) superseding classic Ingress and retired `kubernetes/ingress-nginx` (EOL Mar 2026). | 12 |
 | **Karpenter** | High-speed Kubernetes node autoscaler provisioning right-sized EC2/Spot/Graviton/GPU nodes directly. | 12 |
 | **PSS (`restricted`)** | Pod Security Standards strictest profile enforcing non-root, `readOnlyRootFilesystem`, dropped capabilities, and `RuntimeDefault` seccomp. | 12 |
+| **Argo CD (`v3.6.7`)** | Declarative pull-based GitOps continuous-delivery controller reconciling Kubernetes clusters continuously to Git state. | 13 |
+| **`ApplicationSet`** | Argo CD CRD generating multi-environment/multi-cluster `Application` objects automatically from generators. | 13 |
+| **Progressive Delivery** | Canary/Blue-Green traffic shifting with automated metric-driven rollback (e.g., Argo Rollouts + Prometheus). | 13 |
 
 ---
 
@@ -6448,3 +6538,8 @@ Reply **`CONTINUE TO PHASE 13`** when ready.
 - **Amazon EKS `1.37` Lifecycle & Pod Identity:** https://docs.aws.amazon.com/eks/
 - **Helm 4 Docs (Helm 3 security EOL Feb 10, 2027):** https://helm.sh/docs/
 - **Kubernetes Gateway API & `ingress-nginx` Retirement Notice:** https://gateway-api.sigs.k8s.io/ | https://kubernetes.io/blog/
+
+## Phase 13 — GitOps & Argo CD
+
+- **Argo CD `v3.6.7` Docs & Releases:** https://argo-cd.readthedocs.io/ | https://github.com/argoproj/argo-cd/releases
+- **Argo Rollouts & OpenGitOps Principles:** https://argo-rollouts.readthedocs.io/ | https://opengitops.dev/

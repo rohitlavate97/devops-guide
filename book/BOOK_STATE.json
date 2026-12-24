@@ -1,10 +1,10 @@
 {
   "title": "Modern DevOps Engineering: Complete Industry-Level Guide for Software Developers and AI Engineers",
-  "edition": "1.0-draft (In Progress — Phase 12 of 20)",
+  "edition": "1.0-draft (In Progress — Phase 13 of 20)",
   "last_updated": "2026-12-23",
   "final_pdf_filename": "Modern_DevOps_Software_AI_Engineering_Complete_Guide.pdf",
   "final_pdf_ready": false,
-  "completed_phases": ["phase_01", "phase_02", "phase_03", "phase_04", "phase_05", "phase_06", "phase_07", "phase_08", "phase_09", "phase_10", "phase_11", "phase_12"],
+  "completed_phases": ["phase_01", "phase_02", "phase_03", "phase_04", "phase_05", "phase_06", "phase_07", "phase_08", "phase_09", "phase_10", "phase_11", "phase_12", "phase_13"],
   "in_progress_phase": null,
   "reference_platform": {
     "name": "NexusFlow",
@@ -30,6 +30,7 @@
       "docker_stack": "Docker Engine v29+, Postgres 18 (/var/lib/postgresql), Redis 8.2 / Valkey, Apache Kafka 4.2.0 KRaft, Nginx 1.30",
       "terraform_aws": "Terraform >=1.10.0 / OpenTofu (S3 use_lockfile=true), AWS Provider ~>6.0",
       "kubernetes_eks_helm": "K8s v1.38 (Dec 2026), EKS 1.37, Helm 4 (Helm 3 EOL Feb 2027), Gateway API (ingress-nginx retired Mar 2026)",
+      "argocd": "v3.6.7 (Dec 2026) + Argo Rollouts",
       "python_target": "Python 3.14.x (3.13 fallback where ML wheels lag) with FastAPI 0.168.x and uv",
       "bash_local_validator": "GNU bash 5.3.20 (Git for Windows)"
     }
@@ -47,7 +48,7 @@
     {"id": "phase_10", "number": 10, "title": "Terraform and Infrastructure as Code", "status": "completed", "project": "projects/phase-10-terraform-aws"},
     {"id": "phase_11", "number": 11, "title": "AWS Cloud Engineering", "status": "completed", "project": "projects/phase-11-aws-ha-fullstack"},
     {"id": "phase_12", "number": 12, "title": "Kubernetes and Advanced Container Orchestration", "status": "completed", "project": "projects/phase-12-kubernetes-eks"},
-    {"id": "phase_13", "number": 13, "title": "GitOps and Modern Deployment Engineering", "status": "pending", "project": null},
+    {"id": "phase_13", "number": 13, "title": "GitOps and Modern Deployment Engineering", "status": "completed", "project": "projects/phase-13-gitops-argocd"},
     {"id": "phase_14", "number": 14, "title": "Monitoring, Logging and Observability", "status": "pending", "project": null},
     {"id": "phase_15", "number": 15, "title": "DevSecOps and Software Supply Chain Security", "status": "pending", "project": null},
     {"id": "phase_16", "number": 16, "title": "MLOps Fundamentals and Machine Learning Infrastructure", "status": "pending", "project": null},
@@ -140,6 +141,10 @@
     "chapters/phase_12_kubernetes/03_project_12_kubernetes_eks.md",
     "chapters/phase_12_kubernetes/04_exercises_and_interviews.md",
     "chapters/phase_12_kubernetes/05_phase12_summary_and_references.md",
+    "chapters/phase_13_gitops/01_part1_gitops_argocd_rollouts.md",
+    "chapters/phase_13_gitops/02_project_13_gitops_argocd.md",
+    "chapters/phase_13_gitops/03_exercises_and_interviews.md",
+    "chapters/phase_13_gitops/04_phase13_summary_and_references.md",
     "appendices/01_glossary.md",
     "appendices/02_references.md"
   ]

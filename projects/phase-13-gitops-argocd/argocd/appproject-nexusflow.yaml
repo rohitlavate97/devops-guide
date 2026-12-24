@@ -1,0 +1,16 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: nexusflow
+  namespace: argocd
+spec:
+  description: Scoped GitOps project for NexusFlow microservices
+  sourceRepos:
+    - "https://github.com/rohitlavate97/devops-guide.git"
+  destinations:
+    - namespace: "nexus-*"
+      server: "https://kubernetes.default.svc"
+  clusterResourceWhitelist: []
+  namespaceResourceBlacklist:
+    - group: ""
+      kind: ResourceQuota
