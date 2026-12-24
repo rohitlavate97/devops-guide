@@ -7,8 +7,8 @@
 
 | Field | Value |
 | :--- | :--- |
-| **Current Phase Completed** | Phase 14 — Monitoring, Logging and Observability *(completed & offline-checked; 14/20)* |
-| **Next Phase** | Phase 15 — DevSecOps and Software Supply Chain Security (`CONTINUE TO PHASE 15`) |
+| **Current Phase Completed** | Phase 15 — DevSecOps and Software Supply Chain Security *(Stage 4 complete: 15/20!)* |
+| **Next Phase** | Phase 16 — MLOps Fundamentals and Machine Learning Infrastructure (`CONTINUE TO PHASE 16`) |
 | **Consolidated Master Markdown** | `book/master/Modern_DevOps_Software_AI_Engineering_Master.md` |
 | **Live Table of Contents** | `book/master/TOC_AND_INDEX.md` |
 | **State Registry** | `book/BOOK_STATE.json` |
@@ -37,7 +37,8 @@ C:\Data\DevOps\
 │   │   ├── phase_11_aws\
 │   │   ├── phase_12_kubernetes\
 │   │   ├── phase_13_gitops\
-│   │   └── phase_14_observability\
+│   │   ├── phase_14_observability\
+│   │   └── phase_15_devsecops\
 │   ├── appendices\
 │   │   ├── 01_glossary.md
 │   │   └── 02_references.md
@@ -61,7 +62,8 @@ C:\Data\DevOps\
     ├── phase-11-aws-ha-fullstack\
     ├── phase-12-kubernetes-eks\
     ├── phase-13-gitops-argocd\
-    └── phase-14-observability\
+    ├── phase-14-observability\
+    └── phase-15-devsecops\
 ```
 
 ## How to Rebuild the Consolidated Master Document

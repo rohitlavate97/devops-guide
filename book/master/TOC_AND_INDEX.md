@@ -1,7 +1,7 @@
 # Table of Contents
 
-> **Edition:** 1.0-draft (In Progress — Phase 14 of 20)  
-> **Completed Phases:** 14 / 20  
+> **Edition:** 1.0-draft (In Progress — Phase 15 of 20)  
+> **Completed Phases:** 15 / 20  
 > **Last Updated:** 2026-12-23  
 > **Final Consolidated PDF Target:** `Modern_DevOps_Software_AI_Engineering_Complete_Guide.pdf` (NOT YET BUILT — pending Phase 20)
 
@@ -519,6 +519,13 @@
   - [14.4 Exercises (Section H)](#144-exercises-section-h)
   - [14.5 Interview Preparation (Section I)](#145-interview-preparation-section-i)
 - [Phase 14 Summary & Handoff to Phase 15](#phase-14-summary-handoff-to-phase-15)
+- [Phase 15 — DevSecOps and Software Supply Chain Security](#phase-15-devsecops-and-software-supply-chain-security)
+  - [15.1 Secure SDLC & Automated Security Gates (Topics 1–12)](#151-secure-sdlc-automated-security-gates-topics-112)
+  - [15.2 Secrets, SBOM, Signing, Supply Chain & Policy as Code (Topics 13–22)](#152-secrets-sbom-signing-supply-chain-policy-as-code-topics-1322)
+- [Phase 15 (Part 2) — Industry Project 15, Exercises & Interview Prep](#phase-15-part-2-industry-project-15-exercises-interview-prep)
+  - [15.3 Enterprise DevSecOps Pipeline (`projects/phase-15-devsecops/`)](#153-enterprise-devsecops-pipeline-projectsphase-15-devsecops)
+  - [15.4 Exercises & Interview Prep (Sections H & I)](#154-exercises-interview-prep-sections-h-i)
+- [Phase 15 Summary & Handoff to Stage 5 (Phase 16: MLOps!)](#phase-15-summary-handoff-to-stage-5-phase-16-mlops)
 - [Appendix A — Glossary of Terms](#appendix-a-glossary-of-terms)
 - [Appendix B — Official Documentation and References](#appendix-b-official-documentation-and-references)
   - [Phase 01 — Linux Administration & OS Fundamentals](#phase-01-linux-administration-os-fundamentals)
@@ -535,3 +542,4 @@
   - [Phase 12 — Kubernetes & Amazon EKS](#phase-12-kubernetes-amazon-eks)
   - [Phase 13 — GitOps & Argo CD](#phase-13-gitops-argo-cd)
   - [Phase 14 — Observability & SRE](#phase-14-observability-sre)
+  - [Phase 15 — DevSecOps & Supply Chain Security](#phase-15-devsecops-supply-chain-security)

@@ -1,0 +1,19 @@
+# Kyverno v1.20.0 CEL-based ValidatingPolicy (replaces legacy ClusterPolicy!)
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: require-nonroot-and-no-latest
+spec:
+  validationActions:
+    - Deny
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["pods"]
+  validations:
+    - expression: "object.spec.containers.all(c, !c.image.endsWith(':latest'))"
+      message: "Mutable ':latest' image tags are forbidden — pin an immutable version or @sha256 digest."
+    - expression: "has(object.spec.securityContext) && object.spec.securityContext.runAsNonRoot == true"
+      message: "Pods must enforce spec.securityContext.runAsNonRoot: true."

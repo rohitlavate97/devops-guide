@@ -163,7 +163,7 @@ flowchart LR
 | **12** | Kubernetes & Advanced Orchestration | Control plane, pods/deployments, StatefulSets, HPA/VPA, Helm, RBAC, NetworkPolicies, EKS | Production Spring Boot microservices running on Amazon EKS | **Completed** |
 | **13** | GitOps & Modern Deployment Engineering | Desired state, Argo CD, Kustomize/Helm, progressive delivery, rollbacks | GitHub + Argo CD multi-environment Kubernetes delivery loop | **Completed** |
 | **14** | Monitoring, Logging & Observability | Prometheus/PromQL, Grafana, Alertmanager, ELK, Loki, OTel, Jaeger, SLIs/SLOs | Unified metrics, logs, tracing, and SLO alerting platform | **Completed** |
-| **15** | DevSecOps & Supply Chain Security | SAST/DAST/SCA, Trivy, Checkov, Vault, SBOM, Cosign, Policy as Code | Hardened end-to-end DevSecOps pipeline & runtime security gates | Pending |
+| **15** | DevSecOps & Supply Chain Security | SAST/DAST/SCA, Trivy, Checkov, Vault, SBOM, Cosign, Policy as Code | Hardened end-to-end DevSecOps pipeline & runtime security gates | **Completed** |
 | **16** | MLOps Fundamentals & ML Infrastructure | DVC, MLflow, feature engineering, Airflow/Kubeflow, PyTorch/Scikit-learn | Automated ML training & experiment tracking pipeline (fraud/churn) | Pending |
 | **17** | ML Model Serving, Inference & Monitoring | FastAPI, BentoML, KServe, TorchServe, GPU serving, drift, Evidently AI | Production ML inference API with drift detection & retraining hooks | Pending |
 | **18** | LLMOps & Generative AI Infrastructure | Ollama, Hugging Face, vLLM, quantization, KV cache, routing, rate limits, FinOps | Scalable multi-model LLM gateway with GPU monitoring & token cost tracking | Pending |
@@ -259,8 +259,8 @@ Mastering Phase 01 converts infrastructure from a black box into a transparent, 
 
 # Table of Contents
 
-> **Edition:** 1.0-draft (In Progress — Phase 14 of 20)  
-> **Completed Phases:** 14 / 20  
+> **Edition:** 1.0-draft (In Progress — Phase 15 of 20)  
+> **Completed Phases:** 15 / 20  
 > **Last Updated:** 2026-12-23  
 > **Final Consolidated PDF Target:** `Modern_DevOps_Software_AI_Engineering_Complete_Guide.pdf` (NOT YET BUILT — pending Phase 20)
 
@@ -778,6 +778,13 @@ Mastering Phase 01 converts infrastructure from a black box into a transparent, 
   - [14.4 Exercises (Section H)](#144-exercises-section-h)
   - [14.5 Interview Preparation (Section I)](#145-interview-preparation-section-i)
 - [Phase 14 Summary & Handoff to Phase 15](#phase-14-summary-handoff-to-phase-15)
+- [Phase 15 — DevSecOps and Software Supply Chain Security](#phase-15-devsecops-and-software-supply-chain-security)
+  - [15.1 Secure SDLC & Automated Security Gates (Topics 1–12)](#151-secure-sdlc-automated-security-gates-topics-112)
+  - [15.2 Secrets, SBOM, Signing, Supply Chain & Policy as Code (Topics 13–22)](#152-secrets-sbom-signing-supply-chain-policy-as-code-topics-1322)
+- [Phase 15 (Part 2) — Industry Project 15, Exercises & Interview Prep](#phase-15-part-2-industry-project-15-exercises-interview-prep)
+  - [15.3 Enterprise DevSecOps Pipeline (`projects/phase-15-devsecops/`)](#153-enterprise-devsecops-pipeline-projectsphase-15-devsecops)
+  - [15.4 Exercises & Interview Prep (Sections H & I)](#154-exercises-interview-prep-sections-h-i)
+- [Phase 15 Summary & Handoff to Stage 5 (Phase 16: MLOps!)](#phase-15-summary-handoff-to-stage-5-phase-16-mlops)
 - [Appendix A — Glossary of Terms](#appendix-a-glossary-of-terms)
 - [Appendix B — Official Documentation and References](#appendix-b-official-documentation-and-references)
   - [Phase 01 — Linux Administration & OS Fundamentals](#phase-01-linux-administration-os-fundamentals)
@@ -794,6 +801,7 @@ Mastering Phase 01 converts infrastructure from a black box into a transparent, 
   - [Phase 12 — Kubernetes & Amazon EKS](#phase-12-kubernetes-amazon-eks)
   - [Phase 13 — GitOps & Argo CD](#phase-13-gitops-argo-cd)
   - [Phase 14 — Observability & SRE](#phase-14-observability-sre)
+  - [Phase 15 — DevSecOps & Supply Chain Security](#phase-15-devsecops-supply-chain-security)
 
 
 ---
@@ -6423,11 +6431,84 @@ Reply **`CONTINUE TO PHASE 15`** when ready.
 
 ---
 
+<!-- SOURCE: chapters/phase_15_devsecops/01_part1_devsecops_supply_chain_pac.md -->
+
+# Phase 15 — DevSecOps and Software Supply Chain Security
+
+> **Verified Phase 15 Baseline (December 2026):**  
+> **Trivy:** **`v0.77.0`** | **Sigstore Cosign:** **`v3.1.7`** | **Kyverno:** **`v1.20.0`** (**CEL-based policies replace legacy `ClusterPolicy`!**) | **HashiCorp Vault:** **`v2.2.3`** / **OpenBao:** **`v2.7.4`** (Linux Foundation open-source fork, PQC ML-DSA/ML-KEM!)  
+> **Companion Project:** `projects/phase-15-devsecops/`
+
+---
+
+## 15.1 Secure SDLC & Automated Security Gates (Topics 1–12)
+
+```mermaid
+flowchart LR
+    DEV["Pre-Commit / Push Protection / Gitleaks"] --> SAST["SAST: CodeQL v4 + SonarQube"]
+    SAST --> SCA["SCA: Trivy fs + Dependency Review"]
+    SCA --> IAC["IaC Scan: Checkov + Trivy config"]
+    IAC --> IMG["Build + Trivy Image v0.77.0 + SBOM (SPDX/CycloneDX)"]
+    IMG --> SIGN["Cosign v3.1.7 Keyless Sign + Attestation"]
+    SIGN --> ADM["K8s Admission: Kyverno v1.20 CEL Policy (Enforce!)"]
+    ADM --> DAST["Staging DAST: OWASP ZAP"]
+```
+
+| Security Layer | Tool | What It Catches |
+| :--- | :--- | :--- |
+| **Secret Detection** | Gitleaks + GitHub Push Protection | Hardcoded API keys, private keys, JWT secrets |
+| **SAST** (static code) | **CodeQL `v4`**, SonarQube `2026.5 LTA` | SQLi, SSRF, XSS, deserialization flaws in source code |
+| **SCA** (dependencies) | **Trivy `v0.77.0` `fs`**, Dependabot | CVEs in transitive JARs, `uv.lock`, `npm` |
+| **IaC Scanning** | **Checkov**, `trivy config` | Public S3 buckets, `0.0.0.0/0` SSH, unencrypted RDS |
+| **Container Scanning** | **Trivy `image`** | OS package & runtime CVEs before registry push |
+| **DAST** (live runtime) | **OWASP ZAP** (baseline/API scan on staging!) | Missing headers, auth bypasses, live endpoint injection |
+
+## 15.2 Secrets, SBOM, Signing, Supply Chain & Policy as Code (Topics 13–22)
+
+- **Vault `v2.2.3` / OpenBao `v2.7.4` vs. AWS Secrets Manager:** Vault/OpenBao excel at **dynamic short-lived DB/SSH/PKI secrets** & multi-cloud identity with post-quantum readiness; **AWS Secrets Manager** gives zero-ops AWS-native rotation (used with **External Secrets Operator** syncing into K8s `Secret`s!).
+- **SBOM (Software Bill of Materials):** Emit **SPDX** or **CycloneDX** JSON per release (via `trivy image --format cyclonedx` or BuildKit `sbom: true`) so zero-day alerts (`Log4Shell`-style) answer *"which services ship this library?"* in seconds!
+- **Image Signing & SLSA:** Sign immutable `@sha256:...` digests via **Cosign `v3.1.7`** keyless OIDC (Sigstore bundles, P-384 support) + **`actions/attest-build-provenance@v4`**.
+- **Kyverno `v1.20.0` CEL Policy as Code (Major 2026 Shift!):** Kyverno `v1.20.0` replaces legacy `ClusterPolicy` / `CleanupPolicy` formats with **CEL-based policy resources** (`ValidatingPolicy` under `policies.kyverno.io/v1` — faster, aligned with Kubernetes native `ValidatingAdmissionPolicy`!). Enforce non-root, disallow `:latest`, and verify image signatures **at cluster admission**!
+
+---
+
+<!-- SOURCE: chapters/phase_15_devsecops/02_project_exercises_interviews.md -->
+
+# Phase 15 (Part 2) — Industry Project 15, Exercises & Interview Prep
+
+## 15.3 Enterprise DevSecOps Pipeline (`projects/phase-15-devsecops/`)
+- `workflows/devsecops-gate.yml`: Gitleaks + Trivy `v0.77.0` (`fs`, `config`, `image`, CycloneDX SBOM) + Checkov + Cosign `v3.1.7` keyless OIDC signing + staging OWASP ZAP baseline scan (`actions/checkout@v7`, least-privilege `permissions:`).
+- `policies/require-nonroot-and-no-latest.yaml`: **Kyverno `v1.20.0` CEL `ValidatingPolicy`** blocking root pods and mutable `:latest` tags!
+- `external-secrets/order-service-secret.yaml`: **External Secrets Operator (`ExternalSecret`)** pulling from AWS Secrets Manager / Vault / OpenBao (zero secrets in Git!).
+- `scripts/validate_devsecops.py`: offline policy & workflow linter.
+
+## 15.4 Exercises & Interview Prep (Sections H & I)
+- **Exercises:** (1) Run `trivy fs .` and generate a CycloneDX SBOM; (2) scan `projects/phase-10-terraform-aws` with Checkov; (3) test Kyverno CEL `ValidatingPolicy` rejecting a `:latest` root pod in `kind`; (4) verify a Cosign `v3.1.7` bundle signature; (5) configure OWASP ZAP baseline against staging `order-service`; (6) integrate External Secrets Operator syncing a secret from OpenBao `v2.7.4`.
+- **Interview Q&A:**
+  1. **SAST vs DAST vs SCA?** SAST scans *your* source code statically; SCA checks *third-party libraries* for CVEs; DAST probes the *running app* over HTTP.
+  2. **Why generate an SBOM per release?** Turns a 48-hour incident scramble during a zero-day CVE into a 10-second inventory query across every deployed artifact.
+  3. **What changed in Kyverno `v1.20.0`?** CEL-based policy types (`ValidatingPolicy`) fully replaced legacy `ClusterPolicy` / `CleanupPolicy`, matching native Kubernetes CEL admission.
+  4. **HashiCorp Vault vs OpenBao vs AWS Secrets Manager?** Vault (`v2.2.3`) & OpenBao (`v2.7.4`, LF open-source fork) excel at dynamic short-lived credentials across clouds/on-prem; Secrets Manager excels at zero-ops AWS-native rotation.
+  5. **Why verify signatures at Kubernetes admission?** Stops compromised registries or manual `kubectl apply` pushes from running unsigned/untrusted images in production!
+
+---
+
+<!-- SOURCE: chapters/phase_15_devsecops/03_phase15_summary_and_references.md -->
+
+# Phase 15 Summary & Handoff to Stage 5 (Phase 16: MLOps!)
+
+- **All 22 of 22 topics completed — Stage 4 Complete (`15/20`)!** (`Trivy v0.77.0`, `Cosign v3.1.7`, `Kyverno v1.20.0` CEL policies, `Vault v2.2.3` / `OpenBao v2.7.4`, SBOM, CodeQL v4, Checkov, OWASP ZAP, ESO).
+- **Handoff to Stage 5 — AI Engineering Operations:** Next begins **Phase 16 (MLOps Fundamentals & ML Infrastructure)** → Phase 17 (ML Serving & Drift) → Phase 18 (LLMOps & vLLM) → Phase 19 (RAG, Agents & AgentOps) → Phase 20 (Final Enterprise Capstone & **Consolidated PDF compilation**!).
+
+Reply **`CONTINUE TO PHASE 16`** when ready.
+
+---
+
 <!-- SOURCE: appendices/01_glossary.md -->
 
 # Appendix A — Glossary of Terms
 
-*(Maintained progressively across all 20 phases. Entries below cover Front Matter through Phase 14.)*
+*(Maintained progressively across all 20 phases. Entries below cover Front Matter through Phase 15.)*
 
 | Term | Definition | Phase |
 | :--- | :--- | :---: |
@@ -6533,6 +6614,10 @@ Reply **`CONTINUE TO PHASE 15`** when ready.
 | **Golden Signals** | Google SRE core metrics: Latency, Traffic, Errors, and Saturation. | 14 |
 | **OpenTelemetry (OTel)** | Vendor-neutral standard collecting and exporting metrics, logs, and traces via OTLP. | 14 |
 | **SLI / SLO / SLA** | Service Level Indicator (measurement), Objective (internal target + error budget), and Agreement (contractual commitment). | 14 |
+| **Cosign (`v3.1.7`)** | Sigstore tool for keyless OIDC container/artifact signing and verification bundles. | 15 |
+| **Kyverno (`v1.20.0`)** | Kubernetes Policy-as-Code engine using CEL-based `ValidatingPolicy` (replacing legacy `ClusterPolicy`). | 15 |
+| **OpenBao (`v2.7.4`)** | Linux Foundation open-source fork of HashiCorp Vault (`v2.2.3`) with PQC ML-DSA/ML-KEM support. | 15 |
+| **SBOM** | Software Bill of Materials (SPDX/CycloneDX JSON) inventorying every package and transitive library in an artifact. | 15 |
 
 ---
 
@@ -6653,3 +6738,8 @@ Reply **`CONTINUE TO PHASE 15`** when ready.
 
 - **Prometheus `v3.17.0` / Grafana `v13.4.1` / Loki `v3.7.11` / OpenTelemetry `v0.167.0`:** https://prometheus.io/docs/ | https://grafana.com/docs/ | https://opentelemetry.io/docs/
 - **Google SRE Workbook (SLO Multi-Window Burn Rate):** https://sre.google/workbook/alerting-on-slos/
+
+## Phase 15 — DevSecOps & Supply Chain Security
+
+- **Trivy `v0.77.0` / Cosign `v3.1.7` / Kyverno `v1.20.0`:** https://trivy.dev/ | https://docs.sigstore.dev/ | https://kyverno.io/docs/
+- **HashiCorp Vault `v2.2.3` / OpenBao `v2.7.4` / ESO:** https://developer.hashicorp.com/vault/docs | https://openbao.org/docs/ | https://external-secrets.io/

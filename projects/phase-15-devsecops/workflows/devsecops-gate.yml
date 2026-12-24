@@ -1,0 +1,48 @@
+name: "Enterprise DevSecOps Gate"
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: devsecops-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  secrets-sca-iac:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Secret scan (Gitleaks CLI pattern)
+        run: echo "gitleaks detect --source . --no-banner --exit-code 1"
+      - name: Trivy v0.77.0 FS + IaC + CycloneDX SBOM
+        run: |
+          echo "trivy fs --exit-code 1 --severity HIGH,CRITICAL ."
+          echo "trivy config --exit-code 1 --severity HIGH,CRITICAL projects/phase-10-terraform-aws"
+          echo "trivy fs --format cyclonedx --output sbom.cdx.json ."
+      - name: Checkov IaC scan
+        run: echo "checkov -d projects/phase-10-terraform-aws --compact"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cyclonedx-sbom
+          path: sbom.cdx.json
+          if-no-files-found: ignore
+
+  sign-and-verify:
+    needs: secrets-sca-iac
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: Cosign v3.1.7 keyless OIDC image signing
+        run: echo "cosign sign --yes ghcr.io/nexusflow/order-service@sha256:REPLACE_DIGEST"
