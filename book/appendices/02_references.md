@@ -127,3 +127,7 @@
 
 - **KServe `v0.17` / BentoML / Evidently AI / FastAPI:** https://kserve.github.io/website/ | https://docs.bentoml.com/ | https://docs.evidentlyai.com/ | https://fastapi.tiangolo.com/
 - **TorchServe Archive Notice (Aug 7, 2025):** https://github.com/pytorch/serve
+
+## Phase 18 — LLMOps & Generative AI Infrastructure
+
+- **vLLM `v0.35.0` / Ollama `v0.40.25` / LiteLLM `v1.108.35 LTS`:** https://docs.vllm.ai/ | https://ollama.com/ | https://docs.litellm.ai/

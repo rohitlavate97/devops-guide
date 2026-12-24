@@ -1,10 +1,10 @@
 {
   "title": "Modern DevOps Engineering: Complete Industry-Level Guide for Software Developers and AI Engineers",
-  "edition": "1.0-draft (In Progress — Phase 17 of 20)",
+  "edition": "1.0-draft (In Progress — Phase 18 of 20)",
   "last_updated": "2026-12-23",
   "final_pdf_filename": "Modern_DevOps_Software_AI_Engineering_Complete_Guide.pdf",
   "final_pdf_ready": false,
-  "completed_phases": ["phase_01", "phase_02", "phase_03", "phase_04", "phase_05", "phase_06", "phase_07", "phase_08", "phase_09", "phase_10", "phase_11", "phase_12", "phase_13", "phase_14", "phase_15", "phase_16", "phase_17"],
+  "completed_phases": ["phase_01", "phase_02", "phase_03", "phase_04", "phase_05", "phase_06", "phase_07", "phase_08", "phase_09", "phase_10", "phase_11", "phase_12", "phase_13", "phase_14", "phase_15", "phase_16", "phase_17", "phase_18"],
   "in_progress_phase": null,
   "reference_platform": {
     "name": "NexusFlow",
@@ -35,6 +35,7 @@
       "devsecops": "Trivy v0.77.0, Cosign v3.1.7, Kyverno v1.20.0 CEL, Vault v2.2.3, OpenBao v2.7.4",
       "mlops": "MLflow v3.18.2, Airflow v3.4.1 (Task SDK), PyTorch v2.16.0, DVC v3.67.1, scikit-learn v1.10.0",
       "ml_serving": "FastAPI 0.168.x, KServe v0.17, BentoML, Evidently AI (TorchServe archived Aug 2025)",
+      "llmops": "vLLM v0.35.0, Ollama v0.40.25, LiteLLM v1.108.35 LTS / v1.114.2 (patched Dec 2026)",
       "python_target": "Python 3.14.x (3.13 fallback where ML wheels lag) with FastAPI 0.168.x and uv",
       "bash_local_validator": "GNU bash 5.3.20 (Git for Windows)"
     }
@@ -57,7 +58,7 @@
     {"id": "phase_15", "number": 15, "title": "DevSecOps and Software Supply Chain Security", "status": "completed", "project": "projects/phase-15-devsecops"},
     {"id": "phase_16", "number": 16, "title": "MLOps Fundamentals and Machine Learning Infrastructure", "status": "completed", "project": "projects/phase-16-mlops-training"},
     {"id": "phase_17", "number": 17, "title": "ML Model Serving, Inference and Monitoring", "status": "completed", "project": "projects/phase-17-ml-serving"},
-    {"id": "phase_18", "number": 18, "title": "LLMOps and Generative AI Infrastructure", "status": "pending", "project": null},
+    {"id": "phase_18", "number": 18, "title": "LLMOps and Generative AI Infrastructure", "status": "completed", "project": "projects/phase-18-llmops-gateway"},
     {"id": "phase_19", "number": 19, "title": "RAG Systems, AI Agents and AgentOps", "status": "pending", "project": null},
     {"id": "phase_20", "number": 20, "title": "Enterprise Production Engineering and Final Capstone", "status": "pending", "project": null}
   ],
@@ -162,6 +163,9 @@
     "chapters/phase_17_ml_serving/01_part1_serving_drift_monitoring.md",
     "chapters/phase_17_ml_serving/02_project_exercises_interviews.md",
     "chapters/phase_17_ml_serving/03_phase17_summary_and_references.md",
+    "chapters/phase_18_llmops/01_part1_llmops_vllm_gpu_finops.md",
+    "chapters/phase_18_llmops/02_project_exercises_interviews.md",
+    "chapters/phase_18_llmops/03_phase18_summary_and_references.md",
     "appendices/01_glossary.md",
     "appendices/02_references.md"
   ]

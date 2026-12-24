@@ -166,7 +166,7 @@ flowchart LR
 | **15** | DevSecOps & Supply Chain Security | SAST/DAST/SCA, Trivy, Checkov, Vault, SBOM, Cosign, Policy as Code | Hardened end-to-end DevSecOps pipeline & runtime security gates | **Completed** |
 | **16** | MLOps Fundamentals & ML Infrastructure | DVC, MLflow, feature engineering, Airflow/Kubeflow, PyTorch/Scikit-learn | Automated ML training & experiment tracking pipeline (fraud/churn) | **Completed** |
 | **17** | ML Model Serving, Inference & Monitoring | FastAPI, BentoML, KServe, TorchServe, GPU serving, drift, Evidently AI | Production ML inference API with drift detection & retraining hooks | **Completed** |
-| **18** | LLMOps & Generative AI Infrastructure | Ollama, Hugging Face, vLLM, quantization, KV cache, routing, rate limits, FinOps | Scalable multi-model LLM gateway with GPU monitoring & token cost tracking | Pending |
+| **18** | LLMOps & Generative AI Infrastructure | Ollama, Hugging Face, vLLM, quantization, KV cache, routing, rate limits, FinOps | Scalable multi-model LLM gateway with GPU monitoring & token cost tracking | **Completed** |
 | **19** | RAG Systems, AI Agents & AgentOps | Qdrant/pgvector, hybrid search, reranking, LangGraph, Spring AI, Temporal, Langfuse | Production multi-agent RAG platform with tracing, guardrails & prompt-injection defense | Pending |
 | **20** | Enterprise Production Engineering Capstone | HA, DR, backups, incident ops, SLOs, FinOps across full software + AI stack | Complete **NexusFlow Enterprise AI Engineering Platform** | Pending |
 
@@ -259,8 +259,8 @@ Mastering Phase 01 converts infrastructure from a black box into a transparent, 
 
 # Table of Contents
 
-> **Edition:** 1.0-draft (In Progress — Phase 17 of 20)  
-> **Completed Phases:** 17 / 20  
+> **Edition:** 1.0-draft (In Progress — Phase 18 of 20)  
+> **Completed Phases:** 18 / 20  
 > **Last Updated:** 2026-12-23  
 > **Final Consolidated PDF Target:** `Modern_DevOps_Software_AI_Engineering_Complete_Guide.pdf` (NOT YET BUILT — pending Phase 20)
 
@@ -799,6 +799,14 @@ Mastering Phase 01 converts infrastructure from a black box into a transparent, 
   - [17.3 Project 17: ML Inference & Drift Platform (`projects/phase-17-ml-serving/`)](#173-project-17-ml-inference-drift-platform-projectsphase-17-ml-serving)
   - [17.4 Exercises & Interview Prep (Sections H & I)](#174-exercises-interview-prep-sections-h-i)
 - [Phase 17 Summary & Handoff to Phase 18 (LLMOps!)](#phase-17-summary-handoff-to-phase-18-llmops)
+- [Phase 18 — LLMOps and Generative AI Infrastructure](#phase-18-llmops-and-generative-ai-infrastructure)
+  - [18.1 Hosted vs. Self-Hosted & Serving Engines (Topics 1–7)](#181-hosted-vs-self-hosted-serving-engines-topics-17)
+  - [18.2 GPU VRAM Math, Quantization, Continuous Batching & KV Cache (Topics 8–16)](#182-gpu-vram-math-quantization-continuous-batching-kv-cache-topics-816)
+  - [18.3 Routing, Rate Limiting, Monitoring & Cost Optimization (Topics 17–22)](#183-routing-rate-limiting-monitoring-cost-optimization-topics-1722)
+- [Phase 18 (Part 2) — Project 18, Exercises & Interview Prep](#phase-18-part-2-project-18-exercises-interview-prep)
+  - [18.4 Project 18: Scalable LLM Gateway & Cost Tracker (`projects/phase-18-llmops-gateway/`)](#184-project-18-scalable-llm-gateway-cost-tracker-projectsphase-18-llmops-gateway)
+  - [18.5 Exercises & Interview Prep (Sections H & I)](#185-exercises-interview-prep-sections-h-i)
+- [Phase 18 Summary & Handoff to Phase 19 (RAG & AgentOps!)](#phase-18-summary-handoff-to-phase-19-rag-agentops)
 - [Appendix A — Glossary of Terms](#appendix-a-glossary-of-terms)
 - [Appendix B — Official Documentation and References](#appendix-b-official-documentation-and-references)
   - [Phase 01 — Linux Administration & OS Fundamentals](#phase-01-linux-administration-os-fundamentals)
@@ -818,6 +826,7 @@ Mastering Phase 01 converts infrastructure from a black box into a transparent, 
   - [Phase 15 — DevSecOps & Supply Chain Security](#phase-15-devsecops-supply-chain-security)
   - [Phase 16 — MLOps Training & Infrastructure](#phase-16-mlops-training-infrastructure)
   - [Phase 17 — ML Model Serving & Drift Monitoring](#phase-17-ml-model-serving-drift-monitoring)
+  - [Phase 18 — LLMOps & Generative AI Infrastructure](#phase-18-llmops-generative-ai-infrastructure)
 
 
 ---
@@ -6657,11 +6666,85 @@ Reply **`CONTINUE TO PHASE 18`** when ready.
 
 ---
 
+<!-- SOURCE: chapters/phase_18_llmops/01_part1_llmops_vllm_gpu_finops.md -->
+
+# Phase 18 — LLMOps and Generative AI Infrastructure
+
+> **Verified Phase 18 Baseline (December 2026):**  
+> **vLLM:** **`v0.35.0`** (Python 3.14, CUDA 13.2.1, ROCm 10.1) | **Ollama:** **`v0.40.25`** (local dev) | **LiteLLM:** **`v1.108.35 LTS`** / **`v1.114.2`** *(must stay patched `>= 1.108.33` / `1.114.1` for Dec 2026 gateway auth fixes!)*  
+> **Companion Project:** `projects/phase-18-llmops-gateway/`
+
+---
+
+## 18.1 Hosted vs. Self-Hosted & Serving Engines (Topics 1–7)
+
+- **Hosted APIs** (Bedrock, Vertex, OpenAI, Anthropic): zero GPU ops, elastic scale, frontier reasoning models—watch **data residency, rate limits, and per-token spend at high QPS**.
+- **Self-Hosted Open-Weight Models** (Hugging Face `safetensors` served via **vLLM `v0.35.0`**, **Ollama `v0.40.25`** for dev, or **KServe `v0.17` `LLMInferenceService`**): predictable fixed GPU cost at sustained load, full VPC data privacy, fine-tuned/quantized control!
+
+```mermaid
+flowchart LR
+    APP["Apps / Agents"] --> GW["AI API Gateway (LiteLLM v1.108 LTS / Envoy AI GW: Auth, TPM Rate Limit, Routing, Cost)"]
+    GW -- "Simple / Cheap Tier" --> V1["vLLM v0.35.0 (INT4/FP8 Small Model, GPU Pool)"]
+    GW -- "Hard / Fallback Tier" --> API["Hosted Frontier Model (Bedrock / OpenAI / Anthropic)"]
+    GW --> MET["Prometheus v3.17 (TTFT, TPOT, Tokens/s, $/tenant)"]
+```
+
+## 18.2 GPU VRAM Math, Quantization, Continuous Batching & KV Cache (Topics 8–16)
+
+- **Two Inference Phases:**
+  1. **Prefill** (compute-bound): processes prompt tokens in parallel → determines **TTFT** (*Time To First Token*).
+  2. **Decode** (memory-bandwidth-bound): generates 1 token at a time using **KV cache** → determines **TPOT / ITL** (*Time Per Output Token*).
+- **VRAM Sizing Rule of Thumb:** `Total VRAM ≈ Weight Bytes + KV Cache + CUDA/Activation Overhead (~15–20%)`.
+  - **FP16/BF16:** `2 bytes/param` (70B model ≈ **140 GB** weights alone!)
+  - **FP8:** `1 byte/param` (70B ≈ **70 GB**)
+  - **INT4 (AWQ/GPTQ):** `0.5 bytes/param` (70B ≈ **35 GB** — fits 1× 80 GB GPU with generous KV cache!)
+- **PagedAttention & Continuous Batching (vLLM):** Stores KV cache in non-contiguous paged memory blocks (zero fragmentation waste!) and dynamically inserts/evicts requests at **every decode iteration** rather than waiting for the longest sequence in a static batch!
+
+## 18.3 Routing, Rate Limiting, Monitoring & Cost Optimization (Topics 17–22)
+
+1. **Rate limit by TOKENS per minute (TPM)**, not just requests/sec — one 100k-token RAG prompt consumes 100× the GPU compute of a short chat message!
+2. **Tiered Model Routing:** route classification/extraction to small fast models (or local vLLM) and reserve frontier models for complex synthesis.
+3. **Prompt Prefix Caching:** keep static system prompts first so repeated prefixes reuse KV cache (cutting TTFT & input cost dramatically!).
+4. **Always pin gateway patches** (e.g., LiteLLM Dec 2026 auth-bypass patches!) and stream with `proxy_buffering off;` (Phase 02!).
+
+---
+
+<!-- SOURCE: chapters/phase_18_llmops/02_project_exercises_interviews.md -->
+
+# Phase 18 (Part 2) — Project 18, Exercises & Interview Prep
+
+## 18.4 Project 18: Scalable LLM Gateway & Cost Tracker (`projects/phase-18-llmops-gateway/`)
+- `src/llm_gateway.py`: implements **VRAM/KV-cache estimator**, **token-bucket TPM rate limiter** per tenant (`429` on burst exhaustion!), **tiered model router** (`simple` → local quantized vLLM, `complex` → hosted frontier model with automatic cost calc), and **Prometheus `/metrics`** exposition (`nexus_llm_tokens_total`, `nexus_llm_cost_usd_total`, `nexus_llm_rate_limited_total`).
+- `k8s/vllm-deployment.yaml`: GPU-tainted K8s Deployment pinning **`vllm/vllm-openai:v0.35.0`**, `/dev/shm` sizing (`emptyDir: medium: Memory`), `nvidia.com/gpu: 1`, and readiness probe!
+
+## 18.5 Exercises & Interview Prep (Sections H & I)
+- **Exercises:** (1) Run `python -m unittest discover -s projects/phase-18-llmops-gateway/tests -v`; (2) estimate VRAM for a 70B model in `BF16` vs `FP8` vs `INT4` at 32k context; (3) test TPM rate-limit exhaustion returning `rate_limited=True`; (4) explain why `/dev/shm` must be enlarged in GPU containers; (5) review LiteLLM Dec 2026 virtual-key security advisory.
+- **Interview Q&A:**
+  1. **TTFT vs. TPOT?** TTFT = prefill latency until first streamed token (compute-bound); TPOT = decode time per subsequent token (memory-bandwidth-bound).
+  2. **How does PagedAttention (vLLM) boost throughput?** Allocates KV cache in virtualized fixed-size pages like OS virtual memory, eliminating contiguous pre-allocation waste and enabling higher concurrent batch sizes!
+  3. **Why rate-limit LLMs by TPM instead of RPS?** Prompt lengths vary by 1,000×; RPS lets a single tenant saturate every GPU with huge-context requests.
+  4. **How do you cut LLM inference cost by 50–80%?** Tiered routing (small vs frontier), prompt prefix caching, quantization (`FP8`/`INT4`), `max_tokens` caps, self-hosting vLLM at steady high utilization, and batch APIs for offline workloads!
+  5. **What Kubernetes gotcha crashes PyTorch/vLLM pods despite free RAM?** Default `64 MB` **`/dev/shm`** shared memory! Mount an `emptyDir` with `medium: Memory`.
+
+---
+
+<!-- SOURCE: chapters/phase_18_llmops/03_phase18_summary_and_references.md -->
+
+# Phase 18 Summary & Handoff to Phase 19 (RAG & AgentOps!)
+
+- **All 22 of 22 topics completed (`18/20`)!** (`vLLM v0.35.0`, `Ollama v0.40.25`, `LiteLLM v1.108.35 LTS`, VRAM/KV-cache math, quantization, continuous batching, TTFT/TPOT, TPM rate limiting, FinOps).
+- **Project 18:** `projects/phase-18-llmops-gateway/`.
+- **Handoff to Phase 19:** **Phase 19 — RAG Systems, AI Agents and AgentOps** builds hybrid vector+BM25 retrieval (Qdrant/pgvector/Redis), reranking, multi-agent orchestration (LangGraph/Spring AI/Temporal/OpenAI Agents SDK), Langfuse tracing, and **prompt-injection security**!
+
+Reply **`CONTINUE TO PHASE 19`** when ready.
+
+---
+
 <!-- SOURCE: appendices/01_glossary.md -->
 
 # Appendix A — Glossary of Terms
 
-*(Maintained progressively across all 20 phases. Entries below cover Front Matter through Phase 17.)*
+*(Maintained progressively across all 20 phases. Entries below cover Front Matter through Phase 18.)*
 
 | Term | Definition | Phase |
 | :--- | :--- | :---: |
@@ -6778,6 +6861,11 @@ Reply **`CONTINUE TO PHASE 18`** when ready.
 | **KServe (`v0.17`)** | CNCF Kubernetes serving standard adding GenAI-first `LLMInferenceService` CRD and KV-cache-aware routing. | 17 |
 | **PSI (Population Stability Index)** | Distribution-shift metric (`<0.10` stable, `0.10–0.25` warn, `>=0.25` critical drift/retrain). | 17 |
 | **TorchServe (Deprecated)** | PyTorch model server **archived Aug 7, 2025** — superseded by Triton, LitServe, Ray Serve, BentoML, or KServe. | 17 |
+| **KV Cache / PagedAttention** | Cached attention key/value tensors stored in paged GPU memory blocks (vLLM) to avoid recomputing prompt history. | 18 |
+| **Quantization (`FP8`/`INT4`)** | Lowering weight precision (2B→1B→0.5B per param) to fit larger LLMs in GPU VRAM with higher throughput. | 18 |
+| **TPM (Tokens Per Minute)** | Token-aware rate-limiting unit preventing giant prompts from exhausting GPU compute and budgets. | 18 |
+| **TTFT / TPOT** | *Time To First Token* (prefill, compute-bound) vs. *Time Per Output Token* (decode, memory-bandwidth-bound). | 18 |
+| **vLLM (`v0.35.0`)** | High-throughput open-source LLM serving engine using PagedAttention and continuous batching. | 18 |
 
 ---
 
@@ -6912,3 +7000,7 @@ Reply **`CONTINUE TO PHASE 18`** when ready.
 
 - **KServe `v0.17` / BentoML / Evidently AI / FastAPI:** https://kserve.github.io/website/ | https://docs.bentoml.com/ | https://docs.evidentlyai.com/ | https://fastapi.tiangolo.com/
 - **TorchServe Archive Notice (Aug 7, 2025):** https://github.com/pytorch/serve
+
+## Phase 18 — LLMOps & Generative AI Infrastructure
+
+- **vLLM `v0.35.0` / Ollama `v0.40.25` / LiteLLM `v1.108.35 LTS`:** https://docs.vllm.ai/ | https://ollama.com/ | https://docs.litellm.ai/

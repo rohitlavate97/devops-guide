@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vllm-inference
+  namespace: nexus-ai
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: vllm-inference }
+  template:
+    metadata:
+      labels: { app: vllm-inference }
+    spec:
+      tolerations:
+        - key: nvidia.com/gpu
+          operator: Exists
+          effect: NoSchedule
+      containers:
+        - name: vllm
+          image: vllm/vllm-openai:v0.35.0
+          args:
+            - "--model=meta-llama/Llama-3.1-8B-Instruct"
+            - "--max-model-len=8192"
+            - "--gpu-memory-utilization=0.90"
+          ports: [{ containerPort: 8000, name: http }]
+          resources:
+            limits:
+              nvidia.com/gpu: "1"
+              memory: 32Gi
+          volumeMounts:
+            - name: dshm
+              mountPath: /dev/shm
+          readinessProbe:
+            httpGet: { path: /health, port: http }
+            initialDelaySeconds: 60
+            periodSeconds: 10
+      volumes:
+        - name: dshm
+          emptyDir:
+            medium: Memory
+            sizeLimit: 8Gi
