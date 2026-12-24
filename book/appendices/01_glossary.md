@@ -1,6 +1,6 @@
 # Appendix A — Glossary of Terms
 
-*(Maintained progressively across all 20 phases. Entries below cover Front Matter through Phase 07.)*
+*(Maintained progressively across all 20 phases. Entries below cover Front Matter through Phase 08.)*
 
 | Term | Definition | Phase |
 | :--- | :--- | :---: |
@@ -86,3 +86,5 @@
 | **"Pwn Request"** | Supply-chain exploit where `pull_request_target`/`workflow_run` checks out untrusted fork PR code with elevated secrets/write tokens. | 07 |
 | **Reusable Workflow (`workflow_call`)** | Parameterized multi-job GitHub Actions pipeline shared across repositories with explicit inputs, outputs, and secrets. | 07 |
 | **SHA Pinning** | Referencing third-party GitHub Actions by immutable 40-char commit SHA rather than mutable `@vX` tags to stop supply-chain hijacks. | 07 |
+| **JCasC** | *Jenkins Configuration as Code* — YAML-based declarative management of Jenkins controllers, RBAC, credentials bindings, and libraries. | 08 |
+| **Shared Library (Jenkins)** | Versioned external Groovy repo (`vars/*.groovy`) standardizing CI/CD pipeline logic across many microservice repositories. | 08 |

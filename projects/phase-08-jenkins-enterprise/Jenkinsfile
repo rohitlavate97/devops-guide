@@ -1,0 +1,9 @@
+@Library('nexus-shared-lib@v1.0.0') _
+
+// Thin microservice Jenkinsfile delegating standardized CI/CD to versioned Shared Library
+nexusSpringPipeline(
+    serviceName: 'order-service',
+    mavenModule: 'projects/phase-06-spring-build-testing',
+    imageRepo: 'ghcr.io/nexusflow/order-service',
+    javaVersion: '21'
+)

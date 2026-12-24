@@ -1,0 +1,35 @@
+# Jenkins Configuration as Code (JCasC) — Jenkins LTS 2.580.3 (OpenJDK 21/25)
+jenkins:
+  systemMessage: "NexusFlow Enterprise Jenkins Controller — Managed via JCasC (GitOps). Do NOT edit manually."
+  numExecutors: 0
+  mode: EXCLUSIVE
+  scmCheckoutRetryCount: 2
+  authorizationStrategy:
+    roleBased:
+      roles:
+        global:
+          - name: "admin"
+            permissions: ["Overall/Administer"]
+            entries:
+              - group: "platform-admins"
+          - name: "developer"
+            permissions: ["Overall/Read", "Job/Read", "Job/Build"]
+            entries:
+              - group: "nexusflow-devs"
+  globalNodeProperties:
+    - envVars:
+        env:
+          - key: "TZ"
+            value: "UTC"
+
+unclassified:
+  globalLibraries:
+    libraries:
+      - name: "nexus-shared-lib"
+        defaultVersion: "v1.0.0"
+        implicit: false
+        retriever:
+          modernSCM:
+            scm:
+              git:
+                remote: "https://github.com/rohitlavate97/devops-guide.git"

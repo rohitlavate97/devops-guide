@@ -1,10 +1,10 @@
 {
   "title": "Modern DevOps Engineering: Complete Industry-Level Guide for Software Developers and AI Engineers",
-  "edition": "1.0-draft (In Progress — Phase 07 of 20)",
+  "edition": "1.0-draft (In Progress — Phase 08 of 20)",
   "last_updated": "2026-12-23",
   "final_pdf_filename": "Modern_DevOps_Software_AI_Engineering_Complete_Guide.pdf",
   "final_pdf_ready": false,
-  "completed_phases": ["phase_01", "phase_02", "phase_03", "phase_04", "phase_05", "phase_06", "phase_07"],
+  "completed_phases": ["phase_01", "phase_02", "phase_03", "phase_04", "phase_05", "phase_06", "phase_07", "phase_08"],
   "in_progress_phase": null,
   "reference_platform": {
     "name": "NexusFlow",
@@ -26,6 +26,7 @@
       "ansible_core": "2.22 (latest stable Nov 2026; Ansible 13+ community uses 2.20+)",
       "maven_gradle_junit": "Maven 3.9.16 (local JDK 21.0.12.1), Gradle 9.9.4, JUnit 6.1.3, JaCoCo 0.8.16, SonarQube 2026.5 LTA/2026.6",
       "github_actions_majors": "checkout@v7, setup-java@v6, setup-python@v7, setup-node@v7, cache@v6, codeql-action@v4, attest-build-provenance@v4 (runner >=2.327.1)",
+      "jenkins_lts": "2.580.3 (Nov 2026; OpenJDK 21 or 25 required)",
       "python_target": "Python 3.14.x (3.13 fallback where ML wheels lag) with FastAPI 0.168.x and uv",
       "bash_local_validator": "GNU bash 5.3.20 (Git for Windows)"
     }
@@ -38,7 +39,7 @@
     {"id": "phase_05", "number": 5, "title": "Ansible and Configuration Management", "status": "completed", "project": "projects/phase-05-ansible-fleet"},
     {"id": "phase_06", "number": 6, "title": "Build Automation and Application Testing Infrastructure", "status": "completed", "project": "projects/phase-06-spring-build-testing"},
     {"id": "phase_07", "number": 7, "title": "GitHub Actions — Complete CI/CD Engineering", "status": "completed", "project": "projects/phase-07-github-actions"},
-    {"id": "phase_08", "number": 8, "title": "Jenkins and Enterprise CI/CD Engineering", "status": "pending", "project": null},
+    {"id": "phase_08", "number": 8, "title": "Jenkins and Enterprise CI/CD Engineering", "status": "completed", "project": "projects/phase-08-jenkins-enterprise"},
     {"id": "phase_09", "number": 9, "title": "Docker and Container Engineering", "status": "pending", "project": null},
     {"id": "phase_10", "number": 10, "title": "Terraform and Infrastructure as Code", "status": "pending", "project": null},
     {"id": "phase_11", "number": 11, "title": "AWS Cloud Engineering", "status": "pending", "project": null},
@@ -111,6 +112,11 @@
     "chapters/phase_07_github_actions/09_projects_01_to_08_guide.md",
     "chapters/phase_07_github_actions/10_exercises_and_interviews.md",
     "chapters/phase_07_github_actions/11_phase07_summary_and_references.md",
+    "chapters/phase_08_jenkins/01_part1_architecture_pipelines.md",
+    "chapters/phase_08_jenkins/02_part2_shared_libs_security_k8s.md",
+    "chapters/phase_08_jenkins/03_project_08_jenkins_enterprise.md",
+    "chapters/phase_08_jenkins/04_exercises_and_interviews.md",
+    "chapters/phase_08_jenkins/05_phase08_summary_and_references.md",
     "appendices/01_glossary.md",
     "appendices/02_references.md"
   ]

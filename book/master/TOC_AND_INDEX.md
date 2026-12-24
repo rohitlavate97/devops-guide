@@ -1,7 +1,7 @@
 # Table of Contents
 
-> **Edition:** 1.0-draft (In Progress — Phase 07 of 20)  
-> **Completed Phases:** 7 / 20  
+> **Edition:** 1.0-draft (In Progress — Phase 08 of 20)  
+> **Completed Phases:** 8 / 20  
 > **Last Updated:** 2026-12-23  
 > **Final Consolidated PDF Target:** `Modern_DevOps_Software_AI_Engineering_Complete_Guide.pdf` (NOT YET BUILT — pending Phase 20)
 
@@ -444,6 +444,18 @@
   - [7.12 Hands-On Exercises (Section H)](#712-hands-on-exercises-section-h)
   - [7.13 Interview Preparation (Section I)](#713-interview-preparation-section-i)
 - [Phase 07 Summary, Checkpoints, and Handoff to Phase 08](#phase-07-summary-checkpoints-and-handoff-to-phase-08)
+- [Phase 08 — Jenkins and Enterprise CI/CD Engineering](#phase-08-jenkins-and-enterprise-cicd-engineering)
+  - [8.1 Jenkins Architecture: Controller & Distributed Agents (Topics 1–4, 15)](#81-jenkins-architecture-controller-distributed-agents-topics-14-15)
+  - [8.2 Declarative vs. Scripted Pipelines & Core Concepts (Topics 5–10, 13–14)](#82-declarative-vs-scripted-pipelines-core-concepts-topics-510-1314)
+- [Phase 08 (Part 2) — Shared Libraries, Credentials, Security, Docker, Kubernetes & Hybrid CI/CD](#phase-08-part-2-shared-libraries-credentials-security-docker-kubernetes-hybrid-cicd)
+  - [8.3 Credentials & Shared Libraries (Topics 11–12)](#83-credentials-shared-libraries-topics-1112)
+  - [8.4 Pipeline Security & Enterprise Design (Topics 16, 20)](#84-pipeline-security-enterprise-design-topics-16-20)
+  - [8.5 Jenkins + Docker, Kubernetes & Hybrid GitHub Actions (Topics 17–19)](#85-jenkins-docker-kubernetes-hybrid-github-actions-topics-1719)
+- [Phase 08 (Part 3) — Industry Project 08: Enterprise Jenkins Pipeline for Spring Boot Microservices](#phase-08-part-3-industry-project-08-enterprise-jenkins-pipeline-for-spring-boot-microservices)
+- [Phase 08 (Part 4) — Practical Exercises and Interview Preparation](#phase-08-part-4-practical-exercises-and-interview-preparation)
+  - [8.6 Practical Exercises (Section H)](#86-practical-exercises-section-h)
+  - [8.7 Interview Preparation (Section I)](#87-interview-preparation-section-i)
+- [Phase 08 Summary, Checkpoints, and Handoff to Phase 09](#phase-08-summary-checkpoints-and-handoff-to-phase-09)
 - [Appendix A — Glossary of Terms](#appendix-a-glossary-of-terms)
 - [Appendix B — Official Documentation and References](#appendix-b-official-documentation-and-references)
   - [Phase 01 — Linux Administration & OS Fundamentals](#phase-01-linux-administration-os-fundamentals)
@@ -453,3 +465,4 @@
   - [Phase 05 — Ansible & Configuration Management](#phase-05-ansible-configuration-management)
   - [Phase 06 — Build Automation & Application Testing](#phase-06-build-automation-application-testing)
   - [Phase 07 — GitHub Actions CI/CD Engineering](#phase-07-github-actions-cicd-engineering)
+  - [Phase 08 — Jenkins Enterprise CI/CD](#phase-08-jenkins-enterprise-cicd)

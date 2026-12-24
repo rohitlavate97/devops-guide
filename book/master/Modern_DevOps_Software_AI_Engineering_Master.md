@@ -156,7 +156,7 @@ flowchart LR
 | **05** | Ansible & Configuration Management | Agentless SSH automation, roles, Jinja2, Vault, dynamic inventory, Molecule | Multi-node Linux fleet provisioning matching Phase 01–02 baseline | **Completed** |
 | **06** | Build Automation & Application Testing | Maven/Gradle, JUnit/TestNG, integration/API tests, SonarQube, SCA | Spring Boot 4.2 multi-module CI build & quality gate system | **Completed** |
 | **07** | GitHub Actions — Complete CI/CD Engineering | Deep dive: triggers, matrices, reusable workflows, Docker, OIDC/AWS, K8s, security, vs Jenkins | 8 CI/CD pipelines spanning Java, Python, Frontend, AI, Docker, AWS, K8s, Terraform | **Completed** |
-| **08** | Jenkins & Enterprise CI/CD Engineering | Controller/agents, declarative/scripted pipelines, shared libraries, K8s agents | Enterprise Jenkins pipeline for Spring Boot microservices | Pending |
+| **08** | Jenkins & Enterprise CI/CD Engineering | Controller/agents, declarative/scripted pipelines, shared libraries, K8s agents | Enterprise Jenkins pipeline for Spring Boot microservices | **Completed** |
 | **09** | Docker & Container Engineering | Layers, multi-stage, BuildKit, networking, volumes, Compose, scanning | Containerized Spring Boot + PostgreSQL + Redis + Kafka + Nginx stack | Pending |
 | **10** | Terraform & Infrastructure as Code | Modules, remote state/locking, workspaces, drift, testing, CI/CD | Reusable AWS Terraform module suite with remote state & policy checks | Pending |
 | **11** | AWS Cloud Engineering | IAM, VPC, ALB/NLB, ASG, RDS, Route 53, ECR/ECS/EKS, Lambda, KMS, FinOps | Highly available full-stack NexusFlow deployment on AWS | Pending |
@@ -259,8 +259,8 @@ Mastering Phase 01 converts infrastructure from a black box into a transparent, 
 
 # Table of Contents
 
-> **Edition:** 1.0-draft (In Progress — Phase 07 of 20)  
-> **Completed Phases:** 7 / 20  
+> **Edition:** 1.0-draft (In Progress — Phase 08 of 20)  
+> **Completed Phases:** 8 / 20  
 > **Last Updated:** 2026-12-23  
 > **Final Consolidated PDF Target:** `Modern_DevOps_Software_AI_Engineering_Complete_Guide.pdf` (NOT YET BUILT — pending Phase 20)
 
@@ -703,6 +703,18 @@ Mastering Phase 01 converts infrastructure from a black box into a transparent, 
   - [7.12 Hands-On Exercises (Section H)](#712-hands-on-exercises-section-h)
   - [7.13 Interview Preparation (Section I)](#713-interview-preparation-section-i)
 - [Phase 07 Summary, Checkpoints, and Handoff to Phase 08](#phase-07-summary-checkpoints-and-handoff-to-phase-08)
+- [Phase 08 — Jenkins and Enterprise CI/CD Engineering](#phase-08-jenkins-and-enterprise-cicd-engineering)
+  - [8.1 Jenkins Architecture: Controller & Distributed Agents (Topics 1–4, 15)](#81-jenkins-architecture-controller-distributed-agents-topics-14-15)
+  - [8.2 Declarative vs. Scripted Pipelines & Core Concepts (Topics 5–10, 13–14)](#82-declarative-vs-scripted-pipelines-core-concepts-topics-510-1314)
+- [Phase 08 (Part 2) — Shared Libraries, Credentials, Security, Docker, Kubernetes & Hybrid CI/CD](#phase-08-part-2-shared-libraries-credentials-security-docker-kubernetes-hybrid-cicd)
+  - [8.3 Credentials & Shared Libraries (Topics 11–12)](#83-credentials-shared-libraries-topics-1112)
+  - [8.4 Pipeline Security & Enterprise Design (Topics 16, 20)](#84-pipeline-security-enterprise-design-topics-16-20)
+  - [8.5 Jenkins + Docker, Kubernetes & Hybrid GitHub Actions (Topics 17–19)](#85-jenkins-docker-kubernetes-hybrid-github-actions-topics-1719)
+- [Phase 08 (Part 3) — Industry Project 08: Enterprise Jenkins Pipeline for Spring Boot Microservices](#phase-08-part-3-industry-project-08-enterprise-jenkins-pipeline-for-spring-boot-microservices)
+- [Phase 08 (Part 4) — Practical Exercises and Interview Preparation](#phase-08-part-4-practical-exercises-and-interview-preparation)
+  - [8.6 Practical Exercises (Section H)](#86-practical-exercises-section-h)
+  - [8.7 Interview Preparation (Section I)](#87-interview-preparation-section-i)
+- [Phase 08 Summary, Checkpoints, and Handoff to Phase 09](#phase-08-summary-checkpoints-and-handoff-to-phase-09)
 - [Appendix A — Glossary of Terms](#appendix-a-glossary-of-terms)
 - [Appendix B — Official Documentation and References](#appendix-b-official-documentation-and-references)
   - [Phase 01 — Linux Administration & OS Fundamentals](#phase-01-linux-administration-os-fundamentals)
@@ -712,6 +724,7 @@ Mastering Phase 01 converts infrastructure from a black box into a transparent, 
   - [Phase 05 — Ansible & Configuration Management](#phase-05-ansible-configuration-management)
   - [Phase 06 — Build Automation & Application Testing](#phase-06-build-automation-application-testing)
   - [Phase 07 — GitHub Actions CI/CD Engineering](#phase-07-github-actions-cicd-engineering)
+  - [Phase 08 — Jenkins Enterprise CI/CD](#phase-08-jenkins-enterprise-cicd)
 
 
 ---
@@ -5564,11 +5577,123 @@ Reply **`CONTINUE TO PHASE 08`** when ready.
 
 ---
 
+<!-- SOURCE: chapters/phase_08_jenkins/01_part1_architecture_pipelines.md -->
+
+# Phase 08 — Jenkins and Enterprise CI/CD Engineering
+
+> **Verified Phase 08 Baseline (December 2026):**  
+> **Jenkins LTS:** **`2.580.3`** (Nov 25, 2026) — **requires OpenJDK 21 or OpenJDK 25** (Java 17 EOL on LTS post-`2.541.x` under Jenkins' 2+2+2 policy!)  
+> **Companion Project:** `projects/phase-08-jenkins-enterprise/` — *Enterprise Jenkins Pipeline for Spring Boot Microservices*
+
+---
+
+## 8.1 Jenkins Architecture: Controller & Distributed Agents (Topics 1–4, 15)
+
+Jenkins runs as a **Java controller** (formerly "master") coordinating **distributed ephemeral agents** over inbound WebSocket/JNLP or SSH. **Enterprise Rule #1: Set `numExecutors: 0` on the controller!** Running untrusted builds on the controller exposes `JENKINS_HOME`, encryption keys, and every credential to build scripts.
+
+```mermaid
+flowchart TB
+    GH["GitHub Webhook (HMAC-verified)"] --> CTL["Jenkins 2.580.3 Controller (numExecutors: 0, JCasC, JDK 21/25)"]
+    CTL -- "Kubernetes Plugin (ephemeral pod per build!)" --> A1["Pod Agent: maven (JDK 21/25 + cache)"]
+    CTL -- "WebSocket / SSH Agent" --> A2["Pod Agent: trivy / docker-buildkit"]
+    CTL -- "Read-only Vault / Credentials Plugin" --> VLT["Secrets Manager / Vault"]
+    A1 & A2 --> REG["Artifact Repo / ECR / GHCR"]
+```
+
+- **Installation:** Deploy Jenkins LTS via pinned container image (`jenkins/jenkins:2.580.3-lts-jdk21`) managed declaratively by **JCasC (Jenkins Configuration as Code)** — *never* click-ops configure controllers manually!
+- **Freestyle Jobs vs. Pipelines:** Freestyle jobs live in XML on the controller (no code review, no rollback, fragile). **Always use Pipelines-as-Code (`Jenkinsfile` in Git)!**
+
+## 8.2 Declarative vs. Scripted Pipelines & Core Concepts (Topics 5–10, 13–14)
+
+| Feature | **Declarative Pipeline** (`pipeline { ... }`) | **Scripted Pipeline** (`node { ... }`) |
+| :--- | :--- | :--- |
+| **Syntax & Guardrails** | Strict validated schema; `post {}`, `when {}`, `options {}`, `agent {}` | Arbitrary Groovy (`try/catch/finally`, loops) |
+| **Recommended Use** | **90%+ of enterprise pipelines** (readable, uniform, lintable!) | Dynamic library internals inside `vars/*.groovy` |
+
+- **Essential `options {}`:** `disableConcurrentBuilds()`, `timeout(time: 30, unit: 'MINUTES')`, `buildDiscarder(logRotator(numToKeepStr: '30'))`, `timestamps()`.
+- **Parallel Execution:** Run independent stages (`Unit Tests`, `Static Analysis`, `SCA Scan`) concurrently inside `parallel { ... }` (`failFast true` when fast feedback matters).
+- **Webhooks:** Configure GitHub Webhook with **HMAC secret verification** pointing to `/github-webhook/`—never poll Git on cron (`pollSCM`)!
+- **Artifacts & Notifications:** Archive reports/JAR metadata via `archiveArtifacts` (push release binaries to Nexus/Artifactory/ECR, *not* controller disk!), publish JUnit XML via `junit`, notify Slack/email inside `post { failure { ... } }`.
+
+---
+
+<!-- SOURCE: chapters/phase_08_jenkins/02_part2_shared_libs_security_k8s.md -->
+
+# Phase 08 (Part 2) — Shared Libraries, Credentials, Security, Docker, Kubernetes & Hybrid CI/CD
+
+## 8.3 Credentials & Shared Libraries (Topics 11–12)
+
+- **Credentials:** Use **`withCredentials([string(credentialsId: '...', variable: 'TOKEN')])`** — **never** interpolate Groovy double-quoted strings containing secrets (`sh "curl -H 'Bearer ${TOKEN}'"` logs plaintext AND triggers CPS warning!). Always use **single quotes** (`sh 'curl -H "Bearer $TOKEN"'`) so the shell expands the masked env var!
+- **Shared Libraries:** Centralize pipeline logic across 50 microservices in a separate Git repo (`vars/nexusSpringPipeline.groovy`, `src/com/nexusflow/*`), **pinned to a release tag** (`@Library('nexus-shared-lib@v2.1.0') _`), never `@main`!
+
+## 8.4 Pipeline Security & Enterprise Design (Topics 16, 20)
+
+1. **`numExecutors: 0`** on controller + **ephemeral agents** destroyed after every build.
+2. **RBAC + Folder Scoping:** `role-strategy` or matrix auth so Team A's jobs cannot read Team B's credentials.
+3. **Groovy Sandbox:** Never disable script approval for developers; restrict `@Library` modifications via `CODEOWNERS` (Phase 03!).
+4. **Plugin Governance:** Freeze tested plugin versions via `plugins.txt` baked into the Jenkins container image; patch CVEs monthly!
+5. **Backup & DR:** Back up `JENKINS_HOME` (excluding ephemeral `workspace/`!) using Phase 04's **3-2-1-1-0** rule; keep config reproducible via JCasC so controller rebuild takes `< 10 minutes`.
+
+## 8.5 Jenkins + Docker, Kubernetes & Hybrid GitHub Actions (Topics 17–19)
+
+- **Jenkins with Docker:** Use rootless BuildKit or Kaniko/Buildx sidecars inside agents — **avoid mounting `/var/run/docker.sock` directly from untrusted jobs** (grants effective host root!).
+- **Jenkins with Kubernetes:** The `kubernetes` plugin spins up **multi-container ephemeral pods** (`jnlp`, `maven`, `trivy`) on demand and tears them down immediately upon build completion—zero idle agent compute cost!
+- **Hybrid with GitHub Actions (Topic 17):** Keep **GitHub Actions** for fast PR CI, CodeQL, Dependabot, and PR ruleset checks; trigger **Jenkins** via authenticated `POST /job/.../buildWithParameters` (or `repository_dispatch`) *only* for air-gapped on-prem deployments or legacy Groovy release orchestration during migration.
+
+---
+
+<!-- SOURCE: chapters/phase_08_jenkins/03_project_08_jenkins_enterprise.md -->
+
+# Phase 08 (Part 3) — Industry Project 08: Enterprise Jenkins Pipeline for Spring Boot Microservices
+
+> **Project Directory:** `projects/phase-08-jenkins-enterprise/`  
+> **Verified Baseline:** **Jenkins LTS `2.580.3`** (OpenJDK 21/25), **Maven `3.9.16`**, JCasC, Kubernetes ephemeral pod agents
+
+- **Business Scenario & Problem:** Enterprises with regulated networks or legacy Groovy investments need standardized Spring Boot CI/CD without click-ops Freestyle jobs, insecure controller builds, or secret leakage in double-quoted Groovy `sh` steps.
+- **Architecture:** Thin microservice `Jenkinsfile` → pinned `@Library('nexus-shared-lib@v1.0.0')` → **JCasC** controller (`numExecutors: 0`, RBAC) → ephemeral non-root **Kubernetes pod agent** (`maven:3.9.16-eclipse-temurin-21` + `trivy`) → parallel SonarQube & Trivy gates → `main`-only publish → `cleanWs()`.
+- **Deliverables:** `Jenkinsfile`, `vars/nexusSpringPipeline.groovy`, `casc/jenkins.yaml`, `k8s/agent-pod.yaml`, `docker-compose.yml` (`127.0.0.1:8088`), `scripts/validate_jenkins_repo.py`, `tests/test_jenkins_project.py`.
+- **Lab Verification:** Run `docker compose up -d` on a Docker host for live JCasC UI (`127.0.0.1:8088`); offline validation runs `validate_jenkins_repo.py` and `test_jenkins_project.py`.
+
+---
+
+<!-- SOURCE: chapters/phase_08_jenkins/04_exercises_and_interviews.md -->
+
+# Phase 08 (Part 4) — Practical Exercises and Interview Preparation
+
+## 8.6 Practical Exercises (Section H)
+- **Beginner:** (1) Boot `docker compose up -d` and verify `numExecutors: 0` in UI; (2) write a 3-stage Declarative `Jenkinsfile` with `post { always {} }`; (3) explain `agent none` vs stage-level agents; (4) configure `logRotator` retention.
+- **Intermediate:** (5) Add a `when { changeRequest() }` branch check and `parallel` test stages; (6) replace a Groovy double-quoted secret `sh "..."` with safe single-quoted `sh '...'`; (7) configure GitHub HMAC webhook delivery; (8) add `plugins.txt` pinning inside a custom Jenkins Dockerfile.
+- **Advanced:** (9) Deploy Jenkins on Kubernetes with Helm + ephemeral pod agents (Phase 12); (10) back up & restore `JENKINS_HOME` (excluding `workspace/`) and rebuild from JCasC in `< 10 min`; (11) wire GitHub Actions PR CI calling a Jenkins release endpoint; (12) enforce shared-library approvals with `CODEOWNERS` + Jenkins Groovy Sandbox.
+
+## 8.7 Interview Preparation (Section I)
+1. **Why MUST `numExecutors` be `0` on the controller?** Building on the controller lets arbitrary build scripts read `JENKINS_HOME`, `secrets/master.key`, and every credential across all teams!
+2. **Why single-quote `sh 'curl -H "Bearer $TOKEN"'` instead of double-quoting?** Groovy interpolates `${TOKEN}` *before* passing the script to shell, printing plaintext secrets and breaking CPS masking; single quotes let the shell read the masked environment variable safely.
+3. **Declarative vs. Scripted pipelines?** Declarative provides a validated, uniform schema ideal for 90%+ of service repos; Scripted Groovy powers flexible helpers inside Shared Libraries (`vars/*.groovy`).
+4. **Why pin `@Library('lib@v1.0.0')` instead of `@main`?** Unpinned libraries allow a single commit to silently alter or break hundreds of enterprise pipelines simultaneously.
+5. **What is JCasC?** *Jenkins Configuration as Code* declaratively defines security, RBAC, libraries, clouds, and env vars in Git-reviewed YAML so controllers are disposable and reproducible.
+6. **Why avoid mounting `/var/run/docker.sock` inside Jenkins agents?** Any build can spawn a `--privileged -v /:/host` container and gain full root on the underlying node.
+7. **Jenkins LTS Java requirement in late 2026?** Jenkins `2.580.3` requires **OpenJDK 21 or OpenJDK 25** (Java 17 support ended after `2.541.x`!).
+8. **How do Jenkins & GitHub Actions coexist?** GHA handles PR CI, CodeQL, Dependabot, and cloud OIDC; Jenkins handles air-gapped on-prem or legacy Groovy release orchestration until migrated.
+
+---
+
+<!-- SOURCE: chapters/phase_08_jenkins/05_phase08_summary_and_references.md -->
+
+# Phase 08 Summary, Checkpoints, and Handoff to Phase 09
+
+- **All 20 of 20 topics completed** (`Jenkins LTS 2.580.3`, OpenJDK 21/25, controller/agents, Declarative & Scripted, Shared Libraries, JCasC, RBAC, single-quoted secret hygiene, Docker/Kubernetes pod agents, hybrid GitHub Actions integration).
+- **Project 08:** `projects/phase-08-jenkins-enterprise/`.
+- **Handoff to Phase 09:** Both GitHub Actions (07) and Jenkins (08) now build and ship artifacts—**Phase 09 (Docker and Container Engineering)** packages **Spring Boot, PostgreSQL, Redis, Kafka, and Nginx** into hardened, optimized, multi-stage OCI containers with Docker Compose!
+
+Reply **`CONTINUE TO PHASE 09`** when ready.
+
+---
+
 <!-- SOURCE: appendices/01_glossary.md -->
 
 # Appendix A — Glossary of Terms
 
-*(Maintained progressively across all 20 phases. Entries below cover Front Matter through Phase 07.)*
+*(Maintained progressively across all 20 phases. Entries below cover Front Matter through Phase 08.)*
 
 | Term | Definition | Phase |
 | :--- | :--- | :---: |
@@ -5654,6 +5779,8 @@ Reply **`CONTINUE TO PHASE 08`** when ready.
 | **"Pwn Request"** | Supply-chain exploit where `pull_request_target`/`workflow_run` checks out untrusted fork PR code with elevated secrets/write tokens. | 07 |
 | **Reusable Workflow (`workflow_call`)** | Parameterized multi-job GitHub Actions pipeline shared across repositories with explicit inputs, outputs, and secrets. | 07 |
 | **SHA Pinning** | Referencing third-party GitHub Actions by immutable 40-char commit SHA rather than mutable `@vX` tags to stop supply-chain hijacks. | 07 |
+| **JCasC** | *Jenkins Configuration as Code* — YAML-based declarative management of Jenkins controllers, RBAC, credentials bindings, and libraries. | 08 |
+| **Shared Library (Jenkins)** | Versioned external Groovy repo (`vars/*.groovy`) standardizing CI/CD pipeline logic across many microservice repositories. | 08 |
 
 ---
 
@@ -5731,3 +5858,9 @@ Reply **`CONTINUE TO PHASE 08`** when ready.
 - **Security Hardening for GitHub Actions (OIDC, `pull_request_target`, SHA pinning):** https://docs.github.com/en/actions/security-for-github-actions
 - **Core Actions (Dec 2026 majors):** `actions/checkout@v7`, `actions/setup-java@v6`, `actions/setup-python@v7`, `actions/setup-node@v7`, `actions/cache@v6`, `github/codeql-action@v4`, `actions/attest-build-provenance@v4`
 - **AWS IAM OIDC Provider Setup:** https://docs.github.com/en/actions/security-for-github-actions/security-hardening-your-deployments/configuring-openid-connect-in-amazon-web-services
+
+## Phase 08 — Jenkins Enterprise CI/CD
+
+- **Jenkins Official Documentation & LTS `2.580.3` Changelog:** https://www.jenkins.io/doc/ | https://www.jenkins.io/changelog-stable/
+- **Jenkins Java Support Policy (OpenJDK 21 / 25):** https://www.jenkins.io/doc/administration/requirements/java/
+- **Jenkins Configuration as Code (JCasC):** https://plugins.jenkins.io/configuration-as-code/
