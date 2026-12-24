@@ -1,7 +1,7 @@
 # Table of Contents
 
-> **Edition:** 1.0-draft (In Progress — Phase 09 of 20)  
-> **Completed Phases:** 9 / 20  
+> **Edition:** 1.0-draft (In Progress — Phase 10 of 20)  
+> **Completed Phases:** 10 / 20  
 > **Last Updated:** 2026-12-23  
 > **Final Consolidated PDF Target:** `Modern_DevOps_Software_AI_Engineering_Complete_Guide.pdf` (NOT YET BUILT — pending Phase 20)
 
@@ -468,6 +468,16 @@
   - [9.6 Practical Exercises (Section H)](#96-practical-exercises-section-h)
   - [9.7 Interview Preparation (Section I)](#97-interview-preparation-section-i)
 - [Phase 09 Summary, Checkpoints, and Handoff to Phase 10](#phase-09-summary-checkpoints-and-handoff-to-phase-10)
+- [Phase 10 — Terraform and Infrastructure as Code](#phase-10-terraform-and-infrastructure-as-code)
+  - [10.1 IaC Fundamentals & Terraform Architecture (Topics 1–10)](#101-iac-fundamentals-terraform-architecture-topics-110)
+  - [10.2 Modules, State, Locking, Workspaces, Lifecycle & Imports (Topics 11–17)](#102-modules-state-locking-workspaces-lifecycle-imports-topics-1117)
+- [Phase 10 (Part 2) — Testing, Security, Policy Checks & CI/CD Integration](#phase-10-part-2-testing-security-policy-checks-cicd-integration)
+  - [10.3 `terraform test` (`.tftest.hcl`), Security & CI/CD (Topics 18–20)](#103-terraform-test-tftesthcl-security-cicd-topics-1820)
+- [Phase 10 (Part 3) — Industry Project 10: Reusable AWS Terraform Modules](#phase-10-part-3-industry-project-10-reusable-aws-terraform-modules)
+- [Phase 10 (Part 4) — Exercises and Interview Preparation](#phase-10-part-4-exercises-and-interview-preparation)
+  - [10.4 Practical Exercises (Section H)](#104-practical-exercises-section-h)
+  - [10.5 Interview Preparation (Section I)](#105-interview-preparation-section-i)
+- [Phase 10 Summary, Checkpoints, and Handoff to Phase 11](#phase-10-summary-checkpoints-and-handoff-to-phase-11)
 - [Appendix A — Glossary of Terms](#appendix-a-glossary-of-terms)
 - [Appendix B — Official Documentation and References](#appendix-b-official-documentation-and-references)
   - [Phase 01 — Linux Administration & OS Fundamentals](#phase-01-linux-administration-os-fundamentals)
@@ -479,3 +489,4 @@
   - [Phase 07 — GitHub Actions CI/CD Engineering](#phase-07-github-actions-cicd-engineering)
   - [Phase 08 — Jenkins Enterprise CI/CD](#phase-08-jenkins-enterprise-cicd)
   - [Phase 09 — Docker & Container Engineering](#phase-09-docker-container-engineering)
+  - [Phase 10 — Terraform & Infrastructure as Code](#phase-10-terraform-infrastructure-as-code)

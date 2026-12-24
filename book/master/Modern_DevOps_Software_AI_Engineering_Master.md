@@ -158,7 +158,7 @@ flowchart LR
 | **07** | GitHub Actions — Complete CI/CD Engineering | Deep dive: triggers, matrices, reusable workflows, Docker, OIDC/AWS, K8s, security, vs Jenkins | 8 CI/CD pipelines spanning Java, Python, Frontend, AI, Docker, AWS, K8s, Terraform | **Completed** |
 | **08** | Jenkins & Enterprise CI/CD Engineering | Controller/agents, declarative/scripted pipelines, shared libraries, K8s agents | Enterprise Jenkins pipeline for Spring Boot microservices | **Completed** |
 | **09** | Docker & Container Engineering | Layers, multi-stage, BuildKit, networking, volumes, Compose, scanning | Containerized Spring Boot + PostgreSQL + Redis + Kafka + Nginx stack | **Completed** |
-| **10** | Terraform & Infrastructure as Code | Modules, remote state/locking, workspaces, drift, testing, CI/CD | Reusable AWS Terraform module suite with remote state & policy checks | Pending |
+| **10** | Terraform & Infrastructure as Code | Modules, remote state/locking, workspaces, drift, testing, CI/CD | Reusable AWS Terraform module suite with remote state & policy checks | **Completed** |
 | **11** | AWS Cloud Engineering | IAM, VPC, ALB/NLB, ASG, RDS, Route 53, ECR/ECS/EKS, Lambda, KMS, FinOps | Highly available full-stack NexusFlow deployment on AWS | Pending |
 | **12** | Kubernetes & Advanced Orchestration | Control plane, pods/deployments, StatefulSets, HPA/VPA, Helm, RBAC, NetworkPolicies, EKS | Production Spring Boot microservices running on Amazon EKS | Pending |
 | **13** | GitOps & Modern Deployment Engineering | Desired state, Argo CD, Kustomize/Helm, progressive delivery, rollbacks | GitHub + Argo CD multi-environment Kubernetes delivery loop | Pending |
@@ -259,8 +259,8 @@ Mastering Phase 01 converts infrastructure from a black box into a transparent, 
 
 # Table of Contents
 
-> **Edition:** 1.0-draft (In Progress — Phase 09 of 20)  
-> **Completed Phases:** 9 / 20  
+> **Edition:** 1.0-draft (In Progress — Phase 10 of 20)  
+> **Completed Phases:** 10 / 20  
 > **Last Updated:** 2026-12-23  
 > **Final Consolidated PDF Target:** `Modern_DevOps_Software_AI_Engineering_Complete_Guide.pdf` (NOT YET BUILT — pending Phase 20)
 
@@ -727,6 +727,16 @@ Mastering Phase 01 converts infrastructure from a black box into a transparent, 
   - [9.6 Practical Exercises (Section H)](#96-practical-exercises-section-h)
   - [9.7 Interview Preparation (Section I)](#97-interview-preparation-section-i)
 - [Phase 09 Summary, Checkpoints, and Handoff to Phase 10](#phase-09-summary-checkpoints-and-handoff-to-phase-10)
+- [Phase 10 — Terraform and Infrastructure as Code](#phase-10-terraform-and-infrastructure-as-code)
+  - [10.1 IaC Fundamentals & Terraform Architecture (Topics 1–10)](#101-iac-fundamentals-terraform-architecture-topics-110)
+  - [10.2 Modules, State, Locking, Workspaces, Lifecycle & Imports (Topics 11–17)](#102-modules-state-locking-workspaces-lifecycle-imports-topics-1117)
+- [Phase 10 (Part 2) — Testing, Security, Policy Checks & CI/CD Integration](#phase-10-part-2-testing-security-policy-checks-cicd-integration)
+  - [10.3 `terraform test` (`.tftest.hcl`), Security & CI/CD (Topics 18–20)](#103-terraform-test-tftesthcl-security-cicd-topics-1820)
+- [Phase 10 (Part 3) — Industry Project 10: Reusable AWS Terraform Modules](#phase-10-part-3-industry-project-10-reusable-aws-terraform-modules)
+- [Phase 10 (Part 4) — Exercises and Interview Preparation](#phase-10-part-4-exercises-and-interview-preparation)
+  - [10.4 Practical Exercises (Section H)](#104-practical-exercises-section-h)
+  - [10.5 Interview Preparation (Section I)](#105-interview-preparation-section-i)
+- [Phase 10 Summary, Checkpoints, and Handoff to Phase 11](#phase-10-summary-checkpoints-and-handoff-to-phase-11)
 - [Appendix A — Glossary of Terms](#appendix-a-glossary-of-terms)
 - [Appendix B — Official Documentation and References](#appendix-b-official-documentation-and-references)
   - [Phase 01 — Linux Administration & OS Fundamentals](#phase-01-linux-administration-os-fundamentals)
@@ -738,6 +748,7 @@ Mastering Phase 01 converts infrastructure from a black box into a transparent, 
   - [Phase 07 — GitHub Actions CI/CD Engineering](#phase-07-github-actions-cicd-engineering)
   - [Phase 08 — Jenkins Enterprise CI/CD](#phase-08-jenkins-enterprise-cicd)
   - [Phase 09 — Docker & Container Engineering](#phase-09-docker-container-engineering)
+  - [Phase 10 — Terraform & Infrastructure as Code](#phase-10-terraform-infrastructure-as-code)
 
 
 ---
@@ -5835,11 +5846,118 @@ Reply **`CONTINUE TO PHASE 10`** when ready.
 
 ---
 
+<!-- SOURCE: chapters/phase_10_terraform/01_part1_architecture_modules_state.md -->
+
+# Phase 10 — Terraform and Infrastructure as Code
+
+> **Verified Phase 10 Baseline (December 2026):**  
+> **Engine:** **Terraform `>= 1.10.0`** (compatible with **OpenTofu**) — **S3 native state locking (`use_lockfile = true`)**, **no DynamoDB table required!**  
+> **AWS Provider:** **`~> 6.0`** (per-resource `region` attribute + `@<regionID>` import suffixes!)  
+> **Companion Project:** `projects/phase-10-terraform-aws/` — *Reusable AWS Terraform Modules + `.tftest.hcl` + Security Policy Checks*
+
+---
+
+## 10.1 IaC Fundamentals & Terraform Architecture (Topics 1–10)
+
+**Terraform** (and its CNCF/open-source fork **OpenTofu**) provisions cloud resources declaratively from HCL (`.tf`) files. Core builds a **dependency DAG** from resource references, refreshes current state against cloud APIs via **gRPC provider plugins**, computes a minimal diff (**`plan`**), and executes parallel API mutations (**`apply`**).
+
+```mermaid
+flowchart LR
+    HCL["HCL Modules (.tf) + tfvars"] --> CORE["Terraform Core (DAG Planner)"]
+    ST["Remote State (S3 + encrypt + use_lockfile=true .tflock)"] <--> CORE
+    CORE -- "gRPC" --> PRV["AWS Provider v6 Plugin"]
+    PRV --> AWS["AWS Cloud APIs (VPC / Subnets / SGs / S3 / KMS / EKS)"]
+```
+
+- **Key HCL Building Blocks:** `provider` (API auth/defaults), `resource` (managed object), `data` (read-only lookup), `variable` (typed + `validation {}`), `output` (exports), `locals` (DRY expressions), expressions (`for`, `for_each` over maps — **prefer `for_each` over `count` so removing item 0 doesn't destroy items 1..N!**), and built-in functions (`cidrsubnet()`, `merge()`, `try()`).
+
+## 10.2 Modules, State, Locking, Workspaces, Lifecycle & Imports (Topics 11–17)
+
+- **State & Locking (2026 Standard):**
+  - Store state remotely in **versioned, KMS-encrypted, public-access-blocked S3**.
+  - Set **`use_lockfile = true`** (Terraform `>= 1.10.0` / OpenTofu) to lock natively via `.tflock` S3 conditional writes — **retiring legacy DynamoDB lock tables!**
+  - **Zero secrets in state:** remember regular `output`/`resource` attributes persist in plaintext inside `terraform.tfstate` (even if marked `sensitive = true`!). Use **ephemeral resources** (Terraform 1.10+) or reference secret ARNs instead!
+- **Workspaces vs. Directory-per-Environment:** CLI workspaces share one backend/config and make cross-env accidents easier—**enterprises prefer separate directories (`envs/dev`, `envs/staging`, `envs/prod`) with separate state keys & AWS accounts** for strict blast-radius isolation!
+- **Lifecycle Meta-Arguments:** `prevent_destroy = true` (prod RDS/S3/KMS!), `create_before_destroy = true` (zero-downtime SG/launch-template swap), `ignore_changes = [desired_count]` (HPA/ASG owns replica count!), `replace_triggered_by`.
+- **Declarative Imports:** Use **`import {}` blocks** (with `terraform plan -generate-config-out=generated.tf`!) instead of imperative `terraform import` CLI calls so imports undergo PR review!
+
+---
+
+<!-- SOURCE: chapters/phase_10_terraform/02_part2_testing_security_cicd.md -->
+
+# Phase 10 (Part 2) — Testing, Security, Policy Checks & CI/CD Integration
+
+## 10.3 `terraform test` (`.tftest.hcl`), Security & CI/CD (Topics 18–20)
+
+- **Native Testing (`terraform test`):** Write `tests/*.tftest.hcl` using `command = plan` and **`mock_provider "aws" {}`** to assert CIDR layouts, encryption flags, tags, and variable validations in milliseconds with **zero AWS bill**!
+- **Policy & Security Scanners:** Run **`checkov`** or **`trivy config .`** in every PR (blocking `0.0.0.0/0` SSH ingress, unencrypted S3/EBS, missing public-access blocks, overly broad `*` IAM policies!).
+- **CI/CD Integration (links Phase 07!):**
+  - PRs assume a **read-only plan IAM role** via GitHub **OIDC** and post the plan diff.
+  - Merges to `main` require a **GitHub Environment approval** before assuming the **apply role**, running with `concurrency: { cancel-in-progress: false }`!
+- **Terraform vs. OpenTofu vs. CloudFormation vs. AWS CDK:**
+  - **Terraform / OpenTofu:** multi-cloud standard, massive module ecosystem (check BSL vs MPL-2.0 licensing!).
+  - **AWS CloudFormation / CDK:** AWS-native, zero separate state bucket needed (CDK uses TypeScript/Python loops/types).
+
+---
+
+<!-- SOURCE: chapters/phase_10_terraform/03_project_10_terraform_aws.md -->
+
+# Phase 10 (Part 3) — Industry Project 10: Reusable AWS Terraform Modules
+
+> **Project Directory:** `projects/phase-10-terraform-aws/`  
+> **Architecture:** `envs/prod/main.tf` (S3 backend + `encrypt = true` + **`use_lockfile = true`**) → `modules/vpc` (`10.20.0.0/16` split into public `/24`, private app/EKS `/20`, private data `/24` via `cidrsubnet`) + `modules/secure_s3` (KMS key rotation, versioning, public-access block, `prevent_destroy`).
+
+```mermaid
+flowchart TB
+    CI["GitHub Actions (Phase 07 OIDC: plan PR / env-approved apply)"] --> PROD["envs/prod/main.tf (AWS Provider v6)"]
+    PROD --> BE["S3 Backend (encrypt=true + use_lockfile=true .tflock)"]
+    PROD --> VPC["modules/vpc (10.20.0.0/16 -> public /24, app /20, data /24)"]
+    PROD --> KMS["aws_kms_key (enable_key_rotation=true)"]
+    PROD --> S3["modules/secure_s3 (public blocked, versioning, KMS)"]
+    VPC -. "Zero-cost mocked tests" .-> TST["modules/vpc/tests/vpc.tftest.hcl"]
+```
+
+- **Important `cidrsubnet` Note:** `cidrsubnet("10.20.0.0/16", 4, 1)` = **`10.20.16.0/20`**, `cidrsubnet("10.20.0.0/16", 8, 64)` = **`10.20.64.0/24`** — exact match with Phase 02's non-overlapping plan!
+- **Run Check:** `python3 scripts/validate_tf_repo.py && python3 -m unittest discover -s tests -v`. With Terraform >= 1.10 installed: `terraform -chdir=modules/vpc init -backend=false && terraform -chdir=modules/vpc test`.
+
+---
+
+<!-- SOURCE: chapters/phase_10_terraform/04_exercises_and_interviews.md -->
+
+# Phase 10 (Part 4) — Exercises and Interview Preparation
+
+## 10.4 Practical Exercises (Section H)
+- **Beginner:** (1) Compute 6 non-overlapping subnets using `terraform console` + `cidrsubnet()`; (2) compare `count` vs `for_each`; (3) add a variable `validation {}` rejecting non-RFC-1918 CIDRs; (4) run `terraform fmt -check -recursive`.
+- **Intermediate:** (5) Run `terraform test` on `modules/vpc/tests/vpc.tftest.hcl` using `mock_provider "aws"`; (6) add a `modules/security_group` module with zero `0.0.0.0/0` SSH; (7) write a declarative `import {}` block with `-generate-config-out`; (8) scan with `checkov -d .` or `trivy config .`.
+- **Advanced:** (9) Bootstrap the encrypted versioned S3 state bucket with `use_lockfile = true`; (10) migrate a legacy DynamoDB-locked backend to native S3 `.tflock`; (11) add an AWS Provider v6 inline multi-region replica bucket (`region = "us-west-2"`); (12) wire Phase 07's `06-terraform-cicd.yml` with OIDC plan/apply roles.
+
+## 10.5 Interview Preparation (Section I)
+1. **Why prefer `for_each` over `count`?** Removing index `0` in a `count`-indexed list shifts indices `1..N`, causing Terraform to **destroy and recreate** unrelated live resources! `for_each` keys resources stably by name/map key.
+2. **How did S3 state locking change in Terraform 1.10+ / OpenTofu?** Setting **`use_lockfile = true`** uses native S3 `.tflock` conditional writes—eliminating the DynamoDB lock table entirely!
+3. **Why avoid storing secrets in `terraform.tfstate`?** State persists attributes in plaintext even with `sensitive = true`. Encrypt the backend with KMS, restrict IAM access strictly, and use **ephemeral resources** (1.10+) or external secret ARNs!
+4. **Workspaces vs. Directory-per-Environment?** Separate dirs (`envs/dev`, `envs/prod`) + separate AWS accounts/backends minimize blast radius far more safely than sharing one config across CLI workspaces.
+5. **What changed in AWS Provider v6?** Resources accept an inline top-level **`region`** argument (eliminating alias boilerplate for multi-region stacks!) and `@<regionID>` import suffixes.
+6. **What happens if a CI job gets killed mid-`terraform apply`?** State stays locked (`.tflock`) and resources may be half-created—prevent via `cancel-in-progress: false`! Recover by verifying cloud reality before carefully running `terraform force-unlock <LOCK_ID>`.
+
+---
+
+<!-- SOURCE: chapters/phase_10_terraform/05_phase10_summary_and_references.md -->
+
+# Phase 10 Summary, Checkpoints, and Handoff to Phase 11
+
+- **All 20 of 20 topics completed** (`Terraform >= 1.10.0` / OpenTofu, S3 native `use_lockfile = true`, **AWS Provider `~> 6.0`**, modules, `for_each`, lifecycle, `import {}`, `.tftest.hcl`, Checkov/Trivy, OIDC CI/CD).
+- **Project 10:** `projects/phase-10-terraform-aws/`.
+- **Handoff to Phase 11:** Now **Phase 11 (AWS Cloud Engineering)** layers complete AWS architecture—IAM, EC2/AMIs, EBS, S3, VPC/IGW/NAT/SG/NACL, ALB/NLB/ASG, RDS, Route 53, CloudWatch, ECR/ECS/EKS, Lambda, KMS, Secrets Manager, HA, and FinOps—onto our Terraform VPC foundation!
+
+Reply **`CONTINUE TO PHASE 11`** when ready.
+
+---
+
 <!-- SOURCE: appendices/01_glossary.md -->
 
 # Appendix A — Glossary of Terms
 
-*(Maintained progressively across all 20 phases. Entries below cover Front Matter through Phase 09.)*
+*(Maintained progressively across all 20 phases. Entries below cover Front Matter through Phase 10.)*
 
 | Term | Definition | Phase |
 | :--- | :--- | :---: |
@@ -5931,6 +6049,8 @@ Reply **`CONTINUE TO PHASE 10`** when ready.
 | **KRaft** | Kafka Raft metadata consensus mode replacing Apache ZooKeeper (mandatory in Kafka 4.x). | 09 |
 | **Multi-Stage Build** | Dockerfile pattern compiling in a heavy SDK stage and copying only final runtime artifacts into a minimal non-root image. | 09 |
 | **Valkey** | Linux Foundation open-source drop-in alternative to Redis. | 09 |
+| **AWS Provider v6** | Terraform/OpenTofu AWS provider adding per-resource `region` attributes and `@<regionID>` import suffixes. | 10 |
+| **`use_lockfile = true`** | Native S3 `.tflock` state locking in Terraform 1.10+ and OpenTofu, retiring legacy DynamoDB lock tables. | 10 |
 
 ---
 
@@ -6022,3 +6142,10 @@ Reply **`CONTINUE TO PHASE 10`** when ready.
 - **Apache Kafka 4.2 Official Image (KRaft):** https://hub.docker.com/r/apache/kafka
 - **Redis 8 & Valkey:** https://hub.docker.com/_/redis | https://valkey.io/
 - **Trivy Container Scanner:** https://trivy.dev/
+
+## Phase 10 — Terraform & Infrastructure as Code
+
+- **Terraform S3 Backend (`use_lockfile`):** https://developer.hashicorp.com/terraform/language/backend/s3
+- **Terraform AWS Provider v6 Upgrade Guide:** https://registry.terraform.io/providers/hashicorp/aws/latest/docs/guides/version-6-upgrade
+- **OpenTofu Docs:** https://opentofu.org/docs/
+- **Checkov IaC Scanner:** https://www.checkov.io/

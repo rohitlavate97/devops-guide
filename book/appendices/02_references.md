@@ -84,3 +84,10 @@
 - **Apache Kafka 4.2 Official Image (KRaft):** https://hub.docker.com/r/apache/kafka
 - **Redis 8 & Valkey:** https://hub.docker.com/_/redis | https://valkey.io/
 - **Trivy Container Scanner:** https://trivy.dev/
+
+## Phase 10 — Terraform & Infrastructure as Code
+
+- **Terraform S3 Backend (`use_lockfile`):** https://developer.hashicorp.com/terraform/language/backend/s3
+- **Terraform AWS Provider v6 Upgrade Guide:** https://registry.terraform.io/providers/hashicorp/aws/latest/docs/guides/version-6-upgrade
+- **OpenTofu Docs:** https://opentofu.org/docs/
+- **Checkov IaC Scanner:** https://www.checkov.io/
