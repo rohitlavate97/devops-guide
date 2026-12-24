@@ -7,8 +7,8 @@
 
 | Field | Value |
 | :--- | :--- |
-| **Current Phase Completed** | Phase 18 — LLMOps and Generative AI Infrastructure *(completed & tested; 18/20)* |
-| **Next Phase** | Phase 19 — RAG Systems, AI Agents and AgentOps (`CONTINUE TO PHASE 19`) |
+| **Current Phase Completed** | Phase 19 — RAG Systems, AI Agents and AgentOps *(completed & tested; 19/20)* |
+| **Next Phase** | Phase 20 — Enterprise Production Engineering and Final Capstone (`CONTINUE TO PHASE 20`) |
 | **Consolidated Master Markdown** | `book/master/Modern_DevOps_Software_AI_Engineering_Master.md` |
 | **Live Table of Contents** | `book/master/TOC_AND_INDEX.md` |
 | **State Registry** | `book/BOOK_STATE.json` |
@@ -41,7 +41,8 @@ C:\Data\DevOps\
 │   │   ├── phase_15_devsecops\
 │   │   ├── phase_16_mlops\
 │   │   ├── phase_17_ml_serving\
-│   │   └── phase_18_llmops\
+│   │   ├── phase_18_llmops\
+│   │   └── phase_19_rag_agents\
 │   ├── appendices\
 │   │   ├── 01_glossary.md
 │   │   └── 02_references.md
@@ -69,7 +70,8 @@ C:\Data\DevOps\
     ├── phase-15-devsecops\
     ├── phase-16-mlops-training\
     ├── phase-17-ml-serving\
-    └── phase-18-llmops-gateway\
+    ├── phase-18-llmops-gateway\
+    └── phase-19-rag-agents\
 ```
 
 ## How to Rebuild the Consolidated Master Document

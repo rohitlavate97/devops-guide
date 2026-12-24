@@ -1,6 +1,6 @@
 # Appendix B — Official Documentation and References
 
-*(Verified and updated progressively per phase. Last checked: December 23, 2026.)*
+*(Verified and updated progressively per phase. Last checked: December 24, 2026.)*
 
 ## Phase 01 — Linux Administration & OS Fundamentals
 
@@ -131,3 +131,9 @@
 ## Phase 18 — LLMOps & Generative AI Infrastructure
 
 - **vLLM `v0.35.0` / Ollama `v0.40.25` / LiteLLM `v1.108.35 LTS`:** https://docs.vllm.ai/ | https://ollama.com/ | https://docs.litellm.ai/
+
+## Phase 19 — RAG Systems, AI Agents & AgentOps
+
+- **Qdrant `v1.20.4` / pgvector `v1.0.0`:** https://qdrant.tech/documentation/ | https://github.com/pgvector/pgvector
+- **LangGraph `1.3.6` / LangChain `v1.7.0` / Spring AI `2.1.1`:** https://langchain-ai.github.io/langgraph/ | https://docs.spring.io/spring-ai/reference/
+- **Temporal `v1.33.0` / Langfuse `v4`:** https://docs.temporal.io/ | https://langfuse.com/docs

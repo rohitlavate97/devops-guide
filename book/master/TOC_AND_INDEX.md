@@ -1,8 +1,8 @@
 # Table of Contents
 
-> **Edition:** 1.0-draft (In Progress — Phase 18 of 20)  
-> **Completed Phases:** 18 / 20  
-> **Last Updated:** 2026-12-23  
+> **Edition:** 1.0-draft (In Progress — Phase 19 of 20)  
+> **Completed Phases:** 19 / 20  
+> **Last Updated:** 2026-12-24  
 > **Final Consolidated PDF Target:** `Modern_DevOps_Software_AI_Engineering_Complete_Guide.pdf` (NOT YET BUILT — pending Phase 20)
 
 - [Modern DevOps Engineering: Complete Industry-Level Guide for Software Developers and AI Engineers](#modern-devops-engineering-complete-industry-level-guide-for-software-developers-and-ai-engineers)
@@ -548,6 +548,13 @@
   - [18.4 Project 18: Scalable LLM Gateway & Cost Tracker (`projects/phase-18-llmops-gateway/`)](#184-project-18-scalable-llm-gateway-cost-tracker-projectsphase-18-llmops-gateway)
   - [18.5 Exercises & Interview Prep (Sections H & I)](#185-exercises-interview-prep-sections-h-i)
 - [Phase 18 Summary & Handoff to Phase 19 (RAG & AgentOps!)](#phase-18-summary-handoff-to-phase-19-rag-agentops)
+- [Phase 19 — RAG Systems, AI Agents and AgentOps](#phase-19-rag-systems-ai-agents-and-agentops)
+  - [19.1 Production RAG Engineering (Topics 1–13)](#191-production-rag-engineering-topics-113)
+  - [19.2 AI Agent Engineering & Production AgentOps (Topics 14–30)](#192-ai-agent-engineering-production-agentops-topics-1430)
+- [Phase 19 (Part 2) — Project 19, Exercises & Interview Prep](#phase-19-part-2-project-19-exercises-interview-prep)
+  - [19.3 Project 19: Guarded Multi-Agent Hybrid RAG Platform (`projects/phase-19-rag-agents/`)](#193-project-19-guarded-multi-agent-hybrid-rag-platform-projectsphase-19-rag-agents)
+  - [19.4 Exercises & Interview Prep (Sections H & I)](#194-exercises-interview-prep-sections-h-i)
+- [Phase 19 Summary & Handoff to Final Capstone (Phase 20!)](#phase-19-summary-handoff-to-final-capstone-phase-20)
 - [Appendix A — Glossary of Terms](#appendix-a-glossary-of-terms)
 - [Appendix B — Official Documentation and References](#appendix-b-official-documentation-and-references)
   - [Phase 01 — Linux Administration & OS Fundamentals](#phase-01-linux-administration-os-fundamentals)
@@ -568,3 +575,4 @@
   - [Phase 16 — MLOps Training & Infrastructure](#phase-16-mlops-training-infrastructure)
   - [Phase 17 — ML Model Serving & Drift Monitoring](#phase-17-ml-model-serving-drift-monitoring)
   - [Phase 18 — LLMOps & Generative AI Infrastructure](#phase-18-llmops-generative-ai-infrastructure)
+  - [Phase 19 — RAG Systems, AI Agents & AgentOps](#phase-19-rag-systems-ai-agents-agentops)

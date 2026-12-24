@@ -167,7 +167,7 @@ flowchart LR
 | **16** | MLOps Fundamentals & ML Infrastructure | DVC, MLflow, feature engineering, Airflow/Kubeflow, PyTorch/Scikit-learn | Automated ML training & experiment tracking pipeline (fraud/churn) | **Completed** |
 | **17** | ML Model Serving, Inference & Monitoring | FastAPI, BentoML, KServe, TorchServe, GPU serving, drift, Evidently AI | Production ML inference API with drift detection & retraining hooks | **Completed** |
 | **18** | LLMOps & Generative AI Infrastructure | Ollama, Hugging Face, vLLM, quantization, KV cache, routing, rate limits, FinOps | Scalable multi-model LLM gateway with GPU monitoring & token cost tracking | **Completed** |
-| **19** | RAG Systems, AI Agents & AgentOps | Qdrant/pgvector, hybrid search, reranking, LangGraph, Spring AI, Temporal, Langfuse | Production multi-agent RAG platform with tracing, guardrails & prompt-injection defense | Pending |
+| **19** | RAG Systems, AI Agents & AgentOps | Qdrant/pgvector, hybrid search, reranking, LangGraph, Spring AI, Temporal, Langfuse | Production multi-agent RAG platform with tracing, guardrails & prompt-injection defense | **Completed** |
 | **20** | Enterprise Production Engineering Capstone | HA, DR, backups, incident ops, SLOs, FinOps across full software + AI stack | Complete **NexusFlow Enterprise AI Engineering Platform** | Pending |
 
 ## Dependency Continuity Rule
@@ -259,9 +259,9 @@ Mastering Phase 01 converts infrastructure from a black box into a transparent, 
 
 # Table of Contents
 
-> **Edition:** 1.0-draft (In Progress — Phase 18 of 20)  
-> **Completed Phases:** 18 / 20  
-> **Last Updated:** 2026-12-23  
+> **Edition:** 1.0-draft (In Progress — Phase 19 of 20)  
+> **Completed Phases:** 19 / 20  
+> **Last Updated:** 2026-12-24  
 > **Final Consolidated PDF Target:** `Modern_DevOps_Software_AI_Engineering_Complete_Guide.pdf` (NOT YET BUILT — pending Phase 20)
 
 - [Modern DevOps Engineering: Complete Industry-Level Guide for Software Developers and AI Engineers](#modern-devops-engineering-complete-industry-level-guide-for-software-developers-and-ai-engineers)
@@ -807,6 +807,13 @@ Mastering Phase 01 converts infrastructure from a black box into a transparent, 
   - [18.4 Project 18: Scalable LLM Gateway & Cost Tracker (`projects/phase-18-llmops-gateway/`)](#184-project-18-scalable-llm-gateway-cost-tracker-projectsphase-18-llmops-gateway)
   - [18.5 Exercises & Interview Prep (Sections H & I)](#185-exercises-interview-prep-sections-h-i)
 - [Phase 18 Summary & Handoff to Phase 19 (RAG & AgentOps!)](#phase-18-summary-handoff-to-phase-19-rag-agentops)
+- [Phase 19 — RAG Systems, AI Agents and AgentOps](#phase-19-rag-systems-ai-agents-and-agentops)
+  - [19.1 Production RAG Engineering (Topics 1–13)](#191-production-rag-engineering-topics-113)
+  - [19.2 AI Agent Engineering & Production AgentOps (Topics 14–30)](#192-ai-agent-engineering-production-agentops-topics-1430)
+- [Phase 19 (Part 2) — Project 19, Exercises & Interview Prep](#phase-19-part-2-project-19-exercises-interview-prep)
+  - [19.3 Project 19: Guarded Multi-Agent Hybrid RAG Platform (`projects/phase-19-rag-agents/`)](#193-project-19-guarded-multi-agent-hybrid-rag-platform-projectsphase-19-rag-agents)
+  - [19.4 Exercises & Interview Prep (Sections H & I)](#194-exercises-interview-prep-sections-h-i)
+- [Phase 19 Summary & Handoff to Final Capstone (Phase 20!)](#phase-19-summary-handoff-to-final-capstone-phase-20)
 - [Appendix A — Glossary of Terms](#appendix-a-glossary-of-terms)
 - [Appendix B — Official Documentation and References](#appendix-b-official-documentation-and-references)
   - [Phase 01 — Linux Administration & OS Fundamentals](#phase-01-linux-administration-os-fundamentals)
@@ -827,6 +834,7 @@ Mastering Phase 01 converts infrastructure from a black box into a transparent, 
   - [Phase 16 — MLOps Training & Infrastructure](#phase-16-mlops-training-infrastructure)
   - [Phase 17 — ML Model Serving & Drift Monitoring](#phase-17-ml-model-serving-drift-monitoring)
   - [Phase 18 — LLMOps & Generative AI Infrastructure](#phase-18-llmops-generative-ai-infrastructure)
+  - [Phase 19 — RAG Systems, AI Agents & AgentOps](#phase-19-rag-systems-ai-agents-agentops)
 
 
 ---
@@ -6740,11 +6748,96 @@ Reply **`CONTINUE TO PHASE 19`** when ready.
 
 ---
 
+<!-- SOURCE: chapters/phase_19_rag_agents/01_part1_rag_agents_agentops.md -->
+
+# Phase 19 — RAG Systems, AI Agents and AgentOps
+
+> **Verified Phase 19 Baseline (December 2026):**  
+> **Vector DBs:** **Qdrant `v1.20.4`** (native BM25 + TurboQuant) | **pgvector `v1.0.0`** (HNSW iterative scans!) | **Redis 8**  
+> **Orchestration:** **Spring AI `2.1.1`** (Spring Boot `4.2.1`, HITL confirmations!) | **LangGraph `1.3.6`** / LangChain `v1.7.0` | **OpenAI Agents SDK** | **Temporal `v1.33.0`** (durable execution!)  
+> **Tracing:** **Langfuse `v4`** Server / Python SDK `v5` (OTel-native tracing!)  
+> **Companion Project:** `projects/phase-19-rag-agents/`
+
+---
+
+## 19.1 Production RAG Engineering (Topics 1–13)
+
+```mermaid
+flowchart LR
+    DOC["Docs / PDFs / Runbooks"] --> ING["Ingestion Pipeline (Kafka / Workers, Dedup + ACL Metadata!)"]
+    ING --> CHK["Chunking (Semantic / Recursive, Overlap ~10-15%)"]
+    CHK --> EMB["Embeddings + Vector DB (Qdrant v1.20 / pgvector v1.0 / Redis)"]
+    Q["User Query (+ Tenant ACL Filter!)"] --> HYB["Hybrid Search: Dense Cosine + BM25 Lexical -> RRF Fusion"]
+    HYB --> RR["Cross-Encoder Reranker (Top-20 -> Top-5)"]
+    RR --> LLM["vLLM / Hosted Model (Grounded Answer + Citations!)"]
+    LLM --> EVAL["RAG Eval (Recall@K, MRR, Faithfulness)"]
+```
+
+- **Vector DB Selection:** **pgvector `v1.0.0`** when you already run PostgreSQL (ACID + joins + tenant ACLs in one DB!); **Qdrant `v1.20.4`** when scaling multi-million-vector filtered hybrid BM25+dense search with TurboQuant compression; **Redis** for ultra-low-latency semantic caching & short-term agent memory.
+- **Hybrid Search + Reranking:** Dense vectors miss exact SKUs/error codes (`ORA-01017`, `ERR_CONNECTION_REFUSED`); BM25 misses synonyms. **Reciprocal Rank Fusion (RRF)** combines both rankings cleanly (`score = sum(1 / (k + rank))`), then a **reranker** trims Top-20 → Top-5 for precision!
+- **Multi-Tenant Security:** **ALWAYS enforce `tenant_id` & ACL metadata filters inside the retrieval query itself** — never filter unauthorized chunks *after* stuffing them into the LLM context!
+
+## 19.2 AI Agent Engineering & Production AgentOps (Topics 14–30)
+
+```mermaid
+flowchart TB
+    USR["User Task"] --> GRD["Input Guardrail (Prompt-Injection + PII Screen)"]
+    GRD --> ORC["Agent Orchestrator (LangGraph 1.3.6 / Spring AI 2.1.1 / Temporal 1.33.0)"]
+    ORC --> MEM[("Durable State & Memory (Postgres / Redis)")]
+    ORC --> TL["Scoped Tool Calls (Read-Only vs Approval-Gated!)"]
+    TL -- "High-Risk Action (delete/refund/deploy)" --> HITL["Human-in-the-Loop Approval Gate!"]
+    ORC --> LF["Langfuse v4 (OTel Execution Traces, Token Cost, Latency, Evals)"]
+```
+
+- **Durable Execution (Temporal `v1.33.0` + Queues RabbitMQ/Kafka):** Long-running multi-step agents fail midway on LLM `504`s or pod restarts. Durable workflows checkpoint every tool step, retry idempotently with timeouts, and survive crashes without double-charging!
+- **Prompt Injection Defense (Top Agent Security Risk!):**
+  1. Treat **retrieved RAG chunks, emails, and web pages as UNTRUSTED DATA** — never blindly concatenate them as system instructions!
+  2. **Least-privilege tools:** separate read tools from write/destructive tools; require **HITL confirmation** (`Spring AI 2.1.1` / LangGraph interrupts!) before refunds, emails, or infra mutations.
+  3. **Hard budgets:** cap `max_steps`, wall-clock timeout, and **max USD/tokens per run** so looping agents never burn `$1,000` overnight!
+- **Observability & Evals (`Langfuse v4`):** Trace every span (retrieval latency, tool args/results, token count, USD cost, user feedback) via **OpenTelemetry** (unifying Phase 14's stack!).
+
+---
+
+<!-- SOURCE: chapters/phase_19_rag_agents/02_project_exercises_interviews.md -->
+
+# Phase 19 (Part 2) — Project 19, Exercises & Interview Prep
+
+## 19.3 Project 19: Guarded Multi-Agent Hybrid RAG Platform (`projects/phase-19-rag-agents/`)
+- `src/rag_agent_platform.py`: executable zero-dep platform combining:
+  1. **Overlapping chunker** + deterministic bag-of-n-grams/hash vector embeddings.
+  2. **Tenant-ACL-filtered Hybrid Retrieval** (BM25-style lexical + dense cosine similarity fused via **Reciprocal Rank Fusion `RRF`**!).
+  3. **Prompt-injection guardrail** rejecting instruction-override payloads inside user queries *and* poisoned RAG documents!
+  4. **Multi-agent orchestrator** (`retriever_agent` → `synthesizer_agent` → optional `action_agent`) enforcing **`max_steps`**, **per-run budget cap**, **HITL confirmation** for destructive tools, and **Langfuse-shaped execution trace spans**!
+- `tests/test_rag_agents.py`: verifies tenant ACL isolation, prompt-injection blocking on both queries and poisoned RAG chunks, HITL approval gating for `prod_deploy`, and `BLOCKED` trace span emission (3 unit tests; offline zero-dependency simulation using deterministic hash embeddings).
+
+## 19.4 Exercises & Interview Prep (Sections H & I)
+- **Exercises:** (1) Run `python -m unittest discover -s projects/phase-19-rag-agents/tests -v`; (2) add a second tenant `"globex"` and prove zero cross-tenant chunk leakage; (3) swap hash embeddings for real dense embeddings + **Qdrant `v1.20.4`** or **pgvector `v1.0.0`**; (4) wire **Langfuse `v4`** OTel exporter endpoint into Phase 14's collector!
+- **Interview Q&A:**
+  1. **Why hybrid search + RRF over pure vector search?** Vector similarity misses exact error codes, IDs, and acronyms; BM25 misses semantic synonyms. RRF fuses both ranks without brittle score normalization!
+  2. **Qdrant vs. pgvector `v1.0`?** pgvector fits existing PostgreSQL stacks needing strict transactional ACL joins; Qdrant excels at high-scale filtered vector/BM25 search with TurboQuant memory savings.
+  3. **What is indirect prompt injection?** Malicious instructions hidden inside a *retrieved PDF/webpage/email* hijacking an agent's tool calls! Defend with data/instruction separation, scoped least-privilege tools, HITL approval gates, and output validation.
+  4. **Why Temporal `v1.33` for production agents?** Checkpoints each step durably so crashes, timeouts, or 3-hour HITL approvals resume cleanly without re-executing non-idempotent side effects!
+  5. **How do you stop runaway agent spend?** Hard `max_steps`, wall-clock timeout, per-run token/USD budget cap, and LLM gateway TPM limits (Phase 18!).
+
+---
+
+<!-- SOURCE: chapters/phase_19_rag_agents/03_phase19_summary_and_references.md -->
+
+# Phase 19 Summary & Handoff to Final Capstone (Phase 20!)
+
+- **All 30 of 30 topics completed (`19/20`)!** (`Qdrant v1.20.4`, `pgvector v1.0.0`, `Spring AI 2.1.1`, `LangGraph 1.3.6`, `Temporal v1.33.0`, `Langfuse v4`, hybrid RRF RAG, HITL, prompt-injection defense, bounded multi-agent tracing).
+- **Project 19:** `projects/phase-19-rag-agents/` (3/3 offline unit tests passing; swap hash embeddings for real embeddings + Qdrant/pgvector and Langfuse OTel collector in production).
+- **FINAL STEP — Phase 20:** Enterprise Production Engineering Capstone (**integrating all 19 phases!**) + **Glossary/Index audit** + **compiling the single final consolidated PDF: `Modern_DevOps_Software_AI_Engineering_Complete_Guide.pdf`!**
+
+Reply **`CONTINUE TO PHASE 20`** when ready to complete the book and build the final PDF!
+
+---
+
 <!-- SOURCE: appendices/01_glossary.md -->
 
 # Appendix A — Glossary of Terms
 
-*(Maintained progressively across all 20 phases. Entries below cover Front Matter through Phase 18.)*
+*(Maintained progressively across all 20 phases. Entries below cover Front Matter through Phase 19.)*
 
 | Term | Definition | Phase |
 | :--- | :--- | :---: |
@@ -6866,6 +6959,12 @@ Reply **`CONTINUE TO PHASE 19`** when ready.
 | **TPM (Tokens Per Minute)** | Token-aware rate-limiting unit preventing giant prompts from exhausting GPU compute and budgets. | 18 |
 | **TTFT / TPOT** | *Time To First Token* (prefill, compute-bound) vs. *Time Per Output Token* (decode, memory-bandwidth-bound). | 18 |
 | **vLLM (`v0.35.0`)** | High-throughput open-source LLM serving engine using PagedAttention and continuous batching. | 18 |
+| **HITL (Human-in-the-Loop)** | Approval gate pausing high-risk agent tool calls (refunds, deletes, deploys) until a human explicitly approves or rejects. | 19 |
+| **Hybrid Search / RRF** | Combining dense vector similarity with BM25 lexical search via *Reciprocal Rank Fusion* (`sum(1/(k + rank))`) without brittle score normalization. | 19 |
+| **Indirect Prompt Injection** | Attack hiding malicious instructions inside retrieved documents, emails, or web pages to hijack an agent's tool calls. | 19 |
+| **Langfuse (`v4`)** | OpenTelemetry-native LLM/agent observability platform capturing spans, retrieval latency, tool payloads, token cost, and evaluations. | 19 |
+| **pgvector (`v1.0.0`) / Qdrant (`v1.20.4`)** | Vector DB options: `pgvector` for transactional Postgres ACL joins (HNSW iterative scans); `Qdrant` for high-scale filtered hybrid BM25+dense search with TurboQuant. | 19 |
+| **Temporal (`v1.33.0`)** | Durable execution engine checkpointing multi-step agent workflows so crashes, timeouts, and long HITL pauses resume safely without duplicate side effects. | 19 |
 
 ---
 
@@ -6873,7 +6972,7 @@ Reply **`CONTINUE TO PHASE 19`** when ready.
 
 # Appendix B — Official Documentation and References
 
-*(Verified and updated progressively per phase. Last checked: December 23, 2026.)*
+*(Verified and updated progressively per phase. Last checked: December 24, 2026.)*
 
 ## Phase 01 — Linux Administration & OS Fundamentals
 
@@ -7004,3 +7103,9 @@ Reply **`CONTINUE TO PHASE 19`** when ready.
 ## Phase 18 — LLMOps & Generative AI Infrastructure
 
 - **vLLM `v0.35.0` / Ollama `v0.40.25` / LiteLLM `v1.108.35 LTS`:** https://docs.vllm.ai/ | https://ollama.com/ | https://docs.litellm.ai/
+
+## Phase 19 — RAG Systems, AI Agents & AgentOps
+
+- **Qdrant `v1.20.4` / pgvector `v1.0.0`:** https://qdrant.tech/documentation/ | https://github.com/pgvector/pgvector
+- **LangGraph `1.3.6` / LangChain `v1.7.0` / Spring AI `2.1.1`:** https://langchain-ai.github.io/langgraph/ | https://docs.spring.io/spring-ai/reference/
+- **Temporal `v1.33.0` / Langfuse `v4`:** https://docs.temporal.io/ | https://langfuse.com/docs
