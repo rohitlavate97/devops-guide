@@ -11,6 +11,7 @@
 | **Consolidated Master Markdown** | [`book/master/Modern_DevOps_Software_AI_Engineering_Master.md`](book/master/Modern_DevOps_Software_AI_Engineering_Master.md) | Single assembled source Markdown |
 | **Table of Contents & Index** | [`book/master/TOC_AND_INDEX.md`](book/master/TOC_AND_INDEX.md) | Clickable GitHub-flavored anchors across all 20 phases |
 | **State & Version Registry** | [`book/BOOK_STATE.json`](book/BOOK_STATE.json) | Deterministic chapter order and verified Dec 2026 baselines |
+| **Production Hardening Guide** | [`PRODUCTION_READINESS_GUIDE.md`](PRODUCTION_READINESS_GUIDE.md) | Step-by-step staging-to-production runbook (remediation table, IAM checks, AI stub swaps, DR/go-live gate) |
 | **Companion Projects (20/20)** | [`projects/`](projects/) | Tested toolkits, Docker/K8s/Terraform/GitOps stacks, ML/LLM/RAG/Agent runtimes, and Capstone verifier |
 
 ## All 20 Phases at a Glance
