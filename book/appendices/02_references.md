@@ -137,3 +137,12 @@
 - **Qdrant `v1.20.4` / pgvector `v1.0.0`:** https://qdrant.tech/documentation/ | https://github.com/pgvector/pgvector
 - **LangGraph `1.3.6` / LangChain `v1.7.0` / Spring AI `2.1.1`:** https://langchain-ai.github.io/langgraph/ | https://docs.spring.io/spring-ai/reference/
 - **Temporal `v1.33.0` / Langfuse `v4`:** https://docs.temporal.io/ | https://langfuse.com/docs
+
+## Phase 20 — Enterprise Production Engineering & Final Capstone
+
+- **AWS Well-Architected Framework & Disaster Recovery Guide:** https://docs.aws.amazon.com/wellarchitected/
+- **Google SRE Books & Multi-Window Burn-Rate Alerting:** https://sre.google/books/ | https://sre.google/workbook/alerting-on-slos/
+- **KEDA (Event-Driven Autoscaling):** https://keda.sh/docs/
+- **OpenSearch / Elastic Stack Documentation:** https://opensearch.org/docs/latest/ | https://www.elastic.co/docs
+- **FinOps Foundation Framework:** https://www.finops.org/framework/
+- **Velero (Kubernetes Backup & Restore):** https://velero.io/docs/

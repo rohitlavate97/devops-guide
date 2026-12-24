@@ -1,0 +1,114 @@
+{
+  "platform": "NexusFlow Enterprise AI Engineering Platform",
+  "edition": "1.0",
+  "baseline_date": "2026-12-24",
+  "layers": {
+    "application": {
+      "java": "25 LTS",
+      "spring_boot": "4.2.1",
+      "python": "3.14 / 3.13 fallback",
+      "fastapi": "0.168.x",
+      "frontend": "React / Angular",
+      "gateway": "Kubernetes Gateway API (HTTPRoute)",
+      "deprecated_avoided": ["kubernetes/ingress-nginx"]
+    },
+    "data": {
+      "postgres": "18",
+      "redis": "8.2 / Valkey",
+      "kafka": "4.2.0 KRaft",
+      "object_storage": "Amazon S3 (Versioning + Object Lock)",
+      "vector_dbs": ["Qdrant v1.20.4", "pgvector v1.0.0"]
+    },
+    "ai": {
+      "ml_registry": "MLflow v3.18.2",
+      "orchestrator": "Airflow v3.4.1",
+      "ml_serving": "KServe v0.17 / FastAPI",
+      "llm_engine": "vLLM v0.35.0",
+      "llm_gateway": "LiteLLM v1.108.35 LTS",
+      "agent_frameworks": ["Spring AI 2.1.1", "LangGraph 1.3.6"],
+      "durable_execution": "Temporal v1.33.0",
+      "deprecated_avoided": ["TorchServe"],
+      "controls": {
+        "tenant_acl_filter": true,
+        "prompt_injection_guard": true,
+        "hitl_high_risk_actions": true,
+        "max_steps_budget_cap": true,
+        "tpm_usd_rate_limit": true
+      }
+    },
+    "devops": {
+      "scm": "Git 2.98 / GitHub Rulesets",
+      "ci": ["GitHub Actions (checkout@v7)", "Jenkins LTS 2.580.3"],
+      "build": "Maven 3.9.16 / 3.10.3",
+      "containers": "Docker Engine v29+ (BuildKit, non-root)",
+      "iac": "Terraform >=1.10.0 / OpenTofu (AWS Provider ~>6.0)",
+      "tf_s3_use_lockfile": true,
+      "config_mgmt": "Ansible core 2.22",
+      "cloud": "AWS (VPC, S3 Gateway Endpoint, IMDSv2, Multi-AZ RDS)",
+      "kubernetes": "EKS 1.37 / K8s v1.38 / Helm 4",
+      "gitops": "Argo CD v3.6.7 + Argo Rollouts"
+    },
+    "observability": {
+      "otel": "v0.167.0",
+      "metrics": "Prometheus v3.17.0",
+      "dashboards": "Grafana v13.4.1",
+      "logs": ["Loki v3.7.11", "OpenSearch / ELK (optional compliance sink)"],
+      "ai_tracing": "Langfuse v4"
+    },
+    "security": {
+      "secrets": "Vault v2.2.3 / OpenBao v2.7.4 + ESO",
+      "iam": "Least-privilege + OIDC STS + EKS Pod Identity",
+      "scanners": "Trivy v0.77.0 + Checkov + CodeQL",
+      "sbom_format": "CycloneDX / SPDX",
+      "enforce_cosign_verify": true,
+      "cosign": "v3.1.7",
+      "policy_engine": "Kyverno v1.20.0 CEL ValidatingPolicy",
+      "pss_profile": "restricted"
+    },
+    "reliability": {
+      "backup_rule": "3-2-1-1-0",
+      "immutable_backups": true,
+      "dr_tiers": {
+        "tier_0_core": {"strategy": "warm_standby", "rpo_minutes": 5, "rto_minutes": 15},
+        "tier_1_ai_rag": {"strategy": "pilot_light_s3_replay", "rpo_minutes": 60, "rto_minutes": 60},
+        "tier_2_obs_dev": {"strategy": "backup_restore_iac", "rpo_minutes": 1440, "rto_minutes": 240}
+      },
+      "slos": [
+        {"service": "order-billing-api", "target": 0.9995, "window_days": 30},
+        {"service": "ml-inference-api", "target": 0.999, "window_days": 30},
+        {"service": "llm-gateway", "target": 0.995, "window_days": 30},
+        {"service": "agent-workflows", "target": 0.99, "window_days": 30}
+      ]
+    }
+  },
+  "finops_monthly_usd": {
+    "compute_eks": {"unoptimized": 3200, "optimized": 1950},
+    "data_rds_redis_s3": {"unoptimized": 2100, "optimized": 1580},
+    "networking_nat_egress": {"unoptimized": 950, "optimized": 320},
+    "gpu_vllm": {"unoptimized": 6400, "optimized": 3840},
+    "hosted_llm_tokens": {"unoptimized": 5800, "optimized": 2320},
+    "observability_logs_metrics": {"unoptimized": 1550, "optimized": 890}
+  },
+  "expected_projects": [
+    "phase-01-linux-admin-toolkit",
+    "phase-02-nginx-reverse-proxy",
+    "phase-03-github-team-workflow",
+    "phase-04-automation-toolkit",
+    "phase-05-ansible-fleet",
+    "phase-06-spring-build-testing",
+    "phase-07-github-actions",
+    "phase-08-jenkins-enterprise",
+    "phase-09-docker-stack",
+    "phase-10-terraform-aws",
+    "phase-11-aws-ha-fullstack",
+    "phase-12-kubernetes-eks",
+    "phase-13-gitops-argocd",
+    "phase-14-observability",
+    "phase-15-devsecops",
+    "phase-16-mlops-training",
+    "phase-17-ml-serving",
+    "phase-18-llmops-gateway",
+    "phase-19-rag-agents",
+    "phase-20-enterprise-capstone"
+  ]
+}
