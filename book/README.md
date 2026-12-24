@@ -7,8 +7,8 @@
 
 | Field | Value |
 | :--- | :--- |
-| **Current Phase Completed** | Phase 13 — GitOps and Modern Deployment Engineering *(completed & offline-checked; Stage 3 complete: 13/20)* |
-| **Next Phase** | Phase 14 — Monitoring, Logging and Observability (`CONTINUE TO PHASE 14`) |
+| **Current Phase Completed** | Phase 14 — Monitoring, Logging and Observability *(completed & offline-checked; 14/20)* |
+| **Next Phase** | Phase 15 — DevSecOps and Software Supply Chain Security (`CONTINUE TO PHASE 15`) |
 | **Consolidated Master Markdown** | `book/master/Modern_DevOps_Software_AI_Engineering_Master.md` |
 | **Live Table of Contents** | `book/master/TOC_AND_INDEX.md` |
 | **State Registry** | `book/BOOK_STATE.json` |
@@ -36,7 +36,8 @@ C:\Data\DevOps\
 │   │   ├── phase_10_terraform\
 │   │   ├── phase_11_aws\
 │   │   ├── phase_12_kubernetes\
-│   │   └── phase_13_gitops\
+│   │   ├── phase_13_gitops\
+│   │   └── phase_14_observability\
 │   ├── appendices\
 │   │   ├── 01_glossary.md
 │   │   └── 02_references.md
@@ -59,7 +60,8 @@ C:\Data\DevOps\
     ├── phase-10-terraform-aws\
     ├── phase-11-aws-ha-fullstack\
     ├── phase-12-kubernetes-eks\
-    └── phase-13-gitops-argocd\
+    ├── phase-13-gitops-argocd\
+    └── phase-14-observability\
 ```
 
 ## How to Rebuild the Consolidated Master Document

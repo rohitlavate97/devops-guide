@@ -162,7 +162,7 @@ flowchart LR
 | **11** | AWS Cloud Engineering | IAM, VPC, ALB/NLB, ASG, RDS, Route 53, ECR/ECS/EKS, Lambda, KMS, FinOps | Highly available full-stack NexusFlow deployment on AWS | **Completed** |
 | **12** | Kubernetes & Advanced Orchestration | Control plane, pods/deployments, StatefulSets, HPA/VPA, Helm, RBAC, NetworkPolicies, EKS | Production Spring Boot microservices running on Amazon EKS | **Completed** |
 | **13** | GitOps & Modern Deployment Engineering | Desired state, Argo CD, Kustomize/Helm, progressive delivery, rollbacks | GitHub + Argo CD multi-environment Kubernetes delivery loop | **Completed** |
-| **14** | Monitoring, Logging & Observability | Prometheus/PromQL, Grafana, Alertmanager, ELK, Loki, OTel, Jaeger, SLIs/SLOs | Unified metrics, logs, tracing, and SLO alerting platform | Pending |
+| **14** | Monitoring, Logging & Observability | Prometheus/PromQL, Grafana, Alertmanager, ELK, Loki, OTel, Jaeger, SLIs/SLOs | Unified metrics, logs, tracing, and SLO alerting platform | **Completed** |
 | **15** | DevSecOps & Supply Chain Security | SAST/DAST/SCA, Trivy, Checkov, Vault, SBOM, Cosign, Policy as Code | Hardened end-to-end DevSecOps pipeline & runtime security gates | Pending |
 | **16** | MLOps Fundamentals & ML Infrastructure | DVC, MLflow, feature engineering, Airflow/Kubeflow, PyTorch/Scikit-learn | Automated ML training & experiment tracking pipeline (fraud/churn) | Pending |
 | **17** | ML Model Serving, Inference & Monitoring | FastAPI, BentoML, KServe, TorchServe, GPU serving, drift, Evidently AI | Production ML inference API with drift detection & retraining hooks | Pending |
@@ -259,8 +259,8 @@ Mastering Phase 01 converts infrastructure from a black box into a transparent, 
 
 # Table of Contents
 
-> **Edition:** 1.0-draft (In Progress — Phase 13 of 20)  
-> **Completed Phases:** 13 / 20  
+> **Edition:** 1.0-draft (In Progress — Phase 14 of 20)  
+> **Completed Phases:** 14 / 20  
 > **Last Updated:** 2026-12-23  
 > **Final Consolidated PDF Target:** `Modern_DevOps_Software_AI_Engineering_Complete_Guide.pdf` (NOT YET BUILT — pending Phase 20)
 
@@ -769,6 +769,15 @@ Mastering Phase 01 converts infrastructure from a black box into a transparent, 
   - [13.3 Exercises (Section H)](#133-exercises-section-h)
   - [13.4 Interview Preparation (Section I)](#134-interview-preparation-section-i)
 - [Phase 13 Summary & Handoff to Stage 4 (Phase 14)](#phase-13-summary-handoff-to-stage-4-phase-14)
+- [Phase 14 — Monitoring, Logging and Observability](#phase-14-monitoring-logging-and-observability)
+  - [14.1 Three Pillars + OpenTelemetry Architecture (Topics 1–4, 13–15)](#141-three-pillars-opentelemetry-architecture-topics-14-1315)
+  - [14.2 PromQL, Golden Signals, JVM & Infra Metrics, ELK vs. Loki (Topics 5–12, 16–20)](#142-promql-golden-signals-jvm-infra-metrics-elk-vs-loki-topics-512-1620)
+  - [14.3 SLIs, SLOs, SLAs & Multi-Window Burn-Rate Alerts (Topics 21–24)](#143-slis-slos-slas-multi-window-burn-rate-alerts-topics-2124)
+- [Phase 14 (Part 2) — Industry Project 14: Enterprise Observability Stack (`projects/phase-14-observability/`)](#phase-14-part-2-industry-project-14-enterprise-observability-stack-projectsphase-14-observability)
+- [Phase 14 (Part 3) — Exercises and Interview Preparation](#phase-14-part-3-exercises-and-interview-preparation)
+  - [14.4 Exercises (Section H)](#144-exercises-section-h)
+  - [14.5 Interview Preparation (Section I)](#145-interview-preparation-section-i)
+- [Phase 14 Summary & Handoff to Phase 15](#phase-14-summary-handoff-to-phase-15)
 - [Appendix A — Glossary of Terms](#appendix-a-glossary-of-terms)
 - [Appendix B — Official Documentation and References](#appendix-b-official-documentation-and-references)
   - [Phase 01 — Linux Administration & OS Fundamentals](#phase-01-linux-administration-os-fundamentals)
@@ -784,6 +793,7 @@ Mastering Phase 01 converts infrastructure from a black box into a transparent, 
   - [Phase 11 — AWS Cloud Engineering](#phase-11-aws-cloud-engineering-1)
   - [Phase 12 — Kubernetes & Amazon EKS](#phase-12-kubernetes-amazon-eks)
   - [Phase 13 — GitOps & Argo CD](#phase-13-gitops-argo-cd)
+  - [Phase 14 — Observability & SRE](#phase-14-observability-sre)
 
 
 ---
@@ -6321,11 +6331,103 @@ Reply **`CONTINUE TO PHASE 14`** when ready.
 
 ---
 
+<!-- SOURCE: chapters/phase_14_observability/01_part1_observability_promql_slo.md -->
+
+# Phase 14 — Monitoring, Logging and Observability
+
+> **Verified Phase 14 Baseline (December 2026):**  
+> **Prometheus:** **`v3.17.0`** (`3.13 LTS` branch — native OTLP & histograms!) | **Grafana:** **`v13.4.1`** | **Loki:** **`v3.7.11`** | **OpenTelemetry Collector:** **`v0.167.0`**  
+> **Companion Project:** `projects/phase-14-observability/`
+
+---
+
+## 14.1 Three Pillars + OpenTelemetry Architecture (Topics 1–4, 13–15)
+
+**Monitoring** answers *"Is it broken?"* **Observability** answers *"Why is this specific tenant's checkout slow?"* by correlating **Metrics** (Prometheus), **Logs** (Loki / ELK), and **Distributed Traces** (OTel → Jaeger/Tempo) via a shared **`trace_id`**.
+
+```mermaid
+flowchart LR
+    APPS["Spring Boot (Micrometer) / FastAPI / Nginx"] -- "OTLP gRPC :4317" --> OTEL["OpenTelemetry Collector v0.167.0"]
+    OTEL --> PROM["Prometheus v3.17.0 (Metrics + PromQL)"]
+    OTEL --> LOKI["Loki v3.7.11 (Indexed-Label Logs)"]
+    OTEL --> JAE["Jaeger / Tempo (Distributed Traces)"]
+    PROM & LOKI & JAE --> GRAF["Grafana v13.4.1 (Unified Dashboards + Trace->Log!)"]
+    PROM --> AM["Alertmanager (Routing / Deduplication / Silences)"]
+    AM --> PAGE["PagerDuty / Slack"]
+```
+
+## 14.2 PromQL, Golden Signals, JVM & Infra Metrics, ELK vs. Loki (Topics 5–12, 16–20)
+
+- **Four Golden Signals (Google SRE):** **Latency** (p50/p95/p99, NOT averages!), **Traffic** (`req/s`), **Errors** (`5xx / total`), **Saturation** (CPU/RAM/disk/queue depth/GPU VRAM!).
+- **High-Signal PromQL Examples:**
+  ```promql
+  # 5m error ratio (%)
+  sum(rate(http_server_requests_seconds_count{status=~"5.."}[5m]))
+    / sum(rate(http_server_requests_seconds_count[5m]))
+
+  # p99 request latency (seconds)
+  histogram_quantile(0.99, sum by (le) (rate(http_server_requests_seconds_bucket[5m])))
+  ```
+- **Cardinality Warning:** **NEVER** put `user_id`, `order_id`, `request_id`, or raw URLs in Prometheus labels — unbounded cardinality OOMs Prometheus! High-cardinality IDs belong in **logs & traces**.
+- **ELK vs. Loki:** **Elasticsearch/Logstash/Kibana** indexes full log text (fast ad-hoc search, heavy RAM/storage cost!). **Loki** indexes *only stream labels* (cheaper object storage, great paired with `trace_id` pivots in Grafana!).
+- **JVM Metrics (Micrometer):** watch `jvm_memory_used_bytes{area="heap"}`, GC pause rate/duration, HikariCP pending connections, and thread-pool saturation.
+
+## 14.3 SLIs, SLOs, SLAs & Multi-Window Burn-Rate Alerts (Topics 21–24)
+
+| Term | Meaning | Example |
+| :--- | :--- | :--- |
+| **SLI** | Measured indicator of user experience | % of `/api/v1/orders` returning `< 500` in `< 500ms` |
+| **SLO** | Internal reliability target (creates **error budget**!) | **99.9%** monthly (`~43.8 min` downtime budget) |
+| **SLA** | Legal/contractual customer commitment with penalties | **99.5%** (strictly looser than internal SLO!) |
+
+**Alert on symptoms (SLO burn rate), NOT noisy causes!** A fast-burn alert (`14.4×` budget consumed over 1h AND 5m) pages immediately; slow burn (`3×` over 6h) opens a ticket during business hours!
+
+---
+
+<!-- SOURCE: chapters/phase_14_observability/02_project_14_observability.md -->
+
+# Phase 14 (Part 2) — Industry Project 14: Enterprise Observability Stack (`projects/phase-14-observability/`)
+
+- **Artifacts:** `docker-compose.yml` (Prometheus `v3.17.0`, Grafana `v13.4.1`, Loki `v3.7.11`, OTel Collector `v0.167.0`, Jaeger, Alertmanager), `prometheus/prometheus.yml`, `prometheus/alerts.yml` (High Error Burn Rate + High p99 Latency + Disk <15% + OOM alert!), `otel/otel-collector-config.yaml`, `alertmanager/alertmanager.yml`, `scripts/validate_obs.py`.
+- **Execution:** `docker compose up -d` on a Docker host → Grafana on `127.0.0.1:3000`, Prometheus on `127.0.0.1:9090`, Jaeger on `127.0.0.1:16686`. Offline check: `python scripts/validate_obs.py`.
+
+---
+
+<!-- SOURCE: chapters/phase_14_observability/03_exercises_and_interviews.md -->
+
+# Phase 14 (Part 3) — Exercises and Interview Preparation
+
+## 14.4 Exercises (Section H)
+- **Beginner:** (1) Define Golden Signals for `order-service`; (2) write PromQL for 5m req/s and p95 latency; (3) contrast SLI vs SLO vs SLA; (4) explain Counter vs Gauge vs Histogram.
+- **Intermediate:** (5) Boot `projects/phase-14-observability` and inspect Prometheus targets & OTel pipeline; (6) trigger `HighErrorBurnRate` alert and confirm Alertmanager deduplication; (7) pivot from a Jaeger trace to Loki log by `trace_id`; (8) tune Loki labels to prevent cardinality explosion.
+- **Advanced:** (9) Implement multi-window burn-rate alerts (Google SRE workbook); (10) instrument Phase 02 Spring Boot service with **OpenTelemetry Java Agent** exporting OTLP; (11) wire Prometheus `AnalysisTemplate` into Phase 13 Argo Rollouts Canary; (12) estimate ELK vs Loki 30-day storage cost for 100 GB/day logs.
+
+## 14.5 Interview Preparation (Section I)
+1. **Why p95/p99 instead of average latency?** Averages hide tail latency: if 99% take 20ms and 1% take 10s, average looks fine while 1 in 100 checkouts times out!
+2. **What causes Prometheus cardinality explosions?** Placing unbounded values (`user_id`, `email`, `request_id`, dynamic paths) in metric labels spawns millions of time series and OOMs RAM.
+3. **ELK vs. Loki?** ELK gives full-text inverted-index speed at higher RAM/disk cost; Loki indexes only low-cardinality labels + stores compressed chunks in S3—dramatically cheaper for cloud-native logs.
+4. **Why OpenTelemetry instead of vendor SDKs?** Vendor-neutral OTLP instrumentation avoids lock-in—switch backends (Jaeger → Tempo → Datadog → Honeycomb) by changing *only* the OTel Collector exporter config!
+5. **Explain error budgets.** If SLO = 99.9%, error budget = 0.1% (~43.8m/mo). When budget is healthy, ship features rapidly; when exhausted, freeze risky launches and invest in reliability!
+
+---
+
+<!-- SOURCE: chapters/phase_14_observability/04_phase14_summary_and_references.md -->
+
+# Phase 14 Summary & Handoff to Phase 15
+
+- **All 24 of 24 topics completed** (`Prometheus v3.17.0`, `Grafana v13.4.1`, `Loki v3.7.11`, `OTel Collector v0.167.0`, PromQL, ELK vs Loki, Jaeger, Golden Signals, SLIs/SLOs/SLAs, burn-rate alerts).
+- **Project 14:** `projects/phase-14-observability/`.
+- **Handoff to Phase 15:** **Phase 15 — DevSecOps and Software Supply Chain Security** completes Stage 4 with SAST/DAST/SCA, Trivy, OWASP ZAP, Checkov, secret detection, Vault, SBOM, Cosign, IAM/K8s/container hardening, and Policy as Code (Kyverno/OPA)!
+
+Reply **`CONTINUE TO PHASE 15`** when ready.
+
+---
+
 <!-- SOURCE: appendices/01_glossary.md -->
 
 # Appendix A — Glossary of Terms
 
-*(Maintained progressively across all 20 phases. Entries below cover Front Matter through Phase 13.)*
+*(Maintained progressively across all 20 phases. Entries below cover Front Matter through Phase 14.)*
 
 | Term | Definition | Phase |
 | :--- | :--- | :---: |
@@ -6428,6 +6530,9 @@ Reply **`CONTINUE TO PHASE 14`** when ready.
 | **Argo CD (`v3.6.7`)** | Declarative pull-based GitOps continuous-delivery controller reconciling Kubernetes clusters continuously to Git state. | 13 |
 | **`ApplicationSet`** | Argo CD CRD generating multi-environment/multi-cluster `Application` objects automatically from generators. | 13 |
 | **Progressive Delivery** | Canary/Blue-Green traffic shifting with automated metric-driven rollback (e.g., Argo Rollouts + Prometheus). | 13 |
+| **Golden Signals** | Google SRE core metrics: Latency, Traffic, Errors, and Saturation. | 14 |
+| **OpenTelemetry (OTel)** | Vendor-neutral standard collecting and exporting metrics, logs, and traces via OTLP. | 14 |
+| **SLI / SLO / SLA** | Service Level Indicator (measurement), Objective (internal target + error budget), and Agreement (contractual commitment). | 14 |
 
 ---
 
@@ -6543,3 +6648,8 @@ Reply **`CONTINUE TO PHASE 14`** when ready.
 
 - **Argo CD `v3.6.7` Docs & Releases:** https://argo-cd.readthedocs.io/ | https://github.com/argoproj/argo-cd/releases
 - **Argo Rollouts & OpenGitOps Principles:** https://argo-rollouts.readthedocs.io/ | https://opengitops.dev/
+
+## Phase 14 — Observability & SRE
+
+- **Prometheus `v3.17.0` / Grafana `v13.4.1` / Loki `v3.7.11` / OpenTelemetry `v0.167.0`:** https://prometheus.io/docs/ | https://grafana.com/docs/ | https://opentelemetry.io/docs/
+- **Google SRE Workbook (SLO Multi-Window Burn Rate):** https://sre.google/workbook/alerting-on-slos/

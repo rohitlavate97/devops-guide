@@ -1,7 +1,7 @@
 # Table of Contents
 
-> **Edition:** 1.0-draft (In Progress — Phase 13 of 20)  
-> **Completed Phases:** 13 / 20  
+> **Edition:** 1.0-draft (In Progress — Phase 14 of 20)  
+> **Completed Phases:** 14 / 20  
 > **Last Updated:** 2026-12-23  
 > **Final Consolidated PDF Target:** `Modern_DevOps_Software_AI_Engineering_Complete_Guide.pdf` (NOT YET BUILT — pending Phase 20)
 
@@ -510,6 +510,15 @@
   - [13.3 Exercises (Section H)](#133-exercises-section-h)
   - [13.4 Interview Preparation (Section I)](#134-interview-preparation-section-i)
 - [Phase 13 Summary & Handoff to Stage 4 (Phase 14)](#phase-13-summary-handoff-to-stage-4-phase-14)
+- [Phase 14 — Monitoring, Logging and Observability](#phase-14-monitoring-logging-and-observability)
+  - [14.1 Three Pillars + OpenTelemetry Architecture (Topics 1–4, 13–15)](#141-three-pillars-opentelemetry-architecture-topics-14-1315)
+  - [14.2 PromQL, Golden Signals, JVM & Infra Metrics, ELK vs. Loki (Topics 5–12, 16–20)](#142-promql-golden-signals-jvm-infra-metrics-elk-vs-loki-topics-512-1620)
+  - [14.3 SLIs, SLOs, SLAs & Multi-Window Burn-Rate Alerts (Topics 21–24)](#143-slis-slos-slas-multi-window-burn-rate-alerts-topics-2124)
+- [Phase 14 (Part 2) — Industry Project 14: Enterprise Observability Stack (`projects/phase-14-observability/`)](#phase-14-part-2-industry-project-14-enterprise-observability-stack-projectsphase-14-observability)
+- [Phase 14 (Part 3) — Exercises and Interview Preparation](#phase-14-part-3-exercises-and-interview-preparation)
+  - [14.4 Exercises (Section H)](#144-exercises-section-h)
+  - [14.5 Interview Preparation (Section I)](#145-interview-preparation-section-i)
+- [Phase 14 Summary & Handoff to Phase 15](#phase-14-summary-handoff-to-phase-15)
 - [Appendix A — Glossary of Terms](#appendix-a-glossary-of-terms)
 - [Appendix B — Official Documentation and References](#appendix-b-official-documentation-and-references)
   - [Phase 01 — Linux Administration & OS Fundamentals](#phase-01-linux-administration-os-fundamentals)
@@ -525,3 +534,4 @@
   - [Phase 11 — AWS Cloud Engineering](#phase-11-aws-cloud-engineering-1)
   - [Phase 12 — Kubernetes & Amazon EKS](#phase-12-kubernetes-amazon-eks)
   - [Phase 13 — GitOps & Argo CD](#phase-13-gitops-argo-cd)
+  - [Phase 14 — Observability & SRE](#phase-14-observability-sre)
