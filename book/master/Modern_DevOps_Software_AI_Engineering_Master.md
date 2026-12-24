@@ -165,7 +165,7 @@ flowchart LR
 | **14** | Monitoring, Logging & Observability | Prometheus/PromQL, Grafana, Alertmanager, ELK, Loki, OTel, Jaeger, SLIs/SLOs | Unified metrics, logs, tracing, and SLO alerting platform | **Completed** |
 | **15** | DevSecOps & Supply Chain Security | SAST/DAST/SCA, Trivy, Checkov, Vault, SBOM, Cosign, Policy as Code | Hardened end-to-end DevSecOps pipeline & runtime security gates | **Completed** |
 | **16** | MLOps Fundamentals & ML Infrastructure | DVC, MLflow, feature engineering, Airflow/Kubeflow, PyTorch/Scikit-learn | Automated ML training & experiment tracking pipeline (fraud/churn) | **Completed** |
-| **17** | ML Model Serving, Inference & Monitoring | FastAPI, BentoML, KServe, TorchServe, GPU serving, drift, Evidently AI | Production ML inference API with drift detection & retraining hooks | Pending |
+| **17** | ML Model Serving, Inference & Monitoring | FastAPI, BentoML, KServe, TorchServe, GPU serving, drift, Evidently AI | Production ML inference API with drift detection & retraining hooks | **Completed** |
 | **18** | LLMOps & Generative AI Infrastructure | Ollama, Hugging Face, vLLM, quantization, KV cache, routing, rate limits, FinOps | Scalable multi-model LLM gateway with GPU monitoring & token cost tracking | Pending |
 | **19** | RAG Systems, AI Agents & AgentOps | Qdrant/pgvector, hybrid search, reranking, LangGraph, Spring AI, Temporal, Langfuse | Production multi-agent RAG platform with tracing, guardrails & prompt-injection defense | Pending |
 | **20** | Enterprise Production Engineering Capstone | HA, DR, backups, incident ops, SLOs, FinOps across full software + AI stack | Complete **NexusFlow Enterprise AI Engineering Platform** | Pending |
@@ -259,8 +259,8 @@ Mastering Phase 01 converts infrastructure from a black box into a transparent, 
 
 # Table of Contents
 
-> **Edition:** 1.0-draft (In Progress — Phase 16 of 20)  
-> **Completed Phases:** 16 / 20  
+> **Edition:** 1.0-draft (In Progress — Phase 17 of 20)  
+> **Completed Phases:** 17 / 20  
 > **Last Updated:** 2026-12-23  
 > **Final Consolidated PDF Target:** `Modern_DevOps_Software_AI_Engineering_Complete_Guide.pdf` (NOT YET BUILT — pending Phase 20)
 
@@ -792,6 +792,13 @@ Mastering Phase 01 converts infrastructure from a black box into a transparent, 
   - [16.3 Project 16: Automated Training & Registry Pipeline (`projects/phase-16-mlops-training/`)](#163-project-16-automated-training-registry-pipeline-projectsphase-16-mlops-training)
   - [16.4 Exercises & Interview Prep (Sections H & I)](#164-exercises-interview-prep-sections-h-i)
 - [Phase 16 Summary & Handoff to Phase 17](#phase-16-summary-handoff-to-phase-17)
+- [Phase 17 — ML Model Serving, Inference and Monitoring](#phase-17-ml-model-serving-inference-and-monitoring)
+  - [17.1 Serialization, Serving Patterns & GPU Inference (Topics 1–10)](#171-serialization-serving-patterns-gpu-inference-topics-110)
+  - [17.2 Drift Detection, Evidently AI, Prometheus & Retraining Triggers (Topics 11–20)](#172-drift-detection-evidently-ai-prometheus-retraining-triggers-topics-1120)
+- [Phase 17 (Part 2) — Project 17, Exercises & Interview Prep](#phase-17-part-2-project-17-exercises-interview-prep)
+  - [17.3 Project 17: ML Inference & Drift Platform (`projects/phase-17-ml-serving/`)](#173-project-17-ml-inference-drift-platform-projectsphase-17-ml-serving)
+  - [17.4 Exercises & Interview Prep (Sections H & I)](#174-exercises-interview-prep-sections-h-i)
+- [Phase 17 Summary & Handoff to Phase 18 (LLMOps!)](#phase-17-summary-handoff-to-phase-18-llmops)
 - [Appendix A — Glossary of Terms](#appendix-a-glossary-of-terms)
 - [Appendix B — Official Documentation and References](#appendix-b-official-documentation-and-references)
   - [Phase 01 — Linux Administration & OS Fundamentals](#phase-01-linux-administration-os-fundamentals)
@@ -810,6 +817,7 @@ Mastering Phase 01 converts infrastructure from a black box into a transparent, 
   - [Phase 14 — Observability & SRE](#phase-14-observability-sre)
   - [Phase 15 — DevSecOps & Supply Chain Security](#phase-15-devsecops-supply-chain-security)
   - [Phase 16 — MLOps Training & Infrastructure](#phase-16-mlops-training-infrastructure)
+  - [Phase 17 — ML Model Serving & Drift Monitoring](#phase-17-ml-model-serving-drift-monitoring)
 
 
 ---
@@ -6578,11 +6586,82 @@ Reply **`CONTINUE TO PHASE 17`** when ready.
 
 ---
 
+<!-- SOURCE: chapters/phase_17_ml_serving/01_part1_serving_drift_monitoring.md -->
+
+# Phase 17 — ML Model Serving, Inference and Monitoring
+
+> **Verified Phase 17 Baseline (December 2026):**  
+> **FastAPI:** **`0.168.x`** | **KServe:** **`v0.17`** (`LLMInferenceService` CRD + KV-cache-aware routing!) | **BentoML:** active | **TorchServe:** **ARCHIVED / DEPRECATED (Aug 7, 2025!)** → use **Triton / LitServe / Ray Serve / KServe / BentoML** | **Evidently AI:** active (`evidently.future` APIs)  
+> **Companion Project:** `projects/phase-17-ml-serving/`
+
+---
+
+## 17.1 Serialization, Serving Patterns & GPU Inference (Topics 1–10)
+
+- **Safe Serialization:** **Prefer `safetensors` and `ONNX`** over Python `pickle`/`joblib`! Untrusted `pickle.load()` executes **arbitrary Python code (RCE)**! Always verify SHA-256 digests before loading model artifacts.
+- **Real-Time vs. Batch Inference:**
+  - **Real-time REST/gRPC** (FastAPI, BentoML, KServe): low latency (`< 50ms`), HPA autoscaling on req/s or GPU utilization, shadow/canary deploys.
+  - **Batch inference** (Airflow 3 / Spark / Ray): offline nightly scoring written to DB/S3 (far cheaper when sub-second freshness isn't needed!).
+- **Serving Frameworks (2026 Landscape):**
+  - **FastAPI (`0.168.x`):** lightweight custom Python APIs, glue, small tabular/embedding services.
+  - **BentoML:** packaging multi-model pipelines + dynamic batching (works with vLLM/Triton/TensorRT-LLM).
+  - **KServe `v0.17` (Kubernetes):** standardized `InferenceService` + GenAI-first **`LLMInferenceService` CRD** (disaggregated prefill-decode, KV-cache-aware routing, scale-to-zero!).
+  - **TorchServe (RETIRED Aug 7, 2025!):** archived read-only by PyTorch—**do NOT start new projects on TorchServe**; migrate existing ones to **NVIDIA Triton**, **LitServe**, or **Ray Serve**!
+
+## 17.2 Drift Detection, Evidently AI, Prometheus & Retraining Triggers (Topics 11–20)
+
+```mermaid
+flowchart LR
+    REQ["Inference Requests"] --> API["FastAPI / KServe v0.17 (@champion)"]
+    API --> PROM["Prometheus v3.17 (/metrics: latency, error, pred_dist)"]
+    API --> LOG["Feature & Prediction Logs (S3 / Loki)"]
+    LOG --> DRIFT["Drift Monitor (Evidently AI / PSI / KS Test)"]
+    DRIFT -- "PSI >= 0.25 -> Data Drift!" --> RETR["Trigger Airflow 3 Retrain DAG (Phase 16!)"]
+    RETR --> GATE["Eval Gate -> Promote @challenger -> @champion"]
+```
+
+- **Data Drift (Covariate Shift):** input feature distribution `P(X)` shifts (e.g., new user region or broken upstream sensor). Measured via **PSI (Population Stability Index)**: `< 0.10` stable, `0.10–0.25` moderate shift (warn), **`>= 0.25` significant drift (investigate/retrain!)** — also KS-test / Evidently AI.
+- **Concept Drift:** relationship `P(Y|X)` changes even if inputs look identical (e.g., fraudsters change tactics!). Requires **delayed ground-truth labels** + rolling Precision/Recall/F1 tracking!
+- **Automated Retraining Rule:** **Never auto-deploy retrained models straight to prod blindly!** Drift triggers the Phase 16 Airflow DAG → produces `@challenger` → passes eval + shadow test → promotes to `@champion`!
+
+---
+
+<!-- SOURCE: chapters/phase_17_ml_serving/02_project_exercises_interviews.md -->
+
+# Phase 17 (Part 2) — Project 17, Exercises & Interview Prep
+
+## 17.3 Project 17: ML Inference & Drift Platform (`projects/phase-17-ml-serving/`)
+- `src/serving.py`: loads Phase 16's `@champion` JSON artifact, computes calibrated churn probability, computes **Population Stability Index (PSI)** comparing baseline vs live feature windows, detects drift (`< 0.10` none, `0.10–0.25` warn, `>= 0.25` trigger retrain!), exposes Prometheus text-format metrics (`nexus_ml_predictions_total`, `nexus_ml_drift_psi`), and serves HTTP endpoints (`/predict`, `/metrics`, `/healthz`).
+- `src/fastapi_app.py`: production **FastAPI `0.168.x`** wrapper pattern using lifespan loading and Pydantic validation.
+- `tests/test_ml_serving.py`: trains a real Phase 16 `@champion` model into a temp dir, runs `/predict` + `/metrics` live over loopback HTTP, and proves PSI stays `< 0.10` on baseline traffic vs `>= 0.25` (retraining trigger!) on drifted traffic!
+
+## 17.4 Exercises & Interview Prep (Sections H & I)
+- **Exercises:** (1) Run `python -m unittest discover -s projects/phase-17-ml-serving/tests -v`; (2) inspect Prometheus `/metrics` output; (3) replace JSON weights with an exported **ONNX** model using `onnxruntime`; (4) wire PSI `>= 0.25` webhook to Phase 16 Airflow 3 API trigger; (5) write a KServe `v0.17` `InferenceService` manifest.
+- **Interview Q&A:**
+  1. **Why avoid `pickle` for model serving?** Arbitrary code execution on `pickle.load()` — use `safetensors` or `ONNX` plus SHA-256 verification!
+  2. **Data drift vs. Concept drift?** Data drift changes input distribution `P(X)` (detectable immediately without labels via PSI/KS/Evidently); concept drift changes target mapping `P(Y|X)` (needs delayed ground-truth labels!).
+  3. **What is the status of TorchServe?** Archived/deprecated read-only by PyTorch on **Aug 7, 2025** — choose **NVIDIA Triton, LitServe, Ray Serve, BentoML, or KServe `v0.17`**.
+  4. **Why shouldn't drift auto-promote a retrained model straight to prod?** A broken upstream data pipeline causes drift too—auto-promoting a model trained on garbage data amplifies outages! Always pass eval + shadow/canary gates first.
+
+---
+
+<!-- SOURCE: chapters/phase_17_ml_serving/03_phase17_summary_and_references.md -->
+
+# Phase 17 Summary & Handoff to Phase 18 (LLMOps!)
+
+- **All 20 of 20 topics completed (`17/20`)!** (`FastAPI 0.168`, `KServe v0.17`, `BentoML`, **TorchServe retirement Aug 2025**, `Evidently AI`, safe serialization, PSI drift, Prometheus `/metrics`, retraining gates).
+- **Project 17:** `projects/phase-17-ml-serving/` (end-to-end tested against Phase 16's live trained `@champion` artifact!).
+- **Handoff to Phase 18:** **Phase 18 — LLMOps and Generative AI Infrastructure** covers hosted vs local models, Ollama, Hugging Face, **vLLM**, GPU VRAM/KV-cache math, quantization, continuous batching, TTFT/TPS latency, LiteLLM/model routing, rate limiting (tokens/min!), and inference FinOps!
+
+Reply **`CONTINUE TO PHASE 18`** when ready.
+
+---
+
 <!-- SOURCE: appendices/01_glossary.md -->
 
 # Appendix A — Glossary of Terms
 
-*(Maintained progressively across all 20 phases. Entries below cover Front Matter through Phase 16.)*
+*(Maintained progressively across all 20 phases. Entries below cover Front Matter through Phase 17.)*
 
 | Term | Definition | Phase |
 | :--- | :--- | :---: |
@@ -6695,6 +6774,10 @@ Reply **`CONTINUE TO PHASE 17`** when ready.
 | **DVC (`v3.67.1`)** | Data Version Control tracking lightweight dataset hashes in Git while storing large blobs in S3/object storage. | 16 |
 | **MLflow (`v3.18.2`)** | Experiment tracking, evaluation, LLM tracing, and model registry using `@champion`/`@challenger` aliases. | 16 |
 | **Training-Serving Skew** | Accuracy drop caused by inconsistent feature computation between offline training and online serving. | 16 |
+| **Data Drift / Concept Drift** | Shift in input distribution `P(X)` (measured via PSI/KS/Evidently) vs. shift in target mapping `P(Y\|X)` (needs labels). | 17 |
+| **KServe (`v0.17`)** | CNCF Kubernetes serving standard adding GenAI-first `LLMInferenceService` CRD and KV-cache-aware routing. | 17 |
+| **PSI (Population Stability Index)** | Distribution-shift metric (`<0.10` stable, `0.10–0.25` warn, `>=0.25` critical drift/retrain). | 17 |
+| **TorchServe (Deprecated)** | PyTorch model server **archived Aug 7, 2025** — superseded by Triton, LitServe, Ray Serve, BentoML, or KServe. | 17 |
 
 ---
 
@@ -6824,3 +6907,8 @@ Reply **`CONTINUE TO PHASE 17`** when ready.
 ## Phase 16 — MLOps Training & Infrastructure
 
 - **MLflow `v3.18.2` / Airflow `v3.4.1` / PyTorch `v2.16.0` / DVC `v3.67.1` / scikit-learn `v1.10.0`:** https://mlflow.org/docs/latest/ | https://airflow.apache.org/docs/ | https://pytorch.org/docs/ | https://dvc.org/doc | https://scikit-learn.org/
+
+## Phase 17 — ML Model Serving & Drift Monitoring
+
+- **KServe `v0.17` / BentoML / Evidently AI / FastAPI:** https://kserve.github.io/website/ | https://docs.bentoml.com/ | https://docs.evidentlyai.com/ | https://fastapi.tiangolo.com/
+- **TorchServe Archive Notice (Aug 7, 2025):** https://github.com/pytorch/serve

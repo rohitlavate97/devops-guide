@@ -122,3 +122,8 @@
 ## Phase 16 — MLOps Training & Infrastructure
 
 - **MLflow `v3.18.2` / Airflow `v3.4.1` / PyTorch `v2.16.0` / DVC `v3.67.1` / scikit-learn `v1.10.0`:** https://mlflow.org/docs/latest/ | https://airflow.apache.org/docs/ | https://pytorch.org/docs/ | https://dvc.org/doc | https://scikit-learn.org/
+
+## Phase 17 — ML Model Serving & Drift Monitoring
+
+- **KServe `v0.17` / BentoML / Evidently AI / FastAPI:** https://kserve.github.io/website/ | https://docs.bentoml.com/ | https://docs.evidentlyai.com/ | https://fastapi.tiangolo.com/
+- **TorchServe Archive Notice (Aug 7, 2025):** https://github.com/pytorch/serve

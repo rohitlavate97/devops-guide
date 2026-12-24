@@ -7,8 +7,8 @@
 
 | Field | Value |
 | :--- | :--- |
-| **Current Phase Completed** | Phase 16 — MLOps Fundamentals and Machine Learning Infrastructure *(completed & live-tested; 16/20)* |
-| **Next Phase** | Phase 17 — ML Model Serving, Inference and Monitoring (`CONTINUE TO PHASE 17`) |
+| **Current Phase Completed** | Phase 17 — ML Model Serving, Inference and Monitoring *(completed & end-to-end tested; 17/20)* |
+| **Next Phase** | Phase 18 — LLMOps and Generative AI Infrastructure (`CONTINUE TO PHASE 18`) |
 | **Consolidated Master Markdown** | `book/master/Modern_DevOps_Software_AI_Engineering_Master.md` |
 | **Live Table of Contents** | `book/master/TOC_AND_INDEX.md` |
 | **State Registry** | `book/BOOK_STATE.json` |
@@ -39,7 +39,8 @@ C:\Data\DevOps\
 │   │   ├── phase_13_gitops\
 │   │   ├── phase_14_observability\
 │   │   ├── phase_15_devsecops\
-│   │   └── phase_16_mlops\
+│   │   ├── phase_16_mlops\
+│   │   └── phase_17_ml_serving\
 │   ├── appendices\
 │   │   ├── 01_glossary.md
 │   │   └── 02_references.md
@@ -65,7 +66,8 @@ C:\Data\DevOps\
     ├── phase-13-gitops-argocd\
     ├── phase-14-observability\
     ├── phase-15-devsecops\
-    └── phase-16-mlops-training\
+    ├── phase-16-mlops-training\
+    └── phase-17-ml-serving\
 ```
 
 ## How to Rebuild the Consolidated Master Document

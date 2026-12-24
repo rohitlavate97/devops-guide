@@ -1,7 +1,7 @@
 # Table of Contents
 
-> **Edition:** 1.0-draft (In Progress — Phase 16 of 20)  
-> **Completed Phases:** 16 / 20  
+> **Edition:** 1.0-draft (In Progress — Phase 17 of 20)  
+> **Completed Phases:** 17 / 20  
 > **Last Updated:** 2026-12-23  
 > **Final Consolidated PDF Target:** `Modern_DevOps_Software_AI_Engineering_Complete_Guide.pdf` (NOT YET BUILT — pending Phase 20)
 
@@ -533,6 +533,13 @@
   - [16.3 Project 16: Automated Training & Registry Pipeline (`projects/phase-16-mlops-training/`)](#163-project-16-automated-training-registry-pipeline-projectsphase-16-mlops-training)
   - [16.4 Exercises & Interview Prep (Sections H & I)](#164-exercises-interview-prep-sections-h-i)
 - [Phase 16 Summary & Handoff to Phase 17](#phase-16-summary-handoff-to-phase-17)
+- [Phase 17 — ML Model Serving, Inference and Monitoring](#phase-17-ml-model-serving-inference-and-monitoring)
+  - [17.1 Serialization, Serving Patterns & GPU Inference (Topics 1–10)](#171-serialization-serving-patterns-gpu-inference-topics-110)
+  - [17.2 Drift Detection, Evidently AI, Prometheus & Retraining Triggers (Topics 11–20)](#172-drift-detection-evidently-ai-prometheus-retraining-triggers-topics-1120)
+- [Phase 17 (Part 2) — Project 17, Exercises & Interview Prep](#phase-17-part-2-project-17-exercises-interview-prep)
+  - [17.3 Project 17: ML Inference & Drift Platform (`projects/phase-17-ml-serving/`)](#173-project-17-ml-inference-drift-platform-projectsphase-17-ml-serving)
+  - [17.4 Exercises & Interview Prep (Sections H & I)](#174-exercises-interview-prep-sections-h-i)
+- [Phase 17 Summary & Handoff to Phase 18 (LLMOps!)](#phase-17-summary-handoff-to-phase-18-llmops)
 - [Appendix A — Glossary of Terms](#appendix-a-glossary-of-terms)
 - [Appendix B — Official Documentation and References](#appendix-b-official-documentation-and-references)
   - [Phase 01 — Linux Administration & OS Fundamentals](#phase-01-linux-administration-os-fundamentals)
@@ -551,3 +558,4 @@
   - [Phase 14 — Observability & SRE](#phase-14-observability-sre)
   - [Phase 15 — DevSecOps & Supply Chain Security](#phase-15-devsecops-supply-chain-security)
   - [Phase 16 — MLOps Training & Infrastructure](#phase-16-mlops-training-infrastructure)
+  - [Phase 17 — ML Model Serving & Drift Monitoring](#phase-17-ml-model-serving-drift-monitoring)
