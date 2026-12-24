@@ -1,7 +1,7 @@
 # Table of Contents
 
-> **Edition:** 1.0-draft (In Progress — Phase 11 of 20)  
-> **Completed Phases:** 11 / 20  
+> **Edition:** 1.0-draft (In Progress — Phase 12 of 20)  
+> **Completed Phases:** 12 / 20  
 > **Last Updated:** 2026-12-23  
 > **Final Consolidated PDF Target:** `Modern_DevOps_Software_AI_Engineering_Complete_Guide.pdf` (NOT YET BUILT — pending Phase 20)
 
@@ -490,6 +490,18 @@
   - [11.6 Practical Exercises (Section H)](#116-practical-exercises-section-h)
   - [11.7 Interview Preparation (Section I)](#117-interview-preparation-section-i)
 - [Phase 11 Summary, Checkpoints, and Handoff to Phase 12](#phase-11-summary-checkpoints-and-handoff-to-phase-12)
+- [Phase 12 — Kubernetes and Advanced Container Orchestration](#phase-12-kubernetes-and-advanced-container-orchestration)
+  - [12.1 Architecture: Control Plane & Worker Nodes (Topics 1–9)](#121-architecture-control-plane-worker-nodes-topics-19)
+  - [12.2 Workloads, Config, Storage & Networking (Topics 10–24)](#122-workloads-config-storage-networking-topics-1024)
+- [Phase 12 (Part 2) — Scaling, Helm 4, Security, Delivery Strategies, EKS & Troubleshooting](#phase-12-part-2-scaling-helm-4-security-delivery-strategies-eks-troubleshooting)
+  - [12.3 Autoscaling, Scheduling & Availability (Topics 25–26, 30–31)](#123-autoscaling-scheduling-availability-topics-2526-3031)
+  - [12.4 Helm 4, RBAC, NetworkPolicies & Pod Security (Topics 27–29, 35–36)](#124-helm-4-rbac-networkpolicies-pod-security-topics-2729-3536)
+  - [12.5 Rollout Strategies & Troubleshooting (Topics 32–34, 36)](#125-rollout-strategies-troubleshooting-topics-3234-36)
+- [Phase 12 (Part 3) — Industry Project 12: Spring Boot Microservices on Amazon EKS (`projects/phase-12-kubernetes-eks/`)](#phase-12-part-3-industry-project-12-spring-boot-microservices-on-amazon-eks-projectsphase-12-kubernetes-eks)
+- [Phase 12 (Part 4) — Exercises and Interview Preparation](#phase-12-part-4-exercises-and-interview-preparation)
+  - [12.6 Practical Exercises (Section H)](#126-practical-exercises-section-h)
+  - [12.7 Interview Preparation (Section I)](#127-interview-preparation-section-i)
+- [Phase 12 Summary, Checkpoints, and Handoff to Phase 13](#phase-12-summary-checkpoints-and-handoff-to-phase-13)
 - [Appendix A — Glossary of Terms](#appendix-a-glossary-of-terms)
 - [Appendix B — Official Documentation and References](#appendix-b-official-documentation-and-references)
   - [Phase 01 — Linux Administration & OS Fundamentals](#phase-01-linux-administration-os-fundamentals)
@@ -503,3 +515,4 @@
   - [Phase 09 — Docker & Container Engineering](#phase-09-docker-container-engineering)
   - [Phase 10 — Terraform & Infrastructure as Code](#phase-10-terraform-infrastructure-as-code)
   - [Phase 11 — AWS Cloud Engineering](#phase-11-aws-cloud-engineering-1)
+  - [Phase 12 — Kubernetes & Amazon EKS](#phase-12-kubernetes-amazon-eks)

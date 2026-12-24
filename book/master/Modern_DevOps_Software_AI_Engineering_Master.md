@@ -160,7 +160,7 @@ flowchart LR
 | **09** | Docker & Container Engineering | Layers, multi-stage, BuildKit, networking, volumes, Compose, scanning | Containerized Spring Boot + PostgreSQL + Redis + Kafka + Nginx stack | **Completed** |
 | **10** | Terraform & Infrastructure as Code | Modules, remote state/locking, workspaces, drift, testing, CI/CD | Reusable AWS Terraform module suite with remote state & policy checks | **Completed** |
 | **11** | AWS Cloud Engineering | IAM, VPC, ALB/NLB, ASG, RDS, Route 53, ECR/ECS/EKS, Lambda, KMS, FinOps | Highly available full-stack NexusFlow deployment on AWS | **Completed** |
-| **12** | Kubernetes & Advanced Orchestration | Control plane, pods/deployments, StatefulSets, HPA/VPA, Helm, RBAC, NetworkPolicies, EKS | Production Spring Boot microservices running on Amazon EKS | Pending |
+| **12** | Kubernetes & Advanced Orchestration | Control plane, pods/deployments, StatefulSets, HPA/VPA, Helm, RBAC, NetworkPolicies, EKS | Production Spring Boot microservices running on Amazon EKS | **Completed** |
 | **13** | GitOps & Modern Deployment Engineering | Desired state, Argo CD, Kustomize/Helm, progressive delivery, rollbacks | GitHub + Argo CD multi-environment Kubernetes delivery loop | Pending |
 | **14** | Monitoring, Logging & Observability | Prometheus/PromQL, Grafana, Alertmanager, ELK, Loki, OTel, Jaeger, SLIs/SLOs | Unified metrics, logs, tracing, and SLO alerting platform | Pending |
 | **15** | DevSecOps & Supply Chain Security | SAST/DAST/SCA, Trivy, Checkov, Vault, SBOM, Cosign, Policy as Code | Hardened end-to-end DevSecOps pipeline & runtime security gates | Pending |
@@ -259,8 +259,8 @@ Mastering Phase 01 converts infrastructure from a black box into a transparent, 
 
 # Table of Contents
 
-> **Edition:** 1.0-draft (In Progress — Phase 11 of 20)  
-> **Completed Phases:** 11 / 20  
+> **Edition:** 1.0-draft (In Progress — Phase 12 of 20)  
+> **Completed Phases:** 12 / 20  
 > **Last Updated:** 2026-12-23  
 > **Final Consolidated PDF Target:** `Modern_DevOps_Software_AI_Engineering_Complete_Guide.pdf` (NOT YET BUILT — pending Phase 20)
 
@@ -749,6 +749,18 @@ Mastering Phase 01 converts infrastructure from a black box into a transparent, 
   - [11.6 Practical Exercises (Section H)](#116-practical-exercises-section-h)
   - [11.7 Interview Preparation (Section I)](#117-interview-preparation-section-i)
 - [Phase 11 Summary, Checkpoints, and Handoff to Phase 12](#phase-11-summary-checkpoints-and-handoff-to-phase-12)
+- [Phase 12 — Kubernetes and Advanced Container Orchestration](#phase-12-kubernetes-and-advanced-container-orchestration)
+  - [12.1 Architecture: Control Plane & Worker Nodes (Topics 1–9)](#121-architecture-control-plane-worker-nodes-topics-19)
+  - [12.2 Workloads, Config, Storage & Networking (Topics 10–24)](#122-workloads-config-storage-networking-topics-1024)
+- [Phase 12 (Part 2) — Scaling, Helm 4, Security, Delivery Strategies, EKS & Troubleshooting](#phase-12-part-2-scaling-helm-4-security-delivery-strategies-eks-troubleshooting)
+  - [12.3 Autoscaling, Scheduling & Availability (Topics 25–26, 30–31)](#123-autoscaling-scheduling-availability-topics-2526-3031)
+  - [12.4 Helm 4, RBAC, NetworkPolicies & Pod Security (Topics 27–29, 35–36)](#124-helm-4-rbac-networkpolicies-pod-security-topics-2729-3536)
+  - [12.5 Rollout Strategies & Troubleshooting (Topics 32–34, 36)](#125-rollout-strategies-troubleshooting-topics-3234-36)
+- [Phase 12 (Part 3) — Industry Project 12: Spring Boot Microservices on Amazon EKS (`projects/phase-12-kubernetes-eks/`)](#phase-12-part-3-industry-project-12-spring-boot-microservices-on-amazon-eks-projectsphase-12-kubernetes-eks)
+- [Phase 12 (Part 4) — Exercises and Interview Preparation](#phase-12-part-4-exercises-and-interview-preparation)
+  - [12.6 Practical Exercises (Section H)](#126-practical-exercises-section-h)
+  - [12.7 Interview Preparation (Section I)](#127-interview-preparation-section-i)
+- [Phase 12 Summary, Checkpoints, and Handoff to Phase 13](#phase-12-summary-checkpoints-and-handoff-to-phase-13)
 - [Appendix A — Glossary of Terms](#appendix-a-glossary-of-terms)
 - [Appendix B — Official Documentation and References](#appendix-b-official-documentation-and-references)
   - [Phase 01 — Linux Administration & OS Fundamentals](#phase-01-linux-administration-os-fundamentals)
@@ -762,6 +774,7 @@ Mastering Phase 01 converts infrastructure from a black box into a transparent, 
   - [Phase 09 — Docker & Container Engineering](#phase-09-docker-container-engineering)
   - [Phase 10 — Terraform & Infrastructure as Code](#phase-10-terraform-infrastructure-as-code)
   - [Phase 11 — AWS Cloud Engineering](#phase-11-aws-cloud-engineering-1)
+  - [Phase 12 — Kubernetes & Amazon EKS](#phase-12-kubernetes-amazon-eks)
 
 
 ---
@@ -6084,11 +6097,148 @@ Reply **`CONTINUE TO PHASE 12`** when ready.
 
 ---
 
+<!-- SOURCE: chapters/phase_12_kubernetes/01_part1_architecture_workloads_gateway.md -->
+
+# Phase 12 — Kubernetes and Advanced Container Orchestration
+
+> **Verified Phase 12 Baseline (December 2026):**  
+> **Kubernetes:** **`v1.38`** (*"The Lotus of the Heart"*, Dec 16, 2026 — stable Pod-level resources & in-place resizing, `kuberc`, DRA!)  
+> **Amazon EKS:** **`1.37`** (standard support: `1.37`, `1.36`, `1.35`; `<= 1.34` incurs `$0.60/hr` extended support!)  
+> **Helm:** **Helm `4`** (Helm 3 security EOL **Feb 10, 2027**!)  
+> **Traffic Routing:** **Kubernetes Gateway API** (`Gateway`, `HTTPRoute`) — **community `kubernetes/ingress-nginx` retired March 2026!**  
+> **Companion Project:** `projects/phase-12-kubernetes-eks/`
+
+---
+
+## 12.1 Architecture: Control Plane & Worker Nodes (Topics 1–9)
+
+```mermaid
+flowchart TB
+    subgraph CP["Control Plane (Managed by AWS in EKS)"]
+        API["kube-apiserver (REST / AuthN / AuthZ / Admission)"]
+        ETCD[("etcd (Raft KV Cluster State)")]
+        SCH["kube-scheduler (Affinity / Taints / Topology)"]
+        CM["kube-controller-manager (Reconcile Loops)"]
+        API <--> ETCD
+        SCH --> API
+        CM --> API
+    end
+
+    subgraph WN["Worker Nodes (EC2 / Karpenter / Bottlerocket)"]
+        KLT["kubelet (runs Pods via containerd)"]
+        KPX["kube-proxy / Cilium eBPF (Service VIP routing)"]
+        POD["Pods (App + Sidecars, Namespaces + cgroups v2)"]
+        KLT --> POD
+        KPX --> POD
+    end
+
+    API <--> KLT
+    API <--> KPX
+```
+
+- Every write passes through **`kube-apiserver`** → **AuthN → AuthZ (RBAC) → Mutating/Validating Admission (Pod Security Admission!)** → persisted in **`etcd`**. Controllers continuously reconcile **actual state** toward **desired state**!
+
+## 12.2 Workloads, Config, Storage & Networking (Topics 10–24)
+
+- **Core Workloads:** `Pod` (smallest unit) → `ReplicaSet` → **`Deployment`** (stateless rolling updates) | **`StatefulSet`** (stable DNS + PVC per pod for Kafka/PostgreSQL!) | **`DaemonSet`** (1 pod/node: log collectors, CNI, GPU exporter!) | **`Job` / `CronJob`** (batch & ML training/backups!).
+- **Config & Secrets:** `ConfigMap` (non-secret) vs. `Secret` (**base64 encoded, NOT encrypted unless KMS envelope encryption enabled!** — prefer External Secrets Operator + AWS Secrets Manager/Vault in Phase 15!).
+- **Storage:** `StorageClass` (`ebs.csi.aws.com`, `gp3`!) → `PersistentVolumeClaim (PVC)` → dynamically provisioned `PersistentVolume (PV)`.
+- **Services:** `ClusterIP` (internal), `NodePort` (rarely prod), `LoadBalancer` (provisions NLB/ALB), Headless (`clusterIP: None` for StatefulSets).
+- **Ingress → Gateway API (CRITICAL 2026 Shift):** Community **`kubernetes/ingress-nginx` reached EOL in March 2026** (no security patches!). For all new clusters, adopt **Gateway API (`GatewayClass` → `Gateway` → `HTTPRoute`)** backed by Envoy Gateway, Cilium, Traefik, or AWS Gateway API Controller.
+- **Health Probes:** **`startupProbe`** (slow JVM/LLM cold boot!) + **`readinessProbe`** (traffic gating—*never* kill a pod just because DB blipped!) + **`livenessProbe`** (restarts wedged deadlocks only!).
+
+---
+
+<!-- SOURCE: chapters/phase_12_kubernetes/02_part2_scaling_helm_security_eks.md -->
+
+# Phase 12 (Part 2) — Scaling, Helm 4, Security, Delivery Strategies, EKS & Troubleshooting
+
+## 12.3 Autoscaling, Scheduling & Availability (Topics 25–26, 30–31)
+
+- **HPA** (scales replicas on CPU/memory/custom PromQL/queue depth!) + **VPA** (right-sizes CPU/mem requests — aided by K8s `1.38` stable **in-place pod resizing**!).
+- **Cluster Autoscaler vs. Karpenter (EKS):** **Karpenter** provisions right-sized EC2/Spot/Graviton/GPU nodes directly in seconds bypassing slow ASG node groups!
+- **Scheduling:** `affinity`/`podAntiAffinity` (spread replicas across AZs!), `topologySpreadConstraints`, `taints`/`tolerations` (dedicate GPU nodes strictly to AI pods!).
+- **PodDisruptionBudget (`PDB`):** `minAvailable: 1` (or `maxUnavailable: 1`) prevents node drains from dropping 100% of replicas simultaneously!
+
+## 12.4 Helm 4, RBAC, NetworkPolicies & Pod Security (Topics 27–29, 35–36)
+
+- **Helm 4** (Helm 3 security EOL **Feb 10, 2027**!): WASM plugins, `slog` logging, OCI chart registries.
+- **RBAC:** Least-privilege `Role`/`RoleBinding` (namespaced!) over `ClusterRole`; dedicated `ServiceAccount` per app (`automountServiceAccountToken: false` when K8s API isn't needed!).
+- **NetworkPolicies:** Kubernetes is flat allow-all by default! Apply **default-deny ingress/egress** per namespace, allowing only DNS (UDP/TCP 53), Gateway ingress, and DB/Kafka egress!
+- **Pod Security Standards (`restricted`):** Enforce `runAsNonRoot: true`, `allowPrivilegeEscalation: false`, `readOnlyRootFilesystem: true`, `capabilities: { drop: ["ALL"] }`, `seccompProfile: { type: RuntimeDefault }`.
+- **Amazon EKS `1.37` Architecture:** Managed control plane across 3 AZs, **VPC CNI** (1 VPC IP/pod → remember Phase 02 `/20` subnets!), **EKS Pod Identity** (simpler successor to IRSA for pod IAM roles!), **CoreDNS**, **EBS CSI driver**, and **stay within standard support (`1.35–1.37`) to avoid `$0.60/hr` extended-support fees!**
+
+## 12.5 Rollout Strategies & Troubleshooting (Topics 32–34, 36)
+
+- **RollingUpdate** (`maxUnavailable: 0, maxSurge: 1` zero downtime) | **Blue-Green** (instant cutover/rollback, 2× compute) | **Canary** (5% → 25% → 100% traffic via Gateway API / Argo Rollouts — Phase 13!).
+
+| Symptom | Usual Root Cause | First Command |
+| :--- | :--- | :--- |
+| **`CrashLoopBackOff`** | App exception or exit `137` OOM | `kubectl logs <pod> --previous` + `describe pod` |
+| **`ImagePullBackOff`** | Bad digest, missing ECR auth/pull secret, arch mismatch | `kubectl describe pod <pod>` |
+| **`Pending`** | Insufficient CPU/RAM/GPU, PVC unbound, taint mismatch | `kubectl describe pod <pod>` (Events!) |
+| **`502` / `503` on Service** | Selector mismatch or failing `readinessProbe` | `kubectl get endpointslice -l kubernetes.io/service-name=<svc>` |
+| **External API slow (~5s)** | `ndots:5` DNS search-domain amplification | Tune `dnsConfig.options` (`ndots: "2"`) |
+
+---
+
+<!-- SOURCE: chapters/phase_12_kubernetes/03_project_12_kubernetes_eks.md -->
+
+# Phase 12 (Part 3) — Industry Project 12: Spring Boot Microservices on Amazon EKS (`projects/phase-12-kubernetes-eks/`)
+
+```mermaid
+flowchart LR
+    GW["Gateway API (HTTPRoute / TLS 1.3)"] --> SVC["ClusterIP Service (order-service:8081)"]
+    SVC --> DEP["Deployment (non-root 10001, readOnlyRootFS, drop ALL, startup/readiness/liveness)"]
+    HPA["HPA (2..10 replicas)"] -.-> DEP
+    PDB["PDB (minAvailable: 1)"] -.-> DEP
+    NP["NetworkPolicy (default-deny + allow GW & PG/Kafka)"] --- DEP
+    DEP --> RDS["RDS PG18 Multi-AZ (EKS Pod Identity)"]
+```
+
+- **Helm Chart (`charts/order-service/`):** `Chart.yaml`, `values.yaml`, `templates/{deployment,service,hpa,pdb,networkpolicy,httproute,serviceaccount}.yaml` — compliant with **PSS `restricted`**, **Gateway API** (zero retired `ingress-nginx` annotations!), and **Kubernetes `1.38` / EKS `1.37`**.
+- **Run Check:** `python scripts/validate_k8s_chart.py`; on a live cluster with Helm 4: `helm lint charts/order-service && helm template order-service charts/order-service`.
+
+---
+
+<!-- SOURCE: chapters/phase_12_kubernetes/04_exercises_and_interviews.md -->
+
+# Phase 12 (Part 4) — Exercises and Interview Preparation
+
+## 12.6 Practical Exercises (Section H)
+- **Beginner:** (1) Deploy `order-service` on `kind`/`minikube`/`k3s` and inspect `kubectl describe`; (2) compare `startupProbe`/`readinessProbe`/`livenessProbe`; (3) test `ConfigMap` vs `Secret`; (4) trigger `CrashLoopBackOff` and inspect `--previous` logs.
+- **Intermediate:** (5) Render `charts/order-service` with `helm template` and validate via `kubeconform -strict`; (6) prove default-deny `NetworkPolicy` blocks unauthorized pod curls; (7) test `HPA` scaling under synthetic load; (8) write a `PDB` and run `kubectl drain --ignore-daemonsets`.
+- **Advanced:** (9) Migrate a legacy `ingress-nginx` manifest to **Gateway API `HTTPRoute`**; (10) test **EKS Pod Identity** reading an AWS secret with zero static keys; (11) verify `restricted` PSS namespace label rejects privileged pods; (12) architect Karpenter `NodePool` mixing Spot/On-Demand + Graviton + GPU tainted nodes!
+
+## 12.7 Interview Preparation (Section I)
+1. **Why shouldn't `livenessProbe` hit the database?** A brief DB blip causes Kubernetes to kill *every* app pod simultaneously (retry storm!). Keep DB checks in **`readinessProbe`** (removes pod from Service endpoints safely) and keep `livenessProbe` strictly process-local!
+2. **Why is `ingress-nginx` no longer recommended for new clusters?** Community `kubernetes/ingress-nginx` retired in **March 2026** with zero further CVE patches. Standardize on **Gateway API** (`Gateway`, `HTTPRoute`).
+3. **Helm 3 vs Helm 4 status?** Helm 4 shipped late 2025 (WASM plugins, `slog`, OCI improvements); **Helm 3 security EOL is Feb 10, 2027**.
+4. **Why set `resources.requests` and `limits` carefully on JVM pods?** Scheduler places pods based on **`requests`**; cgroup v2 enforces **`limits.memory`** (OOM `137`). Avoid tight `limits.cpu` on latency-sensitive APIs if CFS/cgroup throttling causes p99 spikes!
+5. **EKS Pod Identity vs. IRSA?** Both grant per-pod IAM credentials via STS; **EKS Pod Identity** simplifies multi-cluster trust policies and eliminates per-cluster OIDC provider ARN boilerplate!
+6. **How does `etcd` failure impact running pods?** Existing pods keep serving traffic via `kubelet`/`kube-proxy`, **but no scheduling, scaling, secret updates, or mutations work** until `etcd` quorum is restored!
+7. **Why do EKS clusters need `/20` subnets?** AWS **VPC CNI** assigns every pod a real VPC ENI IP address; small `/24` subnets exhaust IPs rapidly!
+8. **How does `readOnlyRootFilesystem: true` + `drop: [ALL]` + `Seccomp RuntimeDefault` protect clusters?** Blocks runtime tampering, SUID escalation, and unnecessary kernel syscalls—matching PSS `restricted`.
+
+---
+
+<!-- SOURCE: chapters/phase_12_kubernetes/05_phase12_summary_and_references.md -->
+
+# Phase 12 Summary, Checkpoints, and Handoff to Phase 13
+
+- **All 36 of 36 topics completed** (`Kubernetes v1.38`, `EKS 1.37`, `Helm 4`, **Gateway API** replacing retired `ingress-nginx`, Pod Identity, PSS `restricted`, HPA/PDB/NetworkPolicy).
+- **Project 12:** `projects/phase-12-kubernetes-eks/`.
+- **Handoff to Phase 13:** **Phase 13 — GitOps and Modern Deployment Engineering** closes the deployment loop with **Argo CD**, desired-vs-actual reconciliation, Kustomize/Helm, drift detection, and progressive delivery!
+
+Reply **`CONTINUE TO PHASE 13`** when ready.
+
+---
+
 <!-- SOURCE: appendices/01_glossary.md -->
 
 # Appendix A — Glossary of Terms
 
-*(Maintained progressively across all 20 phases. Entries below cover Front Matter through Phase 11.)*
+*(Maintained progressively across all 20 phases. Entries below cover Front Matter through Phase 12.)*
 
 | Term | Definition | Phase |
 | :--- | :--- | :---: |
@@ -6185,6 +6335,9 @@ Reply **`CONTINUE TO PHASE 12`** when ready.
 | **Confused Deputy (IAM)** | Attack where a service is tricked by another account into misusing a role; mitigated with `aws:SourceAccount`/`aws:SourceArn`. | 11 |
 | **IMDSv2** | Session-token-based EC2 Instance Metadata Service preventing SSRF credential theft (`http_tokens = "required"`). | 11 |
 | **S3 Gateway Endpoint** | Free VPC route keeping private-subnet S3 traffic inside AWS without NAT Gateway per-GB data fees. | 11 |
+| **Gateway API** | Modern Kubernetes traffic-routing standard (`Gateway`, `HTTPRoute`) superseding classic Ingress and retired `kubernetes/ingress-nginx` (EOL Mar 2026). | 12 |
+| **Karpenter** | High-speed Kubernetes node autoscaler provisioning right-sized EC2/Spot/Graviton/GPU nodes directly. | 12 |
+| **PSS (`restricted`)** | Pod Security Standards strictest profile enforcing non-root, `readOnlyRootFilesystem`, dropped capabilities, and `RuntimeDefault` seccomp. | 12 |
 
 ---
 
@@ -6288,3 +6441,10 @@ Reply **`CONTINUE TO PHASE 12`** when ready.
 
 - **AWS Well-Architected & IAM Docs (`validate-policy`, `PassRole`):** https://docs.aws.amazon.com/IAM/latest/UserGuide/
 - **AWS VPC, ALB/NLB, RDS Multi-AZ, ECS/EKS, KMS & Secrets Manager:** https://docs.aws.amazon.com/
+
+## Phase 12 — Kubernetes & Amazon EKS
+
+- **Kubernetes `v1.38` Docs:** https://kubernetes.io/docs/
+- **Amazon EKS `1.37` Lifecycle & Pod Identity:** https://docs.aws.amazon.com/eks/
+- **Helm 4 Docs (Helm 3 security EOL Feb 10, 2027):** https://helm.sh/docs/
+- **Kubernetes Gateway API & `ingress-nginx` Retirement Notice:** https://gateway-api.sigs.k8s.io/ | https://kubernetes.io/blog/

@@ -7,8 +7,8 @@
 
 | Field | Value |
 | :--- | :--- |
-| **Current Phase Completed** | Phase 11 — AWS Cloud Engineering *(completed & offline-checked; Phases 01–11 consolidated)* |
-| **Next Phase** | Phase 12 — Kubernetes and Advanced Container Orchestration (`CONTINUE TO PHASE 12`) |
+| **Current Phase Completed** | Phase 12 — Kubernetes and Advanced Container Orchestration *(completed & offline-checked; Phases 01–12 consolidated)* |
+| **Next Phase** | Phase 13 — GitOps and Modern Deployment Engineering (`CONTINUE TO PHASE 13`) |
 | **Consolidated Master Markdown** | `book/master/Modern_DevOps_Software_AI_Engineering_Master.md` |
 | **Live Table of Contents** | `book/master/TOC_AND_INDEX.md` |
 | **State Registry** | `book/BOOK_STATE.json` |
@@ -34,7 +34,8 @@ C:\Data\DevOps\
 │   │   ├── phase_08_jenkins\
 │   │   ├── phase_09_docker\
 │   │   ├── phase_10_terraform\
-│   │   └── phase_11_aws\
+│   │   ├── phase_11_aws\
+│   │   └── phase_12_kubernetes\
 │   ├── appendices\
 │   │   ├── 01_glossary.md
 │   │   └── 02_references.md
@@ -55,7 +56,8 @@ C:\Data\DevOps\
     ├── phase-08-jenkins-enterprise\
     ├── phase-09-docker-stack\
     ├── phase-10-terraform-aws\
-    └── phase-11-aws-ha-fullstack\
+    ├── phase-11-aws-ha-fullstack\
+    └── phase-12-kubernetes-eks\
 ```
 
 ## How to Rebuild the Consolidated Master Document

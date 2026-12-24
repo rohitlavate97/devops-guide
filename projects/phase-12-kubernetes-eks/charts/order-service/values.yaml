@@ -1,0 +1,49 @@
+replicaCount: 2
+
+image:
+  repository: ghcr.io/nexusflow/order-service
+  # Always pin immutable digest in production!
+  tag: "sha-replace-me"
+  digest: ""
+  pullPolicy: IfNotPresent
+
+service:
+  port: 8081
+
+gateway:
+  enabled: true
+  parentGatewayName: nexusflow-edge
+  parentGatewayNamespace: gateway-system
+  hostname: api.nexusflow.example
+  pathPrefix: /api/v1/orders
+
+resources:
+  requests:
+    cpu: 250m
+    memory: 512Mi
+  limits:
+    memory: 768Mi
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 70
+
+pdb:
+  enabled: true
+  minAvailable: 1
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  runAsGroup: 10001
+  fsGroup: 10001
+  seccompProfile:
+    type: RuntimeDefault
+
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: ["ALL"]
