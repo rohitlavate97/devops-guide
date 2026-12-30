@@ -16,7 +16,7 @@ python/	Folder    containing Layer code
 structure of the zip file:
 utils_layer.zip
 │
-└── python/
+└── python/        --> Mandatory folder name for Lambda Layer, if we want to be support for python relaated runtime environments and place python files in it.
     └── utils.py
 
     
