@@ -1,0 +1,22 @@
+{
+  "shipment_id": "SHP-A1B2C3D4",
+  "tracking_number": "TRK1234567890",
+  "origin_warehouse": "WH-BLR-01",
+  "origin_city": "Bangalore",
+  "destination_city": "Pune",
+  "driver": {
+    "driver_id": "DRV-101",
+    "driver_name": "Raju Yadav"
+  },
+  "vehicle_type": "Truck-14ft",
+  "package": {
+    "type": "Electronics",
+    "weight_kg": 7.5,
+    "quantity": 3
+  },
+  "shipment_status": "DELIVERED",
+  "shipment_priority": "EXPRESS",
+  "dispatched_at": "2026-03-19T06:00:00+00:00",
+  "expected_delivery_at": "2026-03-20T06:00:00+00:00",
+  "status_updated_at": "2026-03-20T03:30:00+00:00"
+}
