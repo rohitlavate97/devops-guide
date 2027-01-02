@@ -1,0 +1,122 @@
+[
+  {
+    "txn_id": "BK001",
+    "customer_name": "Aarav Mehta",
+    "product": "Samsung Galaxy S24",
+    "category": "Electronics",
+    "quantity": 1,
+    "unit_price": 79999,
+    "total_amount": 79999,
+    "txn_date": "2025-01-05",
+    "city": "Bangalore",
+    "payment_mode": "Credit Card"
+  },
+  {
+    "txn_id": "BK002",
+    "customer_name": "Ishita Verma",
+    "product": "Nike Air Max",
+    "category": "Footwear",
+    "quantity": 2,
+    "unit_price": 12999,
+    "total_amount": 25998,
+    "txn_date": "2025-01-06",
+    "city": "Hyderabad",
+    "payment_mode": "UPI"
+  },
+  {
+    "txn_id": "BK003",
+    "customer_name": "Kabir Rajput",
+    "product": "LG 43\" Smart TV",
+    "category": "Electronics",
+    "quantity": 1,
+    "unit_price": 35999,
+    "total_amount": 35999,
+    "txn_date": "2025-01-07",
+    "city": "Pune",
+    "payment_mode": "EMI"
+  },
+  {
+    "txn_id": "BK004",
+    "customer_name": "Diya Nair",
+    "product": "Prestige Cooker 5L",
+    "category": "Home & Kitchen",
+    "quantity": 1,
+    "unit_price": 3200,
+    "total_amount": 3200,
+    "txn_date": "2025-01-08",
+    "city": "Mumbai",
+    "payment_mode": "Debit Card"
+  },
+  {
+    "txn_id": "BK005",
+    "customer_name": "Reyansh Gupta",
+    "product": "Levi's Denim Jacket",
+    "category": "Clothing",
+    "quantity": 1,
+    "unit_price": 5499,
+    "total_amount": 5499,
+    "txn_date": "2025-01-09",
+    "city": "Noida",
+    "payment_mode": "UPI"
+  },
+  {
+    "txn_id": "BK006",
+    "customer_name": "Anvi Sharma",
+    "product": "Apple AirPods Pro",
+    "category": "Electronics",
+    "quantity": 1,
+    "unit_price": 24999,
+    "total_amount": 24999,
+    "txn_date": "2025-01-10",
+    "city": "Delhi",
+    "payment_mode": "Credit Card"
+  },
+  {
+    "txn_id": "BK007",
+    "customer_name": "Vihaan Iyer",
+    "product": "Adidas Ultraboost",
+    "category": "Footwear",
+    "quantity": 1,
+    "unit_price": 13999,
+    "total_amount": 13999,
+    "txn_date": "2025-01-11",
+    "city": "Bangalore",
+    "payment_mode": "UPI"
+  },
+  {
+    "txn_id": "BK008",
+    "customer_name": "Sara Khan",
+    "product": "Bajaj Mixer Grinder",
+    "category": "Home & Kitchen",
+    "quantity": 1,
+    "unit_price": 4500,
+    "total_amount": 4500,
+    "txn_date": "2025-01-12",
+    "city": "Mumbai",
+    "payment_mode": "Cash"
+  },
+  {
+    "txn_id": "BK009",
+    "customer_name": "Arjun Reddy",
+    "product": "Raymond Blazer",
+    "category": "Clothing",
+    "quantity": 1,
+    "unit_price": 12500,
+    "total_amount": 12500,
+    "txn_date": "2025-01-13",
+    "city": "Hyderabad",
+    "payment_mode": "Credit Card"
+  },
+  {
+    "txn_id": "BK010",
+    "customer_name": "Myra Desai",
+    "product": "OnePlus Nord CE4",
+    "category": "Electronics",
+    "quantity": 1,
+    "unit_price": 24999,
+    "total_amount": 24999,
+    "txn_date": "2025-01-14",
+    "city": "Ahmedabad",
+    "payment_mode": "UPI"
+  }
+]

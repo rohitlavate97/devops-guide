@@ -1,0 +1,922 @@
+[
+  {
+    "employee_id": 1001,
+    "name": "Aarav Sharma",
+    "email": "aarav.sharma@example.com",
+    "department": "Engineering",
+    "designation": "Software Engineer",
+    "joining_date": "2021-04-12",
+    "is_active": true,
+    "skills": [
+      "Java",
+      "Spring Boot",
+      "SQL"
+    ],
+    "address": {
+      "street": "12 MG Road",
+      "city": "Pune",
+      "state": "Maharashtra",
+      "postal_code": "411001",
+      "country": "India"
+    },
+    "compensation": {
+      "salary": 950000,
+      "currency": "INR",
+      "bonus": 75000
+    },
+    "manager": {
+      "manager_id": 2001,
+      "manager_name": "Neha Kulkarni",
+      "manager_email": "neha.kulkarni@example.com"
+    },
+    "performance": {
+      "rating": 4.5,
+      "review_year": 2026,
+      "goals_met": true
+    }
+  },
+  {
+    "employee_id": 1002,
+    "name": "Priya Patel",
+    "email": "priya.patel@example.com",
+    "department": "Data Engineering",
+    "designation": "Data Engineer",
+    "joining_date": "2020-08-03",
+    "is_active": true,
+    "skills": [
+      "Python",
+      "PySpark",
+      "AWS Glue"
+    ],
+    "address": {
+      "street": "44 Baner Road",
+      "city": "Pune",
+      "state": "Maharashtra",
+      "postal_code": "411045",
+      "country": "India"
+    },
+    "compensation": {
+      "salary": 1200000,
+      "currency": "INR",
+      "bonus": 100000
+    },
+    "manager": {
+      "manager_id": 2002,
+      "manager_name": "Rahul Deshmukh",
+      "manager_email": "rahul.deshmukh@example.com"
+    },
+    "performance": {
+      "rating": 4.8,
+      "review_year": 2026,
+      "goals_met": true
+    }
+  },
+  {
+    "employee_id": 1003,
+    "name": "Rohan Mehta",
+    "email": "rohan.mehta@example.com",
+    "department": "Human Resources",
+    "designation": "HR Specialist",
+    "joining_date": "2022-01-17",
+    "is_active": true,
+    "skills": [
+      "Recruitment",
+      "Employee Relations",
+      "HRIS"
+    ],
+    "address": {
+      "street": "8 Residency Road",
+      "city": "Bengaluru",
+      "state": "Karnataka",
+      "postal_code": "560025",
+      "country": "India"
+    },
+    "compensation": {
+      "salary": 700000,
+      "currency": "INR",
+      "bonus": 40000
+    },
+    "manager": {
+      "manager_id": 2003,
+      "manager_name": "Ananya Rao",
+      "manager_email": "ananya.rao@example.com"
+    },
+    "performance": {
+      "rating": 3.9,
+      "review_year": 2026,
+      "goals_met": true
+    }
+  },
+  {
+    "employee_id": 1004,
+    "name": "Sneha Iyer",
+    "email": "sneha.iyer@example.com",
+    "department": "Finance",
+    "designation": "Financial Analyst",
+    "joining_date": "2019-11-25",
+    "is_active": true,
+    "skills": [
+      "Excel",
+      "Financial Modelling",
+      "SQL"
+    ],
+    "address": {
+      "street": "21 Anna Salai",
+      "city": "Chennai",
+      "state": "Tamil Nadu",
+      "postal_code": "600002",
+      "country": "India"
+    },
+    "compensation": {
+      "salary": 1100000,
+      "currency": "INR",
+      "bonus": 90000
+    },
+    "manager": {
+      "manager_id": 2004,
+      "manager_name": "Vikram Nair",
+      "manager_email": "vikram.nair@example.com"
+    },
+    "performance": {
+      "rating": 4.2,
+      "review_year": 2026,
+      "goals_met": true
+    }
+  },
+  {
+    "employee_id": 1005,
+    "name": "Kabir Singh",
+    "email": "kabir.singh@example.com",
+    "department": "Sales",
+    "designation": "Account Executive",
+    "joining_date": "2023-06-05",
+    "is_active": true,
+    "skills": [
+      "Negotiation",
+      "CRM",
+      "Communication"
+    ],
+    "address": {
+      "street": "17 Sector 18",
+      "city": "Noida",
+      "state": "Uttar Pradesh",
+      "postal_code": "201301",
+      "country": "India"
+    },
+    "compensation": {
+      "salary": 800000,
+      "currency": "INR",
+      "bonus": 120000
+    },
+    "manager": {
+      "manager_id": 2005,
+      "manager_name": "Meera Joshi",
+      "manager_email": "meera.joshi@example.com"
+    },
+    "performance": {
+      "rating": 4.0,
+      "review_year": 2026,
+      "goals_met": false
+    }
+  },
+  {
+    "employee_id": 1006,
+    "name": "Ishita Verma",
+    "email": "ishita.verma@example.com",
+    "department": "Engineering",
+    "designation": "Software Engineer",
+    "joining_date": "2018-01-01",
+    "is_active": false,
+    "skills": [
+      "Java",
+      "Spring Boot",
+      "Git",
+      "Communication"
+    ],
+    "address": {
+      "street": "10 Main Street",
+      "city": "Mumbai",
+      "state": "Maharashtra",
+      "postal_code": "400001",
+      "country": "India"
+    },
+    "compensation": {
+      "salary": 600000,
+      "currency": "INR",
+      "bonus": 30000
+    },
+    "manager": {
+      "manager_id": 2001,
+      "manager_name": "Neha Kulkarni",
+      "manager_email": "neha.kulkarni@example.com"
+    },
+    "performance": {
+      "rating": 3.2,
+      "review_year": 2026,
+      "goals_met": false
+    }
+  },
+  {
+    "employee_id": 1007,
+    "name": "Aditya Reddy",
+    "email": "aditya.reddy@example.com",
+    "department": "Data Engineering",
+    "designation": "Data Engineer",
+    "joining_date": "2019-02-02",
+    "is_active": true,
+    "skills": [
+      "Python",
+      "PySpark",
+      "AWS Glue",
+      "Problem Solving"
+    ],
+    "address": {
+      "street": "11 Main Street",
+      "city": "Hyderabad",
+      "state": "Telangana",
+      "postal_code": "500001",
+      "country": "India"
+    },
+    "compensation": {
+      "salary": 645000,
+      "currency": "INR",
+      "bonus": 35000
+    },
+    "manager": {
+      "manager_id": 2002,
+      "manager_name": "Rahul Deshmukh",
+      "manager_email": "rahul.deshmukh@example.com"
+    },
+    "performance": {
+      "rating": 3.3,
+      "review_year": 2026,
+      "goals_met": true
+    }
+  },
+  {
+    "employee_id": 1008,
+    "name": "Kavya Shah",
+    "email": "kavya.shah@example.com",
+    "department": "Quality Assurance",
+    "designation": "QA Engineer",
+    "joining_date": "2020-03-03",
+    "is_active": true,
+    "skills": [
+      "Selenium",
+      "Java",
+      "API Testing",
+      "Communication"
+    ],
+    "address": {
+      "street": "12 Main Street",
+      "city": "Delhi",
+      "state": "Delhi",
+      "postal_code": "110001",
+      "country": "India"
+    },
+    "compensation": {
+      "salary": 690000,
+      "currency": "INR",
+      "bonus": 40000
+    },
+    "manager": {
+      "manager_id": 2003,
+      "manager_name": "Ananya Rao",
+      "manager_email": "ananya.rao@example.com"
+    },
+    "performance": {
+      "rating": 3.4,
+      "review_year": 2026,
+      "goals_met": true
+    }
+  },
+  {
+    "employee_id": 1009,
+    "name": "Arjun Khan",
+    "email": "arjun.khan@example.com",
+    "department": "Marketing",
+    "designation": "Marketing Specialist",
+    "joining_date": "2021-04-04",
+    "is_active": true,
+    "skills": [
+      "SEO",
+      "Analytics",
+      "Content",
+      "Problem Solving"
+    ],
+    "address": {
+      "street": "13 Main Street",
+      "city": "Kolkata",
+      "state": "West Bengal",
+      "postal_code": "700001",
+      "country": "India"
+    },
+    "compensation": {
+      "salary": 735000,
+      "currency": "INR",
+      "bonus": 45000
+    },
+    "manager": {
+      "manager_id": 2004,
+      "manager_name": "Vikram Nair",
+      "manager_email": "vikram.nair@example.com"
+    },
+    "performance": {
+      "rating": 3.5,
+      "review_year": 2026,
+      "goals_met": true
+    }
+  },
+  {
+    "employee_id": 1010,
+    "name": "Diya Nair",
+    "email": "diya.nair@example.com",
+    "department": "Operations",
+    "designation": "Operations Analyst",
+    "joining_date": "2022-05-05",
+    "is_active": true,
+    "skills": [
+      "Excel",
+      "Process Improvement",
+      "SQL",
+      "Communication"
+    ],
+    "address": {
+      "street": "14 Main Street",
+      "city": "Jaipur",
+      "state": "Rajasthan",
+      "postal_code": "302001",
+      "country": "India"
+    },
+    "compensation": {
+      "salary": 780000,
+      "currency": "INR",
+      "bonus": 50000
+    },
+    "manager": {
+      "manager_id": 2005,
+      "manager_name": "Meera Joshi",
+      "manager_email": "meera.joshi@example.com"
+    },
+    "performance": {
+      "rating": 3.6,
+      "review_year": 2026,
+      "goals_met": false
+    }
+  },
+  {
+    "employee_id": 1011,
+    "name": "Manav Ghosh",
+    "email": "manav.ghosh@example.com",
+    "department": "Engineering",
+    "designation": "Software Engineer",
+    "joining_date": "2023-06-06",
+    "is_active": true,
+    "skills": [
+      "Java",
+      "Spring Boot",
+      "Git",
+      "Problem Solving"
+    ],
+    "address": {
+      "street": "15 Main Street",
+      "city": "Pune",
+      "state": "Maharashtra",
+      "postal_code": "411001",
+      "country": "India"
+    },
+    "compensation": {
+      "salary": 825000,
+      "currency": "INR",
+      "bonus": 55000
+    },
+    "manager": {
+      "manager_id": 2001,
+      "manager_name": "Neha Kulkarni",
+      "manager_email": "neha.kulkarni@example.com"
+    },
+    "performance": {
+      "rating": 3.7,
+      "review_year": 2026,
+      "goals_met": true
+    }
+  },
+  {
+    "employee_id": 1012,
+    "name": "Anika Rao",
+    "email": "anika.rao@example.com",
+    "department": "Data Engineering",
+    "designation": "Data Engineer",
+    "joining_date": "2024-07-07",
+    "is_active": true,
+    "skills": [
+      "Python",
+      "PySpark",
+      "AWS Glue",
+      "Communication"
+    ],
+    "address": {
+      "street": "16 Main Street",
+      "city": "Bengaluru",
+      "state": "Karnataka",
+      "postal_code": "560001",
+      "country": "India"
+    },
+    "compensation": {
+      "salary": 870000,
+      "currency": "INR",
+      "bonus": 60000
+    },
+    "manager": {
+      "manager_id": 2002,
+      "manager_name": "Rahul Deshmukh",
+      "manager_email": "rahul.deshmukh@example.com"
+    },
+    "performance": {
+      "rating": 3.8,
+      "review_year": 2026,
+      "goals_met": true
+    }
+  },
+  {
+    "employee_id": 1013,
+    "name": "Vivaan Bose",
+    "email": "vivaan.bose@example.com",
+    "department": "Quality Assurance",
+    "designation": "QA Engineer",
+    "joining_date": "2025-08-08",
+    "is_active": false,
+    "skills": [
+      "Selenium",
+      "Java",
+      "API Testing",
+      "Problem Solving"
+    ],
+    "address": {
+      "street": "17 Main Street",
+      "city": "Mumbai",
+      "state": "Maharashtra",
+      "postal_code": "400001",
+      "country": "India"
+    },
+    "compensation": {
+      "salary": 915000,
+      "currency": "INR",
+      "bonus": 65000
+    },
+    "manager": {
+      "manager_id": 2003,
+      "manager_name": "Ananya Rao",
+      "manager_email": "ananya.rao@example.com"
+    },
+    "performance": {
+      "rating": 3.9,
+      "review_year": 2026,
+      "goals_met": true
+    }
+  },
+  {
+    "employee_id": 1014,
+    "name": "Aditi Jain",
+    "email": "aditi.jain@example.com",
+    "department": "Marketing",
+    "designation": "Marketing Specialist",
+    "joining_date": "2018-09-09",
+    "is_active": true,
+    "skills": [
+      "SEO",
+      "Analytics",
+      "Content",
+      "Communication"
+    ],
+    "address": {
+      "street": "18 Main Street",
+      "city": "Hyderabad",
+      "state": "Telangana",
+      "postal_code": "500001",
+      "country": "India"
+    },
+    "compensation": {
+      "salary": 960000,
+      "currency": "INR",
+      "bonus": 70000
+    },
+    "manager": {
+      "manager_id": 2004,
+      "manager_name": "Vikram Nair",
+      "manager_email": "vikram.nair@example.com"
+    },
+    "performance": {
+      "rating": 4.0,
+      "review_year": 2026,
+      "goals_met": false
+    }
+  },
+  {
+    "employee_id": 1015,
+    "name": "Kunal Das",
+    "email": "kunal.das@example.com",
+    "department": "Operations",
+    "designation": "Operations Analyst",
+    "joining_date": "2019-10-10",
+    "is_active": true,
+    "skills": [
+      "Excel",
+      "Process Improvement",
+      "SQL",
+      "Problem Solving"
+    ],
+    "address": {
+      "street": "19 Main Street",
+      "city": "Delhi",
+      "state": "Delhi",
+      "postal_code": "110001",
+      "country": "India"
+    },
+    "compensation": {
+      "salary": 1005000,
+      "currency": "INR",
+      "bonus": 75000
+    },
+    "manager": {
+      "manager_id": 2005,
+      "manager_name": "Meera Joshi",
+      "manager_email": "meera.joshi@example.com"
+    },
+    "performance": {
+      "rating": 4.1,
+      "review_year": 2026,
+      "goals_met": true
+    }
+  },
+  {
+    "employee_id": 1016,
+    "name": "Mehul Kapoor",
+    "email": "mehul.kapoor@example.com",
+    "department": "Engineering",
+    "designation": "Software Engineer",
+    "joining_date": "2020-11-11",
+    "is_active": true,
+    "skills": [
+      "Java",
+      "Spring Boot",
+      "Git",
+      "Communication"
+    ],
+    "address": {
+      "street": "20 Main Street",
+      "city": "Kolkata",
+      "state": "West Bengal",
+      "postal_code": "700001",
+      "country": "India"
+    },
+    "compensation": {
+      "salary": 1050000,
+      "currency": "INR",
+      "bonus": 80000
+    },
+    "manager": {
+      "manager_id": 2001,
+      "manager_name": "Neha Kulkarni",
+      "manager_email": "neha.kulkarni@example.com"
+    },
+    "performance": {
+      "rating": 4.2,
+      "review_year": 2026,
+      "goals_met": true
+    }
+  },
+  {
+    "employee_id": 1017,
+    "name": "Pooja Pillai",
+    "email": "pooja.pillai@example.com",
+    "department": "Data Engineering",
+    "designation": "Data Engineer",
+    "joining_date": "2021-12-12",
+    "is_active": true,
+    "skills": [
+      "Python",
+      "PySpark",
+      "AWS Glue",
+      "Problem Solving"
+    ],
+    "address": {
+      "street": "21 Main Street",
+      "city": "Jaipur",
+      "state": "Rajasthan",
+      "postal_code": "302001",
+      "country": "India"
+    },
+    "compensation": {
+      "salary": 1095000,
+      "currency": "INR",
+      "bonus": 85000
+    },
+    "manager": {
+      "manager_id": 2002,
+      "manager_name": "Rahul Deshmukh",
+      "manager_email": "rahul.deshmukh@example.com"
+    },
+    "performance": {
+      "rating": 4.3,
+      "review_year": 2026,
+      "goals_met": true
+    }
+  },
+  {
+    "employee_id": 1018,
+    "name": "Siddharth Malhotra",
+    "email": "siddharth.malhotra@example.com",
+    "department": "Quality Assurance",
+    "designation": "QA Engineer",
+    "joining_date": "2022-01-13",
+    "is_active": true,
+    "skills": [
+      "Selenium",
+      "Java",
+      "API Testing",
+      "Communication"
+    ],
+    "address": {
+      "street": "22 Main Street",
+      "city": "Pune",
+      "state": "Maharashtra",
+      "postal_code": "411001",
+      "country": "India"
+    },
+    "compensation": {
+      "salary": 1140000,
+      "currency": "INR",
+      "bonus": 90000
+    },
+    "manager": {
+      "manager_id": 2003,
+      "manager_name": "Ananya Rao",
+      "manager_email": "ananya.rao@example.com"
+    },
+    "performance": {
+      "rating": 4.4,
+      "review_year": 2026,
+      "goals_met": false
+    }
+  },
+  {
+    "employee_id": 1019,
+    "name": "Tanya Kulkarni",
+    "email": "tanya.kulkarni@example.com",
+    "department": "Marketing",
+    "designation": "Marketing Specialist",
+    "joining_date": "2023-02-14",
+    "is_active": true,
+    "skills": [
+      "SEO",
+      "Analytics",
+      "Content",
+      "Problem Solving"
+    ],
+    "address": {
+      "street": "23 Main Street",
+      "city": "Bengaluru",
+      "state": "Karnataka",
+      "postal_code": "560001",
+      "country": "India"
+    },
+    "compensation": {
+      "salary": 1185000,
+      "currency": "INR",
+      "bonus": 95000
+    },
+    "manager": {
+      "manager_id": 2004,
+      "manager_name": "Vikram Nair",
+      "manager_email": "vikram.nair@example.com"
+    },
+    "performance": {
+      "rating": 4.5,
+      "review_year": 2026,
+      "goals_met": true
+    }
+  },
+  {
+    "employee_id": 1020,
+    "name": "Nikhil Chopra",
+    "email": "nikhil.chopra@example.com",
+    "department": "Operations",
+    "designation": "Operations Analyst",
+    "joining_date": "2024-03-15",
+    "is_active": false,
+    "skills": [
+      "Excel",
+      "Process Improvement",
+      "SQL",
+      "Communication"
+    ],
+    "address": {
+      "street": "24 Main Street",
+      "city": "Mumbai",
+      "state": "Maharashtra",
+      "postal_code": "400001",
+      "country": "India"
+    },
+    "compensation": {
+      "salary": 1230000,
+      "currency": "INR",
+      "bonus": 100000
+    },
+    "manager": {
+      "manager_id": 2005,
+      "manager_name": "Meera Joshi",
+      "manager_email": "meera.joshi@example.com"
+    },
+    "performance": {
+      "rating": 4.6,
+      "review_year": 2026,
+      "goals_met": true
+    }
+  },
+  {
+    "employee_id": 1021,
+    "name": "Riya Menon",
+    "email": "riya.menon@example.com",
+    "department": "Engineering",
+    "designation": "Software Engineer",
+    "joining_date": "2025-04-16",
+    "is_active": true,
+    "skills": [
+      "Java",
+      "Spring Boot",
+      "Git",
+      "Problem Solving"
+    ],
+    "address": {
+      "street": "25 Main Street",
+      "city": "Hyderabad",
+      "state": "Telangana",
+      "postal_code": "500001",
+      "country": "India"
+    },
+    "compensation": {
+      "salary": 1275000,
+      "currency": "INR",
+      "bonus": 105000
+    },
+    "manager": {
+      "manager_id": 2001,
+      "manager_name": "Neha Kulkarni",
+      "manager_email": "neha.kulkarni@example.com"
+    },
+    "performance": {
+      "rating": 4.7,
+      "review_year": 2026,
+      "goals_met": true
+    }
+  },
+  {
+    "employee_id": 1022,
+    "name": "Dev Bhat",
+    "email": "dev.bhat@example.com",
+    "department": "Data Engineering",
+    "designation": "Data Engineer",
+    "joining_date": "2018-05-17",
+    "is_active": true,
+    "skills": [
+      "Python",
+      "PySpark",
+      "AWS Glue",
+      "Communication"
+    ],
+    "address": {
+      "street": "26 Main Street",
+      "city": "Delhi",
+      "state": "Delhi",
+      "postal_code": "110001",
+      "country": "India"
+    },
+    "compensation": {
+      "salary": 1320000,
+      "currency": "INR",
+      "bonus": 110000
+    },
+    "manager": {
+      "manager_id": 2002,
+      "manager_name": "Rahul Deshmukh",
+      "manager_email": "rahul.deshmukh@example.com"
+    },
+    "performance": {
+      "rating": 4.8,
+      "review_year": 2026,
+      "goals_met": false
+    }
+  },
+  {
+    "employee_id": 1023,
+    "name": "Mira Saxena",
+    "email": "mira.saxena@example.com",
+    "department": "Quality Assurance",
+    "designation": "QA Engineer",
+    "joining_date": "2019-06-18",
+    "is_active": true,
+    "skills": [
+      "Selenium",
+      "Java",
+      "API Testing",
+      "Problem Solving"
+    ],
+    "address": {
+      "street": "27 Main Street",
+      "city": "Kolkata",
+      "state": "West Bengal",
+      "postal_code": "700001",
+      "country": "India"
+    },
+    "compensation": {
+      "salary": 1365000,
+      "currency": "INR",
+      "bonus": 115000
+    },
+    "manager": {
+      "manager_id": 2003,
+      "manager_name": "Ananya Rao",
+      "manager_email": "ananya.rao@example.com"
+    },
+    "performance": {
+      "rating": 4.9,
+      "review_year": 2026,
+      "goals_met": true
+    }
+  },
+  {
+    "employee_id": 1024,
+    "name": "Harsh Patil",
+    "email": "harsh.patil@example.com",
+    "department": "Marketing",
+    "designation": "Marketing Specialist",
+    "joining_date": "2020-07-19",
+    "is_active": true,
+    "skills": [
+      "SEO",
+      "Analytics",
+      "Content",
+      "Communication"
+    ],
+    "address": {
+      "street": "28 Main Street",
+      "city": "Jaipur",
+      "state": "Rajasthan",
+      "postal_code": "302001",
+      "country": "India"
+    },
+    "compensation": {
+      "salary": 1410000,
+      "currency": "INR",
+      "bonus": 120000
+    },
+    "manager": {
+      "manager_id": 2004,
+      "manager_name": "Vikram Nair",
+      "manager_email": "vikram.nair@example.com"
+    },
+    "performance": {
+      "rating": 3.2,
+      "review_year": 2026,
+      "goals_met": true
+    }
+  },
+  {
+    "employee_id": 1025,
+    "name": "Sana Dutta",
+    "email": "sana.dutta@example.com",
+    "department": "Operations",
+    "designation": "Operations Analyst",
+    "joining_date": "2021-08-20",
+    "is_active": true,
+    "skills": [
+      "Excel",
+      "Process Improvement",
+      "SQL",
+      "Problem Solving"
+    ],
+    "address": {
+      "street": "29 Main Street",
+      "city": "Pune",
+      "state": "Maharashtra",
+      "postal_code": "411001",
+      "country": "India"
+    },
+    "compensation": {
+      "salary": 1455000,
+      "currency": "INR",
+      "bonus": 125000
+    },
+    "manager": {
+      "manager_id": 2005,
+      "manager_name": "Meera Joshi",
+      "manager_email": "meera.joshi@example.com"
+    },
+    "performance": {
+      "rating": 3.3,
+      "review_year": 2026,
+      "goals_met": true
+    }
+  }
+]

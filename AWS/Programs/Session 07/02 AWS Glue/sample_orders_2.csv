@@ -1,0 +1,101 @@
+order_id,customer_name,email,product,category,quantity,unit_price,total_amount,order_date,shipping_city,shipping_state,payment_method,order_status,is_returned
+2001,Rajesh Deshmukh,rajesh.deshmukh@email.com,Ergonomic Mouse Pad,Furniture,4,399.00,1596.00,2025-03-12,Lucknow,Uttar Pradesh,Credit Card,Shipped,false
+2002,Divya Reddy,divya.reddy@email.com,HDMI Splitter 4K,Electronics,2,799.00,1598.00,2025-03-12,Ranchi,Jharkhand,Net Banking,Delivered,false
+2003,Aarav Mishra,aarav.mishra@email.com,Smart Scale WiFi,Electronics,3,2499.00,7497.00,2025-03-13,Mysuru,Karnataka,UPI,Returned,true
+2004,Sneha Gupta,sneha.gupta@email.com,Wireless Mouse,Electronics,1,599.00,599.00,2025-03-13,Mumbai,Maharashtra,Debit Card,Processing,false
+2005,Arjun Saxena,arjun.saxena@email.com,Yoga Mat,Sports,2,899.00,1798.00,2025-03-14,Hyderabad,Telangana,EMI,Shipped,false
+2006,Lakshmi Nair,lakshmi.nair@email.com,Running Shoes,Sports,3,2999.00,8997.00,2025-03-14,Ahmedabad,Gujarat,Credit Card,Delivered,false
+2007,Isha Rao,isha.rao@email.com,LED Desk Lamp,Furniture,1,1200.00,1200.00,2025-03-15,Guwahati,Assam,Net Banking,Returned,true
+2008,Priya Verma,priya.verma@email.com,Standing Desk,Furniture,2,15999.00,31998.00,2025-03-15,Nashik,Maharashtra,UPI,Processing,false
+2009,Suresh Sharma,suresh.sharma@email.com,Resistance Bands Set,Sports,3,499.00,1497.00,2025-03-16,Pune,Maharashtra,Debit Card,Shipped,false
+2010,Nisha Tiwari,nisha.tiwari@email.com,Dumbbell Set 20kg,Sports,1,3499.00,3499.00,2025-03-16,Chennai,Tamil Nadu,EMI,Delivered,false
+2011,Neha Kumar,neha.kumar@email.com,Ergonomic Mouse Pad,Furniture,2,399.00,798.00,2025-03-17,Bhopal,Madhya Pradesh,Credit Card,Returned,true
+2012,Asha Agarwal,asha.agarwal@email.com,HDMI Splitter 4K,Electronics,3,799.00,2397.00,2025-03-17,Srinagar,Jammu and Kashmir,Net Banking,Processing,false
+2013,Rohit Singh,rohit.singh@email.com,Smart Scale WiFi,Electronics,1,2499.00,2499.00,2025-03-18,Coimbatore,Tamil Nadu,UPI,Shipped,false
+2014,Pooja Pillai,pooja.pillai@email.com,Wireless Mouse,Electronics,2,599.00,1198.00,2025-03-18,Nagpur,Maharashtra,Debit Card,Delivered,false
+2015,Manish Joshi,manish.joshi@email.com,Yoga Mat,Sports,3,899.00,2697.00,2025-03-19,Kolkata,West Bengal,EMI,Returned,true
+2016,Tanvi Jain,tanvi.jain@email.com,Running Shoes,Sports,1,2999.00,2999.00,2025-03-19,Kochi,Kerala,Credit Card,Processing,false
+2017,Vikram Iyer,vikram.iyer@email.com,LED Desk Lamp,Furniture,2,1200.00,2400.00,2025-03-20,Indore,Madhya Pradesh,Net Banking,Shipped,false
+2018,Meera Kulkarni,meera.kulkarni@email.com,Standing Desk,Furniture,4,15999.00,63996.00,2025-03-20,Surat,Gujarat,UPI,Delivered,false
+2019,Gaurav Krishnan,gaurav.krishnan@email.com,Resistance Bands Set,Sports,1,499.00,499.00,2025-03-21,Delhi,Delhi,Debit Card,Returned,true
+2020,Varun Patel,varun.patel@email.com,Dumbbell Set 20kg,Sports,2,3499.00,6998.00,2025-03-21,Jaipur,Rajasthan,EMI,Processing,false
+2021,Amit Deshmukh,amit.deshmukh@email.com,Ergonomic Mouse Pad,Furniture,3,399.00,1197.00,2025-03-22,Chandigarh,Punjab,Credit Card,Shipped,false
+2022,Deepa Reddy,deepa.reddy@email.com,HDMI Splitter 4K,Electronics,1,799.00,799.00,2025-03-22,Vadodara,Gujarat,Net Banking,Delivered,false
+2023,Sanjay Mishra,sanjay.mishra@email.com,Smart Scale WiFi,Electronics,2,2499.00,4998.00,2025-03-23,Patna,Bihar,UPI,Returned,true
+2024,Aditya Gupta,aditya.gupta@email.com,Wireless Mouse,Electronics,3,599.00,1797.00,2025-03-23,Bangalore,Karnataka,Debit Card,Processing,false
+2025,Rahul Saxena,rahul.saxena@email.com,Yoga Mat,Sports,1,899.00,899.00,2025-03-24,Lucknow,Uttar Pradesh,EMI,Shipped,false
+2026,Kavita Nair,kavita.nair@email.com,Running Shoes,Sports,2,2999.00,5998.00,2025-03-24,Ranchi,Jharkhand,Credit Card,Delivered,false
+2027,Karthik Rao,karthik.rao@email.com,LED Desk Lamp,Furniture,3,1200.00,3600.00,2025-03-25,Mysuru,Karnataka,Net Banking,Returned,true
+2028,Swati Verma,swati.verma@email.com,Standing Desk,Furniture,1,15999.00,15999.00,2025-03-25,Mumbai,Maharashtra,UPI,Processing,false
+2029,Rakesh Sharma,rakesh.sharma@email.com,Resistance Bands Set,Sports,2,499.00,998.00,2025-03-26,Hyderabad,Telangana,Debit Card,Shipped,false
+2030,Ananya Tiwari,ananya.tiwari@email.com,Dumbbell Set 20kg,Sports,3,3499.00,10497.00,2025-03-26,Ahmedabad,Gujarat,EMI,Delivered,false
+2031,Rajesh Kumar,rajesh.kumar@email.com,Ergonomic Mouse Pad,Furniture,1,399.00,399.00,2025-03-27,Guwahati,Assam,Credit Card,Returned,true
+2032,Divya Agarwal,divya.agarwal@email.com,HDMI Splitter 4K,Electronics,2,799.00,1598.00,2025-03-27,Nashik,Maharashtra,Net Banking,Processing,false
+2033,Aarav Singh,aarav.singh@email.com,Smart Scale WiFi,Electronics,3,2499.00,7497.00,2025-03-28,Pune,Maharashtra,UPI,Shipped,false
+2034,Sneha Pillai,sneha.pillai@email.com,Wireless Mouse,Electronics,1,599.00,599.00,2025-03-28,Chennai,Tamil Nadu,Debit Card,Delivered,false
+2035,Arjun Joshi,arjun.joshi@email.com,Yoga Mat,Sports,4,899.00,3596.00,2025-03-29,Bhopal,Madhya Pradesh,EMI,Returned,true
+2036,Lakshmi Jain,lakshmi.jain@email.com,Running Shoes,Sports,3,2999.00,8997.00,2025-03-29,Srinagar,Jammu and Kashmir,Credit Card,Processing,false
+2037,Isha Iyer,isha.iyer@email.com,LED Desk Lamp,Furniture,1,1200.00,1200.00,2025-03-30,Coimbatore,Tamil Nadu,Net Banking,Shipped,false
+2038,Priya Kulkarni,priya.kulkarni@email.com,Standing Desk,Furniture,2,15999.00,31998.00,2025-03-30,Nagpur,Maharashtra,UPI,Delivered,false
+2039,Suresh Krishnan,suresh.krishnan@email.com,Resistance Bands Set,Sports,3,499.00,1497.00,2025-03-31,Kolkata,West Bengal,Debit Card,Returned,true
+2040,Nisha Patel,nisha.patel@email.com,Dumbbell Set 20kg,Sports,1,3499.00,3499.00,2025-03-31,Kochi,Kerala,EMI,Processing,false
+2041,Neha Deshmukh,neha.deshmukh@email.com,Ergonomic Mouse Pad,Furniture,2,399.00,798.00,2025-04-01,Indore,Madhya Pradesh,Credit Card,Shipped,false
+2042,Asha Reddy,asha.reddy@email.com,HDMI Splitter 4K,Electronics,3,799.00,2397.00,2025-04-01,Surat,Gujarat,Net Banking,Delivered,false
+2043,Rohit Mishra,rohit.mishra@email.com,Smart Scale WiFi,Electronics,1,2499.00,2499.00,2025-04-02,Delhi,Delhi,UPI,Returned,true
+2044,Pooja Gupta,pooja.gupta@email.com,Wireless Mouse,Electronics,2,599.00,1198.00,2025-04-02,Jaipur,Rajasthan,Debit Card,Processing,false
+2045,Manish Saxena,manish.saxena@email.com,Yoga Mat,Sports,3,899.00,2697.00,2025-04-03,Chandigarh,Punjab,EMI,Shipped,false
+2046,Tanvi Nair,tanvi.nair@email.com,Running Shoes,Sports,1,2999.00,2999.00,2025-04-03,Vadodara,Gujarat,Credit Card,Delivered,false
+2047,Vikram Rao,vikram.rao@email.com,LED Desk Lamp,Furniture,2,1200.00,2400.00,2025-04-04,Patna,Bihar,Net Banking,Returned,true
+2048,Meera Verma,meera.verma@email.com,Standing Desk,Furniture,3,15999.00,47997.00,2025-04-04,Bangalore,Karnataka,UPI,Processing,false
+2049,Gaurav Sharma,gaurav.sharma@email.com,Resistance Bands Set,Sports,1,499.00,499.00,2025-04-05,Lucknow,Uttar Pradesh,Debit Card,Shipped,false
+2050,Varun Tiwari,varun.tiwari@email.com,Dumbbell Set 20kg,Sports,2,3499.00,6998.00,2025-04-05,Ranchi,Jharkhand,EMI,Delivered,false
+2051,Amit Kumar,amit.kumar@email.com,Ergonomic Mouse Pad,Furniture,3,399.00,1197.00,2025-04-06,Mysuru,Karnataka,Credit Card,Returned,true
+2052,Deepa Agarwal,deepa.agarwal@email.com,HDMI Splitter 4K,Electronics,4,799.00,3196.00,2025-04-06,Mumbai,Maharashtra,Net Banking,Processing,false
+2053,Sanjay Singh,sanjay.singh@email.com,Smart Scale WiFi,Electronics,2,2499.00,4998.00,2025-04-07,Hyderabad,Telangana,UPI,Shipped,false
+2054,Aditya Pillai,aditya.pillai@email.com,Wireless Mouse,Electronics,3,599.00,1797.00,2025-04-07,Ahmedabad,Gujarat,Debit Card,Delivered,false
+2055,Rahul Joshi,rahul.joshi@email.com,Yoga Mat,Sports,1,899.00,899.00,2025-04-08,Guwahati,Assam,EMI,Returned,true
+2056,Kavita Jain,kavita.jain@email.com,Running Shoes,Sports,2,2999.00,5998.00,2025-04-08,Nashik,Maharashtra,Credit Card,Processing,false
+2057,Karthik Iyer,karthik.iyer@email.com,LED Desk Lamp,Furniture,3,1200.00,3600.00,2025-04-09,Pune,Maharashtra,Net Banking,Shipped,false
+2058,Swati Kulkarni,swati.kulkarni@email.com,Standing Desk,Furniture,1,15999.00,15999.00,2025-04-09,Chennai,Tamil Nadu,UPI,Delivered,false
+2059,Rakesh Krishnan,rakesh.krishnan@email.com,Resistance Bands Set,Sports,2,499.00,998.00,2025-04-10,Bhopal,Madhya Pradesh,Debit Card,Returned,true
+2060,Ananya Patel,ananya.patel@email.com,Dumbbell Set 20kg,Sports,3,3499.00,10497.00,2025-04-10,Srinagar,Jammu and Kashmir,EMI,Processing,false
+2061,Rajesh Deshmukh,rajesh.deshmukh@email.com,Ergonomic Mouse Pad,Furniture,1,399.00,399.00,2025-04-11,Coimbatore,Tamil Nadu,Credit Card,Shipped,false
+2062,Divya Reddy,divya.reddy@email.com,HDMI Splitter 4K,Electronics,2,799.00,1598.00,2025-04-11,Nagpur,Maharashtra,Net Banking,Delivered,false
+2063,Aarav Mishra,aarav.mishra@email.com,Smart Scale WiFi,Electronics,3,2499.00,7497.00,2025-04-12,Kolkata,West Bengal,UPI,Returned,true
+2064,Sneha Gupta,sneha.gupta@email.com,Wireless Mouse,Electronics,1,599.00,599.00,2025-04-12,Kochi,Kerala,Debit Card,Processing,false
+2065,Arjun Saxena,arjun.saxena@email.com,Yoga Mat,Sports,2,899.00,1798.00,2025-04-13,Indore,Madhya Pradesh,EMI,Shipped,false
+2066,Lakshmi Nair,lakshmi.nair@email.com,Running Shoes,Sports,3,2999.00,8997.00,2025-04-13,Surat,Gujarat,Credit Card,Delivered,false
+2067,Isha Rao,isha.rao@email.com,LED Desk Lamp,Furniture,1,1200.00,1200.00,2025-04-14,Delhi,Delhi,Net Banking,Returned,true
+2068,Priya Verma,priya.verma@email.com,Standing Desk,Furniture,2,15999.00,31998.00,2025-04-14,Jaipur,Rajasthan,UPI,Processing,false
+2069,Suresh Sharma,suresh.sharma@email.com,Resistance Bands Set,Sports,4,499.00,1996.00,2025-04-15,Chandigarh,Punjab,Debit Card,Shipped,false
+2070,Nisha Tiwari,nisha.tiwari@email.com,Dumbbell Set 20kg,Sports,1,3499.00,3499.00,2025-04-15,Vadodara,Gujarat,EMI,Delivered,false
+2071,Neha Kumar,neha.kumar@email.com,Ergonomic Mouse Pad,Furniture,2,399.00,798.00,2025-04-16,Patna,Bihar,Credit Card,Returned,true
+2072,Asha Agarwal,asha.agarwal@email.com,HDMI Splitter 4K,Electronics,3,799.00,2397.00,2025-04-16,Bangalore,Karnataka,Net Banking,Processing,false
+2073,Rohit Singh,rohit.singh@email.com,Smart Scale WiFi,Electronics,1,2499.00,2499.00,2025-04-17,Lucknow,Uttar Pradesh,UPI,Shipped,false
+2074,Pooja Pillai,pooja.pillai@email.com,Wireless Mouse,Electronics,2,599.00,1198.00,2025-04-17,Ranchi,Jharkhand,Debit Card,Delivered,false
+2075,Manish Joshi,manish.joshi@email.com,Yoga Mat,Sports,3,899.00,2697.00,2025-04-18,Mysuru,Karnataka,EMI,Returned,true
+2076,Tanvi Jain,tanvi.jain@email.com,Running Shoes,Sports,1,2999.00,2999.00,2025-04-18,Mumbai,Maharashtra,Credit Card,Processing,false
+2077,Vikram Iyer,vikram.iyer@email.com,LED Desk Lamp,Furniture,2,1200.00,2400.00,2025-04-19,Hyderabad,Telangana,Net Banking,Shipped,false
+2078,Meera Kulkarni,meera.kulkarni@email.com,Standing Desk,Furniture,3,15999.00,47997.00,2025-04-19,Ahmedabad,Gujarat,UPI,Delivered,false
+2079,Gaurav Krishnan,gaurav.krishnan@email.com,Resistance Bands Set,Sports,1,499.00,499.00,2025-04-20,Guwahati,Assam,Debit Card,Returned,true
+2080,Varun Patel,varun.patel@email.com,Dumbbell Set 20kg,Sports,2,3499.00,6998.00,2025-04-20,Nashik,Maharashtra,EMI,Processing,false
+2081,Amit Deshmukh,amit.deshmukh@email.com,Ergonomic Mouse Pad,Furniture,3,399.00,1197.00,2025-04-21,Pune,Maharashtra,Credit Card,Shipped,false
+2082,Deepa Reddy,deepa.reddy@email.com,HDMI Splitter 4K,Electronics,1,799.00,799.00,2025-04-21,Chennai,Tamil Nadu,Net Banking,Delivered,false
+2083,Sanjay Mishra,sanjay.mishra@email.com,Smart Scale WiFi,Electronics,2,2499.00,4998.00,2025-04-22,Bhopal,Madhya Pradesh,UPI,Returned,true
+2084,Aditya Gupta,aditya.gupta@email.com,Wireless Mouse,Electronics,3,599.00,1797.00,2025-04-22,Srinagar,Jammu and Kashmir,Debit Card,Processing,false
+2085,Rahul Saxena,rahul.saxena@email.com,Yoga Mat,Sports,1,899.00,899.00,2025-04-23,Coimbatore,Tamil Nadu,EMI,Shipped,false
+2086,Kavita Nair,kavita.nair@email.com,Running Shoes,Sports,4,2999.00,11996.00,2025-04-23,Nagpur,Maharashtra,Credit Card,Delivered,false
+2087,Karthik Rao,karthik.rao@email.com,LED Desk Lamp,Furniture,3,1200.00,3600.00,2025-04-24,Kolkata,West Bengal,Net Banking,Returned,true
+2088,Swati Verma,swati.verma@email.com,Standing Desk,Furniture,1,15999.00,15999.00,2025-04-24,Kochi,Kerala,UPI,Processing,false
+2089,Rakesh Sharma,rakesh.sharma@email.com,Resistance Bands Set,Sports,2,499.00,998.00,2025-04-25,Indore,Madhya Pradesh,Debit Card,Shipped,false
+2090,Ananya Tiwari,ananya.tiwari@email.com,Dumbbell Set 20kg,Sports,3,3499.00,10497.00,2025-04-25,Surat,Gujarat,EMI,Delivered,false
+2091,Rajesh Kumar,rajesh.kumar@email.com,Ergonomic Mouse Pad,Furniture,1,399.00,399.00,2025-04-26,Delhi,Delhi,Credit Card,Returned,true
+2092,Divya Agarwal,divya.agarwal@email.com,HDMI Splitter 4K,Electronics,2,799.00,1598.00,2025-04-26,Jaipur,Rajasthan,Net Banking,Processing,false
+2093,Aarav Singh,aarav.singh@email.com,Smart Scale WiFi,Electronics,3,2499.00,7497.00,2025-04-27,Chandigarh,Punjab,UPI,Shipped,false
+2094,Sneha Pillai,sneha.pillai@email.com,Wireless Mouse,Electronics,1,599.00,599.00,2025-04-27,Vadodara,Gujarat,Debit Card,Delivered,false
+2095,Arjun Joshi,arjun.joshi@email.com,Yoga Mat,Sports,2,899.00,1798.00,2025-04-28,Patna,Bihar,EMI,Returned,true
+2096,Lakshmi Jain,lakshmi.jain@email.com,Running Shoes,Sports,3,2999.00,8997.00,2025-04-28,Bangalore,Karnataka,Credit Card,Processing,false
+2097,Isha Iyer,isha.iyer@email.com,LED Desk Lamp,Furniture,1,1200.00,1200.00,2025-04-29,Lucknow,Uttar Pradesh,Net Banking,Shipped,false
+2098,Priya Kulkarni,priya.kulkarni@email.com,Standing Desk,Furniture,2,15999.00,31998.00,2025-04-29,Ranchi,Jharkhand,UPI,Delivered,false
+2099,Suresh Krishnan,suresh.krishnan@email.com,Resistance Bands Set,Sports,3,499.00,1497.00,2025-04-30,Mysuru,Karnataka,Debit Card,Returned,true
+2100,Nisha Patel,nisha.patel@email.com,Dumbbell Set 20kg,Sports,1,3499.00,3499.00,2025-04-30,Mumbai,Maharashtra,EMI,Processing,false

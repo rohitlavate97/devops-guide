@@ -1,0 +1,101 @@
+order_id,customer_name,email,product,category,quantity,unit_price,total_amount,order_date,shipping_city,shipping_state,payment_method,order_status,is_returned
+1001,Rahul Pillai,rahul.pillai@email.com,Cloud Computing Guide,Books,4,699.00,2796.00,2025-01-15,Indore,Madhya Pradesh,Credit Card,Shipped,false
+1002,Kavita Joshi,kavita.joshi@email.com,Monitor 27 inch,Electronics,2,18999.00,37998.00,2025-01-15,Surat,Gujarat,Net Banking,Delivered,false
+1003,Karthik Jain,karthik.jain@email.com,Noise Cancelling Headphones,Electronics,3,4999.00,14997.00,2025-01-16,Delhi,Delhi,UPI,Returned,true
+1004,Swati Iyer,swati.iyer@email.com,The Art of War,Books,1,199.00,199.00,2025-01-16,Jaipur,Rajasthan,Debit Card,Processing,false
+1005,Rakesh Kulkarni,rakesh.kulkarni@email.com,Exercise Ball 65cm,Sports,2,699.00,1398.00,2025-01-17,Chandigarh,Punjab,EMI,Shipped,false
+1006,Ananya Krishnan,ananya.krishnan@email.com,Whiteboard Markers 20pc,Furniture,3,599.00,1797.00,2025-01-17,Vadodara,Gujarat,Credit Card,Delivered,false
+1007,Rajesh Patel,rajesh.patel@email.com,Digital Notepad,Electronics,1,3999.00,3999.00,2025-01-18,Patna,Bihar,Net Banking,Returned,true
+1008,Divya Deshmukh,divya.deshmukh@email.com,USB-C Hub,Electronics,2,1299.00,2598.00,2025-01-18,Bangalore,Karnataka,UPI,Processing,false
+1009,Aarav Reddy,aarav.reddy@email.com,Data Science Handbook,Books,3,550.00,1650.00,2025-01-19,Lucknow,Uttar Pradesh,Debit Card,Shipped,false
+1010,Sneha Mishra,sneha.mishra@email.com,Office Chair,Furniture,1,8999.00,8999.00,2025-01-19,Ranchi,Jharkhand,EMI,Delivered,false
+1011,Arjun Gupta,arjun.gupta@email.com,Cloud Computing Guide,Books,2,699.00,1398.00,2025-01-20,Mysuru,Karnataka,Credit Card,Returned,true
+1012,Lakshmi Saxena,lakshmi.saxena@email.com,Monitor 27 inch,Electronics,3,18999.00,56997.00,2025-01-20,Mumbai,Maharashtra,Net Banking,Processing,false
+1013,Isha Nair,isha.nair@email.com,Noise Cancelling Headphones,Electronics,1,4999.00,4999.00,2025-01-21,Hyderabad,Telangana,UPI,Shipped,false
+1014,Priya Rao,priya.rao@email.com,The Art of War,Books,2,199.00,398.00,2025-01-21,Ahmedabad,Gujarat,Debit Card,Delivered,false
+1015,Suresh Verma,suresh.verma@email.com,Exercise Ball 65cm,Sports,3,699.00,2097.00,2025-01-22,Guwahati,Assam,EMI,Returned,true
+1016,Nisha Sharma,nisha.sharma@email.com,Whiteboard Markers 20pc,Furniture,1,599.00,599.00,2025-01-22,Nashik,Maharashtra,Credit Card,Processing,false
+1017,Neha Tiwari,neha.tiwari@email.com,Digital Notepad,Electronics,2,3999.00,7998.00,2025-01-23,Pune,Maharashtra,Net Banking,Shipped,false
+1018,Asha Kumar,asha.kumar@email.com,USB-C Hub,Electronics,4,1299.00,5196.00,2025-01-23,Chennai,Tamil Nadu,UPI,Delivered,false
+1019,Rohit Agarwal,rohit.agarwal@email.com,Data Science Handbook,Books,1,550.00,550.00,2025-01-24,Bhopal,Madhya Pradesh,Debit Card,Returned,true
+1020,Pooja Singh,pooja.singh@email.com,Office Chair,Furniture,2,8999.00,17998.00,2025-01-24,Srinagar,Jammu and Kashmir,EMI,Processing,false
+1021,Manish Pillai,manish.pillai@email.com,Cloud Computing Guide,Books,3,699.00,2097.00,2025-01-25,Coimbatore,Tamil Nadu,Credit Card,Shipped,false
+1022,Tanvi Joshi,tanvi.joshi@email.com,Monitor 27 inch,Electronics,1,18999.00,18999.00,2025-01-25,Nagpur,Maharashtra,Net Banking,Delivered,false
+1023,Vikram Jain,vikram.jain@email.com,Noise Cancelling Headphones,Electronics,2,4999.00,9998.00,2025-01-26,Kolkata,West Bengal,UPI,Returned,true
+1024,Meera Iyer,meera.iyer@email.com,The Art of War,Books,3,199.00,597.00,2025-01-26,Kochi,Kerala,Debit Card,Processing,false
+1025,Gaurav Kulkarni,gaurav.kulkarni@email.com,Exercise Ball 65cm,Sports,1,699.00,699.00,2025-01-27,Indore,Madhya Pradesh,EMI,Shipped,false
+1026,Varun Krishnan,varun.krishnan@email.com,Whiteboard Markers 20pc,Furniture,2,599.00,1198.00,2025-01-27,Surat,Gujarat,Credit Card,Delivered,false
+1027,Amit Patel,amit.patel@email.com,Digital Notepad,Electronics,3,3999.00,11997.00,2025-01-28,Delhi,Delhi,Net Banking,Returned,true
+1028,Deepa Deshmukh,deepa.deshmukh@email.com,USB-C Hub,Electronics,1,1299.00,1299.00,2025-01-28,Jaipur,Rajasthan,UPI,Processing,false
+1029,Sanjay Reddy,sanjay.reddy@email.com,Data Science Handbook,Books,2,550.00,1100.00,2025-01-29,Chandigarh,Punjab,Debit Card,Shipped,false
+1030,Aditya Mishra,aditya.mishra@email.com,Office Chair,Furniture,3,8999.00,26997.00,2025-01-29,Vadodara,Gujarat,EMI,Delivered,false
+1031,Rahul Gupta,rahul.gupta@email.com,Cloud Computing Guide,Books,1,699.00,699.00,2025-01-30,Patna,Bihar,Credit Card,Returned,true
+1032,Kavita Saxena,kavita.saxena@email.com,Monitor 27 inch,Electronics,2,18999.00,37998.00,2025-01-30,Bangalore,Karnataka,Net Banking,Processing,false
+1033,Karthik Nair,karthik.nair@email.com,Noise Cancelling Headphones,Electronics,3,4999.00,14997.00,2025-01-31,Lucknow,Uttar Pradesh,UPI,Shipped,false
+1034,Swati Rao,swati.rao@email.com,The Art of War,Books,1,199.00,199.00,2025-01-31,Ranchi,Jharkhand,Debit Card,Delivered,false
+1035,Rakesh Verma,rakesh.verma@email.com,Exercise Ball 65cm,Sports,4,699.00,2796.00,2025-02-01,Mysuru,Karnataka,EMI,Returned,true
+1036,Ananya Sharma,ananya.sharma@email.com,Whiteboard Markers 20pc,Furniture,3,599.00,1797.00,2025-02-01,Mumbai,Maharashtra,Credit Card,Processing,false
+1037,Rajesh Tiwari,rajesh.tiwari@email.com,Digital Notepad,Electronics,1,3999.00,3999.00,2025-02-02,Hyderabad,Telangana,Net Banking,Shipped,false
+1038,Divya Kumar,divya.kumar@email.com,USB-C Hub,Electronics,2,1299.00,2598.00,2025-02-02,Ahmedabad,Gujarat,UPI,Delivered,false
+1039,Aarav Agarwal,aarav.agarwal@email.com,Data Science Handbook,Books,3,550.00,1650.00,2025-02-03,Guwahati,Assam,Debit Card,Returned,true
+1040,Sneha Singh,sneha.singh@email.com,Office Chair,Furniture,1,8999.00,8999.00,2025-02-03,Nashik,Maharashtra,EMI,Processing,false
+1041,Arjun Pillai,arjun.pillai@email.com,Cloud Computing Guide,Books,2,699.00,1398.00,2025-02-04,Pune,Maharashtra,Credit Card,Shipped,false
+1042,Lakshmi Joshi,lakshmi.joshi@email.com,Monitor 27 inch,Electronics,3,18999.00,56997.00,2025-02-04,Chennai,Tamil Nadu,Net Banking,Delivered,false
+1043,Isha Jain,isha.jain@email.com,Noise Cancelling Headphones,Electronics,1,4999.00,4999.00,2025-02-05,Bhopal,Madhya Pradesh,UPI,Returned,true
+1044,Priya Iyer,priya.iyer@email.com,The Art of War,Books,2,199.00,398.00,2025-02-05,Srinagar,Jammu and Kashmir,Debit Card,Processing,false
+1045,Suresh Kulkarni,suresh.kulkarni@email.com,Exercise Ball 65cm,Sports,3,699.00,2097.00,2025-02-06,Coimbatore,Tamil Nadu,EMI,Shipped,false
+1046,Nisha Krishnan,nisha.krishnan@email.com,Whiteboard Markers 20pc,Furniture,1,599.00,599.00,2025-02-06,Nagpur,Maharashtra,Credit Card,Delivered,false
+1047,Neha Patel,neha.patel@email.com,Digital Notepad,Electronics,2,3999.00,7998.00,2025-02-07,Kolkata,West Bengal,Net Banking,Returned,true
+1048,Asha Deshmukh,asha.deshmukh@email.com,USB-C Hub,Electronics,3,1299.00,3897.00,2025-02-07,Kochi,Kerala,UPI,Processing,false
+1049,Rohit Reddy,rohit.reddy@email.com,Data Science Handbook,Books,1,550.00,550.00,2025-02-08,Indore,Madhya Pradesh,Debit Card,Shipped,false
+1050,Pooja Mishra,pooja.mishra@email.com,Office Chair,Furniture,2,8999.00,17998.00,2025-02-08,Surat,Gujarat,EMI,Delivered,false
+1051,Manish Gupta,manish.gupta@email.com,Cloud Computing Guide,Books,3,699.00,2097.00,2025-02-09,Delhi,Delhi,Credit Card,Returned,true
+1052,Tanvi Saxena,tanvi.saxena@email.com,Monitor 27 inch,Electronics,4,18999.00,75996.00,2025-02-09,Jaipur,Rajasthan,Net Banking,Processing,false
+1053,Vikram Nair,vikram.nair@email.com,Noise Cancelling Headphones,Electronics,2,4999.00,9998.00,2025-02-10,Chandigarh,Punjab,UPI,Shipped,false
+1054,Meera Rao,meera.rao@email.com,The Art of War,Books,3,199.00,597.00,2025-02-10,Vadodara,Gujarat,Debit Card,Delivered,false
+1055,Gaurav Verma,gaurav.verma@email.com,Exercise Ball 65cm,Sports,1,699.00,699.00,2025-02-11,Patna,Bihar,EMI,Returned,true
+1056,Varun Sharma,varun.sharma@email.com,Whiteboard Markers 20pc,Furniture,2,599.00,1198.00,2025-02-11,Bangalore,Karnataka,Credit Card,Processing,false
+1057,Amit Tiwari,amit.tiwari@email.com,Digital Notepad,Electronics,3,3999.00,11997.00,2025-02-12,Lucknow,Uttar Pradesh,Net Banking,Shipped,false
+1058,Deepa Kumar,deepa.kumar@email.com,USB-C Hub,Electronics,1,1299.00,1299.00,2025-02-12,Ranchi,Jharkhand,UPI,Delivered,false
+1059,Sanjay Agarwal,sanjay.agarwal@email.com,Data Science Handbook,Books,2,550.00,1100.00,2025-02-13,Mysuru,Karnataka,Debit Card,Returned,true
+1060,Aditya Singh,aditya.singh@email.com,Office Chair,Furniture,3,8999.00,26997.00,2025-02-13,Mumbai,Maharashtra,EMI,Processing,false
+1061,Rahul Pillai,rahul.pillai@email.com,Cloud Computing Guide,Books,1,699.00,699.00,2025-02-14,Hyderabad,Telangana,Credit Card,Shipped,false
+1062,Kavita Joshi,kavita.joshi@email.com,Monitor 27 inch,Electronics,2,18999.00,37998.00,2025-02-14,Ahmedabad,Gujarat,Net Banking,Delivered,false
+1063,Karthik Jain,karthik.jain@email.com,Noise Cancelling Headphones,Electronics,3,4999.00,14997.00,2025-02-15,Guwahati,Assam,UPI,Returned,true
+1064,Swati Iyer,swati.iyer@email.com,The Art of War,Books,1,199.00,199.00,2025-02-15,Nashik,Maharashtra,Debit Card,Processing,false
+1065,Rakesh Kulkarni,rakesh.kulkarni@email.com,Exercise Ball 65cm,Sports,2,699.00,1398.00,2025-02-16,Pune,Maharashtra,EMI,Shipped,false
+1066,Ananya Krishnan,ananya.krishnan@email.com,Whiteboard Markers 20pc,Furniture,3,599.00,1797.00,2025-02-16,Chennai,Tamil Nadu,Credit Card,Delivered,false
+1067,Rajesh Patel,rajesh.patel@email.com,Digital Notepad,Electronics,1,3999.00,3999.00,2025-02-17,Bhopal,Madhya Pradesh,Net Banking,Returned,true
+1068,Divya Deshmukh,divya.deshmukh@email.com,USB-C Hub,Electronics,2,1299.00,2598.00,2025-02-17,Srinagar,Jammu and Kashmir,UPI,Processing,false
+1069,Aarav Reddy,aarav.reddy@email.com,Data Science Handbook,Books,4,550.00,2200.00,2025-02-18,Coimbatore,Tamil Nadu,Debit Card,Shipped,false
+1070,Sneha Mishra,sneha.mishra@email.com,Office Chair,Furniture,1,8999.00,8999.00,2025-02-18,Nagpur,Maharashtra,EMI,Delivered,false
+1071,Arjun Gupta,arjun.gupta@email.com,Cloud Computing Guide,Books,2,699.00,1398.00,2025-02-19,Kolkata,West Bengal,Credit Card,Returned,true
+1072,Lakshmi Saxena,lakshmi.saxena@email.com,Monitor 27 inch,Electronics,3,18999.00,56997.00,2025-02-19,Kochi,Kerala,Net Banking,Processing,false
+1073,Isha Nair,isha.nair@email.com,Noise Cancelling Headphones,Electronics,1,4999.00,4999.00,2025-02-20,Indore,Madhya Pradesh,UPI,Shipped,false
+1074,Priya Rao,priya.rao@email.com,The Art of War,Books,2,199.00,398.00,2025-02-20,Surat,Gujarat,Debit Card,Delivered,false
+1075,Suresh Verma,suresh.verma@email.com,Exercise Ball 65cm,Sports,3,699.00,2097.00,2025-02-21,Delhi,Delhi,EMI,Returned,true
+1076,Nisha Sharma,nisha.sharma@email.com,Whiteboard Markers 20pc,Furniture,1,599.00,599.00,2025-02-21,Jaipur,Rajasthan,Credit Card,Processing,false
+1077,Neha Tiwari,neha.tiwari@email.com,Digital Notepad,Electronics,2,3999.00,7998.00,2025-02-22,Chandigarh,Punjab,Net Banking,Shipped,false
+1078,Asha Kumar,asha.kumar@email.com,USB-C Hub,Electronics,3,1299.00,3897.00,2025-02-22,Vadodara,Gujarat,UPI,Delivered,false
+1079,Rohit Agarwal,rohit.agarwal@email.com,Data Science Handbook,Books,1,550.00,550.00,2025-02-23,Patna,Bihar,Debit Card,Returned,true
+1080,Pooja Singh,pooja.singh@email.com,Office Chair,Furniture,2,8999.00,17998.00,2025-02-23,Bangalore,Karnataka,EMI,Processing,false
+1081,Manish Pillai,manish.pillai@email.com,Cloud Computing Guide,Books,3,699.00,2097.00,2025-02-24,Lucknow,Uttar Pradesh,Credit Card,Shipped,false
+1082,Tanvi Joshi,tanvi.joshi@email.com,Monitor 27 inch,Electronics,1,18999.00,18999.00,2025-02-24,Ranchi,Jharkhand,Net Banking,Delivered,false
+1083,Vikram Jain,vikram.jain@email.com,Noise Cancelling Headphones,Electronics,2,4999.00,9998.00,2025-02-25,Mysuru,Karnataka,UPI,Returned,true
+1084,Meera Iyer,meera.iyer@email.com,The Art of War,Books,3,199.00,597.00,2025-02-25,Mumbai,Maharashtra,Debit Card,Processing,false
+1085,Gaurav Kulkarni,gaurav.kulkarni@email.com,Exercise Ball 65cm,Sports,1,699.00,699.00,2025-02-26,Hyderabad,Telangana,EMI,Shipped,false
+1086,Varun Krishnan,varun.krishnan@email.com,Whiteboard Markers 20pc,Furniture,4,599.00,2396.00,2025-02-26,Ahmedabad,Gujarat,Credit Card,Delivered,false
+1087,Amit Patel,amit.patel@email.com,Digital Notepad,Electronics,3,3999.00,11997.00,2025-02-27,Guwahati,Assam,Net Banking,Returned,true
+1088,Deepa Deshmukh,deepa.deshmukh@email.com,USB-C Hub,Electronics,1,1299.00,1299.00,2025-02-27,Nashik,Maharashtra,UPI,Processing,false
+1089,Sanjay Reddy,sanjay.reddy@email.com,Data Science Handbook,Books,2,550.00,1100.00,2025-02-28,Pune,Maharashtra,Debit Card,Shipped,false
+1090,Aditya Mishra,aditya.mishra@email.com,Office Chair,Furniture,3,8999.00,26997.00,2025-02-28,Chennai,Tamil Nadu,EMI,Delivered,false
+1091,Rahul Gupta,rahul.gupta@email.com,Cloud Computing Guide,Books,1,699.00,699.00,2025-03-01,Bhopal,Madhya Pradesh,Credit Card,Returned,true
+1092,Kavita Saxena,kavita.saxena@email.com,Monitor 27 inch,Electronics,2,18999.00,37998.00,2025-03-01,Srinagar,Jammu and Kashmir,Net Banking,Processing,false
+1093,Karthik Nair,karthik.nair@email.com,Noise Cancelling Headphones,Electronics,3,4999.00,14997.00,2025-03-02,Coimbatore,Tamil Nadu,UPI,Shipped,false
+1094,Swati Rao,swati.rao@email.com,The Art of War,Books,1,199.00,199.00,2025-03-02,Nagpur,Maharashtra,Debit Card,Delivered,false
+1095,Rakesh Verma,rakesh.verma@email.com,Exercise Ball 65cm,Sports,2,699.00,1398.00,2025-03-03,Kolkata,West Bengal,EMI,Returned,true
+1096,Ananya Sharma,ananya.sharma@email.com,Whiteboard Markers 20pc,Furniture,3,599.00,1797.00,2025-03-03,Kochi,Kerala,Credit Card,Processing,false
+1097,Rajesh Tiwari,rajesh.tiwari@email.com,Digital Notepad,Electronics,1,3999.00,3999.00,2025-03-04,Indore,Madhya Pradesh,Net Banking,Shipped,false
+1098,Divya Kumar,divya.kumar@email.com,USB-C Hub,Electronics,2,1299.00,2598.00,2025-03-04,Surat,Gujarat,UPI,Delivered,false
+1099,Aarav Agarwal,aarav.agarwal@email.com,Data Science Handbook,Books,3,550.00,1650.00,2025-03-05,Delhi,Delhi,Debit Card,Returned,true
+1100,Sneha Singh,sneha.singh@email.com,Office Chair,Furniture,1,8999.00,8999.00,2025-03-05,Jaipur,Rajasthan,EMI,Processing,false
